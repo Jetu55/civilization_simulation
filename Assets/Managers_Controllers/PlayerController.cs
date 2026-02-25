@@ -1,0 +1,36 @@
+using UnityEngine;
+using System;
+
+public class PlayerController : MonoBehaviour
+{
+    [Header("Visuals")]
+    [SerializeField] Transform selectionHighlightPrefab;
+
+    [Header("References")]
+    [SerializeField] PlayerActions playerActions;
+
+    PlayerGridInteraction playerInteraction;
+    CameraMover camMover;
+    WorldController worldController;
+    Transform selectionHighlight;
+
+    ILogger logger;
+
+    //Called by GameManager in Awake
+    public void Init(ILogger logger, WorldController worldController, SettingsSO settings) //Basically awake
+    {
+        if (worldController == null) throw new ArgumentNullException(nameof(PlayerController.worldController));
+        if (logger == null) throw new ArgumentNullException(nameof(logger));
+        this.logger = logger;
+        this.worldController = worldController;
+
+        selectionHighlight = Instantiate(selectionHighlightPrefab);
+        selectionHighlight.localScale *= worldController.GridSize;
+
+        playerInteraction = new PlayerGridInteraction(worldController.GridSystem, logger, worldController.GridSize, selectionHighlight);
+
+        camMover = new CameraMover(logger, Camera.main, settings);
+
+        playerActions.Init(playerInteraction, camMover);
+    }
+}
