@@ -21,9 +21,6 @@ public class PlayerGridInteraction
 
     public void HandleClick()
     {
-        if (gridSystem == null) throw new ArgumentNullException(nameof(gridSystem));
-        if (logger == null) throw new ArgumentNullException(nameof(logger));
-
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         if(Physics.Raycast(ray, out RaycastHit hit))
         {

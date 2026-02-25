@@ -5,17 +5,14 @@ using UnityEngine;
 public class SettingsSO : ScriptableObject
 {
     [SerializeField] float cameraSpeed;
-    public float CameraSpeed => cameraSpeed;
-
     [SerializeField] float maxFov;
-    public float MaxFov => maxFov;
-
     [SerializeField] float minFov;
-    public float MinFov => minFov;
-
     [SerializeField] float fovSpeed;
-    public float FovSpeed => fovSpeed;
-
     [SerializeField] float defaultFov;
+
+    public float CameraSpeed => cameraSpeed;
+    public float MaxFov => maxFov;
+    public float MinFov => minFov;
+    public float FovSpeed => fovSpeed;
     public float DefaultFov => defaultFov;
 }

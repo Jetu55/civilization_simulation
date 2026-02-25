@@ -6,16 +6,29 @@ public class GridNode
 
     public BiomeDataSO BiomeData { get; private set; }//this grids biomes data
 
-    public GridNode(int x, int z, BiomeDataSO biomeData)
+    public IGridEntity GridEntity { get; private set; } //the entity (resource or building) that is on this grid, null if empty
+
+    public GridNode(int x, int z, BiomeDataSO biomeData, IGridEntity gridEntity = null)
     {
         X = x;
         Z = z;
         BiomeData = biomeData;
+        GridEntity = gridEntity;
     }
 
     public void ChangeBiomeData(BiomeDataSO biomeData)
     {
         BiomeData = biomeData;
+    }
+
+    public void PlaceEntity(IGridEntity entity)
+    {
+        GridEntity = entity;
+    }
+
+    public void RemoveEntity()
+    {
+        GridEntity = null;
     }
 
     override public string ToString()

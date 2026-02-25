@@ -1,0 +1,1 @@
+public enum ResourceGroup { Wood, Metal, Stone, Food, Crystal }
