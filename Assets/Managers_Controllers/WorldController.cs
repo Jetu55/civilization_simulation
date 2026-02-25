@@ -23,11 +23,11 @@ public class WorldController : MonoBehaviour
     ILogger logger;
 
     //Called by GameManager in Awake
-    public void Init(ILogger logger) //Basically awake
+    public void Init(ILogger logger, GridEvents gridEvents) //Basically awake
     {
         if (logger == null) throw new ArgumentNullException(nameof(logger));
         this.logger = logger;
-        gridEvents = new GridEvents();
+        this.gridEvents = gridEvents;
         GridSystem = new GridSystem(worldWidth, worldHeight, gridEvents, GridSize, logger);
         gridGenerator = new GridGenerator(biomeList);
     }

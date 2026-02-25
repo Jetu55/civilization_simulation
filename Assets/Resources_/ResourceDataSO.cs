@@ -6,7 +6,7 @@ public class ResourceDataSO : ScriptableObject
 {
     [SerializeField] string resourceName;
     [SerializeField] ResourceGroup resourceGroup;
-    [SerializeField] float timePerUnit; //how time it takes to gather one unit of the resource
+    [SerializeField] float amountPerGather; //how much resource is gathered per action
 
     [SerializeField] int minAmount; //the minimum amount of resource that can be generated
     [SerializeField] int maxAmount; //the maximum amount of resource that can be generated
@@ -15,7 +15,7 @@ public class ResourceDataSO : ScriptableObject
 
     public string ResourceName => resourceName;
     public ResourceGroup ResourceGroup => resourceGroup;
-    public float TimePerUnit => timePerUnit;
+    public float AmountPerGather => amountPerGather;
     public int MinAmount => minAmount;
     public int MaxAmount => maxAmount;
     public List<BiomeDataSO> AllowedBiomes => allowedBiomes;

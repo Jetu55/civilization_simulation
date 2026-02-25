@@ -1,6 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
@@ -15,8 +12,10 @@ public class GameManager : MonoBehaviour
 
     void Awake()
     {
+        GridEvents gridEvents = new GridEvents();
+        GridEntityRegistry registry = new GridEntityRegistry(gridEvents);
         logger = new Logger();
-        worldController.Init(logger);
+        worldController.Init(logger, gridEvents);
         playerController.Init(logger, worldController, settings);
     }
 }
