@@ -21,6 +21,7 @@ public class PlayerController : MonoBehaviour
     {
         if (worldController == null) throw new ArgumentNullException(nameof(PlayerController.worldController));
         if (logger == null) throw new ArgumentNullException(nameof(logger));
+        if (settings == null) throw new ArgumentNullException(nameof(settings));
         this.logger = logger;
         this.worldController = worldController;
 

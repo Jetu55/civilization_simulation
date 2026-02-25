@@ -19,14 +19,4 @@ public class GameManager : MonoBehaviour
         worldController.Init(logger);
         playerController.Init(logger, worldController, settings);
     }
-
-    void Start()
-    {
-        
-    }
-
-    void Update()
-    {
-        
-    }
 }

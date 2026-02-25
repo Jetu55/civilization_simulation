@@ -8,11 +8,4 @@ public class GridEvents
     {
         OnGridChanged?.Invoke(node);
     }
-
-    ////Called when a grid biome is changed, x, z coordinates, and to which type
-    //public event Action<int, int, BiomeDataSO> OnBiomeChanged;
-    //public void InvokeOnBiomeChanged(int x, int z, BiomeDataSO biomeData)
-    //{
-    //    OnBiomeChanged?.Invoke(x, z, biomeData);
-    //}
 }

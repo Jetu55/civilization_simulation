@@ -427,8 +427,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1cd880551f7b96242977604c15c77d5d, type: 2}
   - {fileID: 11400000, guid: 9b6eb38d42e06d447b32846f2768abad, type: 2}
   chunkHolder: {fileID: 1839879664}
-  worldWidth: 2000
-  worldHeight: 2000
+  worldWidth: 1000
+  worldHeight: 1000
   chunkSize: 100
   gridSize: 1
 --- !u!4 &1498867075

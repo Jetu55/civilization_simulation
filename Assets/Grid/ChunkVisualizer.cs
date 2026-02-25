@@ -1,10 +1,5 @@
-using System.Collections.Generic;
 using System;
 using UnityEngine;
-using Unity.Jobs;
-using Unity.Burst;
-using Unity.Collections;
-using Unity.Mathematics;
 
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class ChunkVisualizer : MonoBehaviour
@@ -50,7 +45,6 @@ public class ChunkVisualizer : MonoBehaviour
         triangles = new int[chunkWidth * chunkHeight * 6];
 
         GenerateMesh();
-        //GenerateMeshMultiThread();
     }
 
     private void GenerateMesh()
@@ -97,53 +91,6 @@ public class ChunkVisualizer : MonoBehaviour
         mesh.RecalculateNormals();
     }
 
-    //private void GenerateMeshMultiThread()
-    //{
-
-    //    int vertCount = (chunkHeight + 1) * (chunkWidth + 1);
-    //    int triCount = chunkWidth * chunkHeight * 6;
-
-    //    NativeArray<float3> vertices = new NativeArray<float3>(vertCount, Allocator.TempJob);
-    //    NativeArray<int> triangles = new NativeArray<int>(triCount, Allocator.TempJob);
-
-    //    GenerateVerticesJob vertexJob = new GenerateVerticesJob
-    //    {
-    //        chunkWidth = this.chunkWidth,
-    //        gridSize = this.gridSize,
-    //        vertices = vertices
-    //    };
-
-    //    GenerateTrianglesJob triangleJob = new GenerateTrianglesJob
-    //    {
-    //        chunkWidth = this.chunkWidth,
-    //        chunkHeight = this.chunkHeight,
-    //        triangles = triangles
-    //    };
-
-    //    JobHandle vertexHandle = vertexJob.ScheduleParallel(vertCount, 64, default);
-    //    JobHandle triangleHandle = triangleJob.ScheduleParallel(chunkHeight, 1, vertexHandle);
-
-    //    triangleHandle.Complete();
-
-    //    Vector3[] meshVertices = new Vector3[vertCount];
-
-    //    for (int i = 0; i < vertCount; i++)
-    //    {
-    //        meshVertices[i] = vertices[i];
-    //        int x = i % (chunkWidth + 1);
-    //        int z = i / (chunkWidth + 1);
-    //        colors[i] = GetBlendedColor(chunkStartPositionX + x, chunkStartPositionZ + z);
-    //    }
-
-    //    mesh.vertices = meshVertices;
-    //    mesh.triangles = triangles.ToArray();
-    //    mesh.colors = colors;
-    //    mesh.RecalculateNormals();
-
-    //    vertices.Dispose();
-    //    triangles.Dispose();
-    //}
-
     private int CurrentVerticeIndex(int x, int z)
     {
         return x + z * (chunkWidth + 1);
@@ -187,85 +134,4 @@ public class ChunkVisualizer : MonoBehaviour
 
         return validCells > 0 ? blendedColor / validCells : Color.white;
     }
-
-    private Color GetBlendedColorV2(int globalX, int globalZ)
-    {
-        List<Color> colors = new List<Color>();
-
-        //bal also, jobb also, bal felso, jobb felso (sajat maga)
-        int[] dx = { -1, 0, -1, 0 };
-        int[] dz = { -1, -1, 0, 0 };
-
-        for (int i = 0; i < 4; i++)
-        {
-            int cellX = globalX + dx[i];
-            int cellZ = globalZ + dz[i];
-
-            if (cellX >= 0 && cellX < gridSystem.Width && cellZ >= 0 && cellZ < gridSystem.Height)
-            {
-                if (!colors.Contains(gridSystem.GetNode(cellX, cellZ).BiomeData.Color)) colors.Add(gridSystem.GetNode(cellX, cellZ).BiomeData.Color);
-            }
-        }
-        Color blendedColor = Color.black;
-        for (int i = 0; i < colors.Count; i++)
-        {
-            blendedColor += colors[i];
-        }
-
-        return colors.Count > 0 ? blendedColor / colors.Count : Color.white;
-    }
-
-    [BurstCompile]
-    struct GenerateVerticesJob : IJobFor
-    {
-        public int chunkWidth;
-        public float gridSize;
-
-        public NativeArray<float3> vertices;
-        
-        public void Execute(int index)
-        {
-            int x = index % (chunkWidth+1);
-            int z = index / (chunkWidth+1);
-
-            vertices[index] = new float3(x * gridSize, 0f, z * gridSize);
-        }
-    }
-
-    [BurstCompile]
-    struct GenerateTrianglesJob : IJobFor
-    {
-        public int chunkWidth;
-        public int chunkHeight;
-
-        [NativeDisableParallelForRestriction]
-        public NativeArray<int> triangles;
-
-        public void Execute(int z)
-        {
-            for (int x = 0; x < chunkWidth; x++)
-            {
-                int vertIndex = z * (chunkWidth + 1) + x;
-                int triIndex = (z * chunkWidth + x) * 6;
-
-                triangles[triIndex + 0] = vertIndex;
-                triangles[triIndex + 1] = vertIndex + chunkWidth + 1;
-                triangles[triIndex + 2] = vertIndex + 1;
-
-                triangles[triIndex + 3] = vertIndex + 1;
-                triangles[triIndex + 4] = vertIndex + chunkWidth + 1;
-                triangles[triIndex + 5] = vertIndex + chunkWidth + 2;
-            }
-        }
-    }
-
-    /*
-    Az igazi power akkor jön:
-
-    Schedule Update()-ben
-
-    Complete LateUpdate()-ben
-
-    vagy következő frame-ben
-     */
 }

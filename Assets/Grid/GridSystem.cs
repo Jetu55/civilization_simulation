@@ -34,7 +34,7 @@ public class GridSystem
     }
 
     //direct access for the GridGenerator
-    public void InitialBiomeSet(int x, int z, BiomeDataSO biomeData)
+    public void InitialSetBiome(int x, int z, BiomeDataSO biomeData)
     {
         grids[x, z].ChangeBiomeData(biomeData);
     }
