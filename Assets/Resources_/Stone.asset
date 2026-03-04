@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23ad8a4865a249c43babdd8345672834, type: 3}
+  m_Name: Stone
+  m_EditorClassIdentifier: 
+  prefabVariations:
+  - {fileID: 4482645169192715865, guid: 54e0973dbb03ead4a8559a424145c525, type: 3}
+  - {fileID: 2021921179105702824, guid: e7c5034d224eb2f418c57bb15b9a1e3e, type: 3}
+  resourceName: Stone
+  resourceGroup: 2
+  amountPerGather: 2
+  minAmount: 100
+  maxAmount: 200

@@ -400,6 +400,9 @@ GameObject:
   - component: {fileID: 1498867074}
   - component: {fileID: 1498867076}
   - component: {fileID: 1498867077}
+  - component: {fileID: 1498867078}
+  - component: {fileID: 1498867080}
+  - component: {fileID: 1498867079}
   m_Layer: 0
   m_Name: Controllers
   m_TagString: Untagged
@@ -427,6 +430,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1cd880551f7b96242977604c15c77d5d, type: 2}
   - {fileID: 11400000, guid: 9b6eb38d42e06d447b32846f2768abad, type: 2}
   chunkHolder: {fileID: 1839879664}
+  resourceVisualizer: {fileID: 1498867078}
   worldWidth: 1000
   worldHeight: 1000
   chunkSize: 100
@@ -475,7 +479,47 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   worldController: {fileID: 1498867074}
   playerController: {fileID: 1498867076}
+  civilizationController: {fileID: 1498867079}
+  citizenVisualizer: {fileID: 1498867080}
   settings: {fileID: 11400000, guid: 348e810e4d8611544b56addbffc28ddf, type: 2}
+--- !u!114 &1498867078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1498867073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c14c43182943ece41b029274b77798ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1498867079
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1498867073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1493dd9c02d3754491cc1f01593421c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  race: {fileID: 11400000, guid: aaf1060b52dc8054db205eabe4dccb79, type: 2}
+  initialPopulation: 2000
+--- !u!114 &1498867080
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1498867073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c138d1d3ceb668459e44615d907b5a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1823688464
 GameObject:
   m_ObjectHideFlags: 0

@@ -2,7 +2,7 @@ using UnityEngine;
 
 
 [CreateAssetMenu(fileName = "Settings", menuName = "Settings/Settings")]
-public class SettingsSO : ScriptableObject
+public class ControlsSettings : ScriptableObject
 {
     [SerializeField] float cameraSpeed;
     [SerializeField] float maxFov;

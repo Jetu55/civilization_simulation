@@ -39,6 +39,22 @@ public class GridSystem
         grids[x, z].ChangeBiomeData(biomeData);
     }
 
+    public void AddEntity(int x, int z, IGridEntity entity)
+    {
+        grids[x,z].PlaceEntity(entity);
+        gridEvent.InvokeEntityAdded(grids[x,z].GridEntity);
+    }
+
+    public void RemoveEntity(int x, int z)
+    {
+        IGridEntity entityToRemove = grids[x, z].GridEntity;
+        if(entityToRemove != null)
+        {
+            grids[x, z].RemoveEntity();
+            gridEvent.InvokeEntityRemoved(entityToRemove);
+        }
+    }
+
     public GridNode GetNode(int x, int z)
     {
         return grids[x,z]; 
@@ -57,6 +73,16 @@ public class GridSystem
             logger.Error("Clicked outside the grid");
             return null;
         }
+    }
+
+    public bool IsGridWalkable(int x, int z)
+    {
+        return grids[x, z].IsWalkable();
+    }
+
+    public bool IsGridWalkable(Vector2Int pos)
+    {
+        return grids[pos.x, pos.y].IsWalkable();
     }
 
     private void FillGrid()

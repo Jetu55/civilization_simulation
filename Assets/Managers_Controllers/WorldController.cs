@@ -8,6 +8,7 @@ public class WorldController : MonoBehaviour
     [SerializeField] GameObject chunkPrefab;
     [SerializeField] List<BiomeDataSO> biomeList;
     [SerializeField] Transform chunkHolder;
+    [SerializeField] ResourceVisualizer resourceVisualizer;
 
     [Header("World Parameters")]
     [SerializeField] int worldWidth;
@@ -30,6 +31,7 @@ public class WorldController : MonoBehaviour
         this.gridEvents = gridEvents;
         GridSystem = new GridSystem(worldWidth, worldHeight, gridEvents, GridSize, logger);
         gridGenerator = new GridGenerator(biomeList);
+        resourceVisualizer.Init(gridEvents, GridSize);
     }
     void OnDestroy()
     {
@@ -42,8 +44,8 @@ public class WorldController : MonoBehaviour
         gridGenerator.GenerateBiomes(GridSystem);
         if (chunkPrefab == null) throw new ArgumentNullException(nameof(chunkPrefab));
 
-        Debug.Log("Finalization time: " + (Time.realtimeSinceStartup - time));
         BuildChunks();
+        Debug.Log("Finalization time: " + (Time.realtimeSinceStartup - time));
     }
 
     private void BuildChunks()

@@ -1,4 +1,3 @@
-//tárolja egy gridnek az adatait, milyen biome, milyen épület majd, hol van stb
 public class GridNode
 {
     public int X { get; private set; } //X coordinate (left, right)
@@ -31,8 +30,10 @@ public class GridNode
         GridEntity = null;
     }
 
+    public bool IsWalkable() => GridEntity?.IsWalkable ?? true;
+
     override public string ToString()
     {
-        return "X: " + X + ", Z: " + Z + ", Biome Name: " + BiomeData.BiomeName;
+        return $"X: {X}, Z: {Z}, Biome Name: {BiomeData.BiomeName}, Entity: {GridEntity?.ToString() ?? "Empty"}";
     }
 }

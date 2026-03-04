@@ -13,7 +13,7 @@ public class ResourceEntity : IGridEntity
     public Vector2Int Position { get; private set; }
 
     public bool IsDepleted => CurrentAmount <= 0;
-
+    //TODO gridevent
     public ResourceEntity(ResourceDataSO resourceData, Vector2Int position)
     {
         if (resourceData == null) throw new ArgumentNullException(nameof(resourceData));

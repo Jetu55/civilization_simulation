@@ -5,7 +5,7 @@ public class CameraMover
 {
     readonly Camera cam;
     readonly ILogger logger;
-    readonly SettingsSO settings;
+    readonly ControlsSettings settings;
 
     Vector3 movementDir;
 
@@ -23,7 +23,7 @@ public class CameraMover
         }
     }
 
-    public CameraMover(ILogger logger, Camera camera, SettingsSO settings)
+    public CameraMover(ILogger logger, Camera camera, ControlsSettings settings)
     {
         if(logger == null) throw new ArgumentNullException(nameof(logger));
         if (camera == null) throw new ArgumentNullException(nameof(camera));

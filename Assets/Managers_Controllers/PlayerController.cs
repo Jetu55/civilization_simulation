@@ -17,7 +17,7 @@ public class PlayerController : MonoBehaviour
     ILogger logger;
 
     //Called by GameManager in Awake
-    public void Init(ILogger logger, WorldController worldController, SettingsSO settings) //Basically awake
+    public void Init(ILogger logger, WorldController worldController, ControlsSettings settings) //Basically awake
     {
         if (worldController == null) throw new ArgumentNullException(nameof(PlayerController.worldController));
         if (logger == null) throw new ArgumentNullException(nameof(logger));

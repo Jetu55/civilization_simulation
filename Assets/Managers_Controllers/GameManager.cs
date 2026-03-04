@@ -6,16 +6,20 @@ public class GameManager : MonoBehaviour
     [Header("Controller References")]
     [SerializeField] WorldController worldController;
     [SerializeField] PlayerController playerController;
+    [SerializeField] CivilizationAIController civilizationController;
+    [SerializeField] CitizenVisualizer citizenVisualizer;
 
     [Header("References")]
-    [SerializeField] SettingsSO settings;
+    [SerializeField] ControlsSettings settings;
 
     void Awake()
     {
         GridEvents gridEvents = new GridEvents();
-        GridEntityRegistry registry = new GridEntityRegistry(gridEvents);
+        SpatialEntityRegistry registry = new SpatialEntityRegistry(gridEvents);
         logger = new Logger();
         worldController.Init(logger, gridEvents);
         playerController.Init(logger, worldController, settings);
+        civilizationController.Init(worldController.GridSystem, registry, worldController.GridSize);
+        citizenVisualizer.Init(civilizationController);
     }
 }

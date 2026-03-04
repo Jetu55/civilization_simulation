@@ -1,8 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
+using UnityEngine;
+using Random = Unity.Mathematics.Random;
+using URandom = UnityEngine.Random;
 
 public class GridGenerator
 {
@@ -22,14 +26,52 @@ public class GridGenerator
         int width = gridSystem.Width;
         int height = gridSystem.Height;
         int[] map = DistortedCircleMapGenerationMultiThread(gridSystem);
+        IGridEntity[] entities = GenerateResources(gridSystem, map);
 
         for (int z = 0; z < height; z++)
         {
             for (int x = 0; x < width; x++)
             {
                 gridSystem.InitialSetBiome(x, z, biomeList[map[x + z * width]]);
+                if (entities[x + z * width] != null)
+                {
+                    gridSystem.AddEntity(x, z, entities[x + z * width]);
+                }
             }
         }
+
+    }
+
+    private IGridEntity[] GenerateResources(GridSystem gridSystem, int[] biomeMap)
+    {
+        int width = gridSystem.Width;
+        int height = gridSystem.Height;
+
+        IGridEntity[] entities = new IGridEntity[width * height];
+        int count = 0;
+
+        for (int z = 0; z < height; z++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                int index = x + z * width;
+                float random = URandom.Range(0f, 1f);
+                BiomeDataSO biome = biomeList[biomeMap[index]];
+                if (random <= biome.ResourceSpawnChance && biome.SpawnableResources != null && biome.SpawnableResources.Any())
+                {
+                    CustomRandom customRandom = new CustomRandom(biome.GetResourceWeightList());
+                    int selectedResourceIndex = customRandom.GetRandom();
+
+                    ResourceDataSO resourceData = biome.SpawnableResources[selectedResourceIndex].Resource;
+
+                    ResourceEntity resourceEntity = new ResourceEntity(resourceData, new Vector2Int(x, z));
+                    entities[index] = resourceEntity;
+                    count++;
+                }
+            }
+        }
+        Debug.Log("Resource count: " + count);
+        return entities;
     }
 
     private int[] DistortedCircleMapGenerationMultiThread(GridSystem gridSystem)
