@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Humans
   m_EditorClassIdentifier: 
   raceName: Human
-  baseMovementSpeed: 2
+  baseMovementSpeed: 10
   prefabVariations:
   - {fileID: 7312721926943274743, guid: 174aedade3a91e74e9c85b3ce33390c3, type: 3}

@@ -77,13 +77,13 @@ public class SpatialEntityRegistry : IDisposable
     /// <summary>
     /// It only checks the border sectors of the square
     /// </summary>
-    /// <param name="worldPos">World position of the center sector</param>
+    /// <param name="gridWorldPos">World position of the center sector</param>
     /// <param name="group">Which resource group </param>
     /// <param name="iterationRadius">Iteration width and height, 0 is only the center, 1 is the 3x3 squares border, 2 is the 5x5 squares border...</param>
     /// <returns>The resources in the first sector that contains any from the resource group or null if no resources were found</returns>
-    public IEnumerable<ResourceEntity> GetResources(Vector2Int worldPos, ResourceGroup group, int iterationRadius)
+    public IEnumerable<ResourceEntity> GetResources(Vector2Int gridWorldPos, ResourceGroup group, int iterationRadius)
     {
-        Vector2Int centerSector = GetSector(worldPos);
+        Vector2Int centerSector = GetSector(gridWorldPos);
         if (iterationRadius == 0) return GetResourcesInSector(centerSector, group);
         IEnumerable<ResourceEntity> list = null;
         for (int x = -iterationRadius; x <= iterationRadius; x++)
@@ -101,5 +101,11 @@ public class SpatialEntityRegistry : IDisposable
             if (list != null && list.Any()) return list;
         }
         return null;
+    }
+
+    public IEnumerable<ResourceEntity> GetResources(Vector3 worldPos, ResourceGroup group, int iterationRadius)
+    {
+        Vector2Int gridWorldPosition = new Vector2Int((int)worldPos.x, (int)worldPos.z);
+        return GetResources(gridWorldPosition, group, iterationRadius);
     }
 }

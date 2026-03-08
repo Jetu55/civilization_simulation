@@ -11,11 +11,17 @@ public class CitizenEntity
 
     public Vector3 WorldPosition { get; set; }
 
-    public Vector2Int GridPosition => new Vector2Int(Mathf.RoundToInt(WorldPosition.x), Mathf.RoundToInt(WorldPosition.z));
+    public Vector2Int GridPosition => new Vector2Int(Mathf.FloorToInt(WorldPosition.x), Mathf.FloorToInt(WorldPosition.z));
 
     public Vector3 TargetWorldPosition { get; set; }
 
     public bool IsMoving { get; set; }
+
+    public List<Vector3> Path { get; private set; } = new List<Vector3>(50);
+
+    public int CurrentPathIndex { get; set; } = -1;
+
+    public bool HasActivePath => CurrentPathIndex >= 0 && CurrentPathIndex < Path.Count;
 
     public CitizenEntity(CitizenRaceSO race, Vector3 startPos)
     {

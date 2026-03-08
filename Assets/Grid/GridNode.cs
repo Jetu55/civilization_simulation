@@ -7,6 +7,8 @@ public class GridNode
 
     public IGridEntity GridEntity { get; private set; } //the entity (resource or building) that is on this grid, null if empty
 
+    public bool IsWalkable { get; private set; } = true;
+
     public GridNode(int x, int z, BiomeDataSO biomeData, IGridEntity gridEntity = null)
     {
         X = x;
@@ -23,14 +25,14 @@ public class GridNode
     public void PlaceEntity(IGridEntity entity)
     {
         GridEntity = entity;
+        IsWalkable = entity.IsWalkable;
     }
 
     public void RemoveEntity()
     {
         GridEntity = null;
+        IsWalkable = true;
     }
-
-    public bool IsWalkable() => GridEntity?.IsWalkable ?? true;
 
     override public string ToString()
     {

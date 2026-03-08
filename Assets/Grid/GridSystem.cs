@@ -68,21 +68,30 @@ public class GridSystem
         {
             return grids[x,z];
         }
-        else
-        {
-            logger.Error("Clicked outside the grid");
-            return null;
-        }
+        return null;
     }
 
     public bool IsGridWalkable(int x, int z)
     {
-        return grids[x, z].IsWalkable();
+        return grids[x, z].IsWalkable;
     }
 
     public bool IsGridWalkable(Vector2Int pos)
     {
-        return grids[pos.x, pos.y].IsWalkable();
+        return grids[pos.x, pos.y].IsWalkable;
+    }
+
+    public bool IsGridWalkable(Vector3 worldPos)
+    {
+        GridNode node = GetNodeFromWorldPosition(worldPos);
+        if(node != null)
+        {
+            return node.IsWalkable;
+        }
+        else
+        {
+            return false;
+        }
     }
 
     private void FillGrid()

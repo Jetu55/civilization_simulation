@@ -7,7 +7,7 @@ public class ResourceEntity : IGridEntity
     public ResourceDataSO ResourceData { get; private set; }
     public float CurrentAmount { get; private set; }
 
-    public bool IsWalkable => false;
+    public bool IsWalkable => true;
     public int Width => 1;
     public int Height => 1;
     public Vector2Int Position { get; private set; }

@@ -507,7 +507,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   race: {fileID: 11400000, guid: aaf1060b52dc8054db205eabe4dccb79, type: 2}
-  initialPopulation: 2000
+  initialPopulation: 30000
 --- !u!114 &1498867080
 MonoBehaviour:
   m_ObjectHideFlags: 0
