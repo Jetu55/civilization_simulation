@@ -127,7 +127,7 @@ public class ChunkVisualizer : MonoBehaviour
 
             if (cellX >= 0 && cellX < gridSystem.Width && cellZ >= 0 && cellZ < gridSystem.Height)
             {
-                blendedColor += gridSystem.GetNode(cellX, cellZ).BiomeData.Color;
+                blendedColor += gridSystem.GetBiomeData(cellX, cellZ).Color;
                 validCells++;
             }
         }

@@ -1,107 +1,121 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class GridSystem
 {
-    private GridNode[,] grids; //references to the GridNodes
-    private float gridSize;
+    private List<BiomeDataSO> biomeList;
+    private GridNodeData[] grids; //references to the GridNodes
+
+    public float GridSize {  get; private set; }
     public int Width { get; private set; } //width of the GridSystem
     public int Height { get; private set; } //height of the GridSystem
+
     private readonly GridEvents gridEvent; //the grids event system
     private readonly ILogger logger;
 
 
-    public GridSystem(int width, int height, GridEvents gridEvent, float gridSize, ILogger logger)
+    public GridSystem(int width, int height, GridEvents gridEvent, float gridSize, ILogger logger, List<BiomeDataSO> biomeList)
     {
         if (width <= 0) throw new ArgumentException("Width must be greater than 0 " + nameof(width));
         if (height <= 0) throw new ArgumentException("Height must be greater than 0 " + nameof(height));
         if (gridEvent == null) throw new ArgumentNullException(nameof(gridEvent));
         if (logger == null) throw new ArgumentNullException(nameof(logger));
+        if (biomeList == null) throw new ArgumentNullException(nameof(biomeList));
 
-        grids = new GridNode[width, height];
         Width = width;
         Height = height;
-        this.gridSize = gridSize;
+        GridSize = gridSize;
         this.gridEvent = gridEvent;
         this.logger = logger;
+        this.biomeList = biomeList;
+
+        grids = new GridNodeData[width * height];
         FillGrid();
     }
 
-    public void SetBiome(int x, int z, BiomeDataSO biomeData)
+    public void SetBiome(int x, int z, byte biomeIndex)
     {
-        grids[x,z].ChangeBiomeData(biomeData);
-        gridEvent.InvokeGridChanged(grids[x,z]);
+        grids[x + z * Width].BiomeIndex = biomeIndex;
+        gridEvent.InvokeGridChanged(grids[x + z * Width]);
+    }
+
+    public BiomeDataSO GetBiomeData(int x, int z)
+    {
+        return biomeList[grids[x + z * Width].BiomeIndex];
     }
 
     //direct access for the GridGenerator
-    public void InitialSetBiome(int x, int z, BiomeDataSO biomeData)
+    public void InitialSetBiome(int x, int z, byte biomeIndex)
     {
-        grids[x, z].ChangeBiomeData(biomeData);
+        grids[x + z * Width].BiomeIndex = biomeIndex;
     }
 
     public void AddEntity(int x, int z, IGridEntity entity)
     {
-        grids[x,z].PlaceEntity(entity);
-        gridEvent.InvokeEntityAdded(grids[x,z].GridEntity);
+        int index = x + z * Width;
+        grids[index].GridEntity = entity;
+        grids[index].IsWalkable = entity.IsWalkable;
+
+        gridEvent.InvokeEntityAdded(entity);
     }
 
     public void RemoveEntity(int x, int z)
     {
-        IGridEntity entityToRemove = grids[x, z].GridEntity;
+        int index = x + z * Width;
+        IGridEntity entityToRemove = grids[index].GridEntity;
+
         if(entityToRemove != null)
         {
-            grids[x, z].RemoveEntity();
+            grids[index].GridEntity = null;
+            grids[index].IsWalkable = true;
             gridEvent.InvokeEntityRemoved(entityToRemove);
         }
     }
 
-    public GridNode GetNode(int x, int z)
+    public GridNodeData GetNode(int x, int z)
     {
-        return grids[x,z]; 
+        return grids[x + z * Width]; 
     }
 
-    public GridNode GetNodeFromWorldPosition(Vector3 hitPoint)
-    {
-        int x = Mathf.FloorToInt(hitPoint.x / gridSize);
-        int z = Mathf.FloorToInt(hitPoint.z / gridSize);
-        if(x >= 0 && x < Width && z >= 0 && z < Height)
-        {
-            return grids[x,z];
-        }
-        return null;
-    }
+    //public GridNodeData GetNodeFromWorldPosition(Vector3 hitPoint)
+    //{
+    //    int x = Mathf.FloorToInt(hitPoint.x / GridSize);
+    //    int z = Mathf.FloorToInt(hitPoint.z / GridSize);
+    //    if(x >= 0 && x < Width && z >= 0 && z < Height)
+    //    {
+    //        return grids[x + z * Width];
+    //    }
+    //    return null;
+    //}
 
     public bool IsGridWalkable(int x, int z)
     {
-        return grids[x, z].IsWalkable;
+        return grids[x + z * Width].IsWalkable;
     }
 
     public bool IsGridWalkable(Vector2Int pos)
     {
-        return grids[pos.x, pos.y].IsWalkable;
+        return grids[pos.x + pos.y * Width].IsWalkable;
     }
 
     public bool IsGridWalkable(Vector3 worldPos)
     {
-        GridNode node = GetNodeFromWorldPosition(worldPos);
-        if(node != null)
+        int x = Mathf.FloorToInt(worldPos.x / GridSize);
+        int z = Mathf.FloorToInt(worldPos.z / GridSize);
+        if (x >= 0 && x < Width && z >= 0 && z < Height)
         {
-            return node.IsWalkable;
+            return IsGridWalkable(x, z);
         }
-        else
-        {
-            return false;
-        }
+        return false;
     }
 
     private void FillGrid()
     {
-        for (int x = 0; x < Width; x++)
+        int totalLength = Width * Height;
+        for (int i = 0; i < totalLength; i++)
         {
-            for (int z = 0; z < Height; z++)
-            {
-                grids[x, z] = new GridNode(x, z, null);
-            }
+            grids[i] = new GridNodeData {BiomeIndex = 0, IsWalkable = true, GridEntity = null };
         }
     }
 }

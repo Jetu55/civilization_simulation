@@ -5,10 +5,9 @@ using UnityEngine;
 public class WorldController : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] GameObject chunkPrefab;
     [SerializeField] List<BiomeDataSO> biomeList;
-    [SerializeField] Transform chunkHolder;
     [SerializeField] ResourceVisualizer resourceVisualizer;
+    [SerializeField] ProceduralGridVisualizer gridVisualizer;
 
     [Header("World Parameters")]
     [SerializeField] int worldWidth;
@@ -20,7 +19,6 @@ public class WorldController : MonoBehaviour
     GridEvents gridEvents;
     public GridSystem GridSystem { get; private set; }
     GridGenerator gridGenerator;
-    List<ChunkVisualizer> chunkVisualizers = new List<ChunkVisualizer>();
     ILogger logger;
 
     //Called by GameManager in Awake
@@ -29,7 +27,8 @@ public class WorldController : MonoBehaviour
         if (logger == null) throw new ArgumentNullException(nameof(logger));
         this.logger = logger;
         this.gridEvents = gridEvents;
-        GridSystem = new GridSystem(worldWidth, worldHeight, gridEvents, GridSize, logger);
+
+        GridSystem = new GridSystem(worldWidth, worldHeight, gridEvents, GridSize, logger, biomeList);
         gridGenerator = new GridGenerator(biomeList);
         resourceVisualizer.Init(gridEvents, GridSize);
     }
@@ -42,33 +41,13 @@ public class WorldController : MonoBehaviour
     {
         float time = Time.realtimeSinceStartup;
         gridGenerator.GenerateBiomes(GridSystem);
-        if (chunkPrefab == null) throw new ArgumentNullException(nameof(chunkPrefab));
 
-        BuildChunks();
-        Debug.Log("Finalization time: " + (Time.realtimeSinceStartup - time));
-    }
+        gridVisualizer.Init(GridSystem, biomeList);
 
-    private void BuildChunks()
-    {
-        int width = worldWidth/chunkSize;
-        int height = worldHeight/chunkSize;
-
-        for (int x = 0; x < width; x++)
-        {
-            for (int z = 0; z < height; z++)
-            {
-                GameObject chunk = Instantiate(chunkPrefab);
-                ChunkVisualizer chunkVisualizer = chunk.GetComponent<ChunkVisualizer>();
-                chunkVisualizer.Init(GridSystem, gridEvents, chunkSize, chunkSize, GridSize, x * chunkSize, z * chunkSize);
-                chunk.transform.position = new Vector3(x * chunkSize * gridSize, 0, z * chunkSize * gridSize);
-                chunk.transform.SetParent(chunkHolder);
-                chunkVisualizers.Add(chunkVisualizer);
-            }
-        }
-
-        BoxCollider collider = chunkHolder.gameObject.AddComponent<BoxCollider>();
+        BoxCollider collider = gameObject.AddComponent<BoxCollider>();
         collider.size = new Vector3(worldWidth * gridSize, 1f, worldHeight * gridSize);
         collider.center = new Vector3(worldWidth * gridSize / 2f, -0.5f, worldHeight * gridSize / 2f);
-        collider.enabled = true;
+
+        Debug.Log("Finalization time: " + (Time.realtimeSinceStartup - time));
     }
 }
