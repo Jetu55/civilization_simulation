@@ -15,13 +15,19 @@ public class CitizenEntity
 
     public Vector3 TargetWorldPosition { get; set; }
 
-    public bool IsMoving { get; set; }
+    public ResourceEntity TargetResource { get; set; }
+
+    public CitizenState State { get; set; } = CitizenState.Idle;
 
     public List<Vector3> Path { get; private set; } = new List<Vector3>(50);
 
     public int CurrentPathIndex { get; set; } = -1;
 
     public bool HasActivePath => CurrentPathIndex >= 0 && CurrentPathIndex < Path.Count;
+
+    public float CarriedResourceAmount { get; set; } = 0;
+
+    public float MaximumCarriedResourceAmount { get; set; } = 10;
 
     public CitizenEntity(CitizenRaceSO race, Vector3 startPos)
     {

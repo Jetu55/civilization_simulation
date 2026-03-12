@@ -19,7 +19,7 @@ public class GameManager : MonoBehaviour
         logger = new Logger();
         worldController.Init(logger, gridEvents);
         playerController.Init(logger, worldController, settings);
-        civilizationController.Init(worldController.GridSystem, registry, worldController.GridSize);
+        civilizationController.Init(worldController.GridSystem, registry, worldController.GridSize, gridEvents);
         citizenVisualizer.Init(civilizationController);
     }
 }
