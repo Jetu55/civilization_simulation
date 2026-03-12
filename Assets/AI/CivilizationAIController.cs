@@ -14,12 +14,13 @@ public class CivilizationAIController : MonoBehaviour
     private GridSystem gridSystem;
     private IPathFinding pathFinding;
     private float gridSize;
+    private GridEvents gridEvents;
 
     private PerformanceDebug performanceDebug = new PerformanceDebug(1000);
 
     private const int MAX_RESOURCE_SEARCH_ITERATIONS = 5;
 
-    public void Init(GridSystem gridSystem, SpatialEntityRegistry entityRegistry, float gridSize)
+    public void Init(GridSystem gridSystem, SpatialEntityRegistry entityRegistry, float gridSize, GridEvents gridEvents)
     {
         if(gridSystem == null) throw new ArgumentNullException(nameof(gridSystem));
         if(entityRegistry == null) throw new ArgumentNullException(nameof(entityRegistry));
@@ -27,6 +28,7 @@ public class CivilizationAIController : MonoBehaviour
         this.gridSystem = gridSystem;
         this.entityRegistry = entityRegistry;
         this.gridSize = gridSize;
+        this.gridEvents = gridEvents;
 
         pathFinding = new GreedyPathFinding(gridSystem);
 
@@ -38,64 +40,19 @@ public class CivilizationAIController : MonoBehaviour
     private void Update()
     {
         performanceDebug.Start();
-        foreach (CitizenEntity citizen in citizens)
+        foreach(CitizenEntity citizen in citizens)
         {
-            if(!citizen.IsMoving)
+            switch (citizen.State)
             {
-                citizen.IsMoving = true;
-                int i = 0;
-                while (i < MAX_RESOURCE_SEARCH_ITERATIONS)
-                {
-                    IEnumerable<ResourceEntity> enumer = entityRegistry.GetResources(citizen.WorldPosition, ResourceGroup.Wood, i);
-                    if (enumer != null)
-                    {
-                        List<ResourceEntity> list = enumer.ToList();
-                        Vector2Int resourcePos = list[Random.Range(0, list.Count)].Position;
-                        Vector3 target3D = new Vector3(resourcePos.x+0.5f, 0, resourcePos.y+0.5f);
-
-                        pathFinding.FillPath(citizen.Path, citizen.WorldPosition, target3D);
-                        //foreach (Vector3 pos in citizen.Path)
-                        //{
-                        //    Debug.DrawLine(pos + Vector3.up * 0.1f, pos + Vector3.up * 0.5f, Color.red, 10f);
-                        //}
-
-                        if (citizen.Path.Count > 0)
-                        {
-                            citizen.CurrentPathIndex = 0;
-                            citizen.TargetWorldPosition = citizen.Path[citizen.CurrentPathIndex];
-                            citizen.IsMoving = true;
-                        }
-                        break;
-                    }
-                    i++;
-                }
-                
-            }
-            else
-            {
-                citizen.WorldPosition = Vector3.MoveTowards(
-                    citizen.WorldPosition,
-                    citizen.TargetWorldPosition,
-                    citizen.Race.BaseMovementSpeed * Time.deltaTime
-                );
-
-                if ((citizen.WorldPosition - citizen.TargetWorldPosition).sqrMagnitude < 0.01f)
-                {
-                    citizen.WorldPosition = citizen.TargetWorldPosition;
-
-                    citizen.CurrentPathIndex++;
-
-                    if(citizen.HasActivePath)
-                    {
-                        citizen.TargetWorldPosition = citizen.Path[citizen.CurrentPathIndex];
-                    }
-                    else
-                    {
-                        citizen.IsMoving = false;
-                        citizen.Path.Clear();
-                        citizen.CurrentPathIndex = -1;
-                    }
-                }
+                case CitizenState.Idle:
+                    HandleIdleState(citizen);
+                    break;
+                case CitizenState.MovingToResource:
+                    HandleMovingState(citizen);
+                    break;
+                case CitizenState.GatheringResource:
+                    HandleResourceGatheringState(citizen);
+                    break;
             }
         }
         performanceDebug.End();
@@ -111,42 +68,91 @@ public class CivilizationAIController : MonoBehaviour
         }
     }
 
-    private void BasicAIMover()
+    private void HandleIdleState(CitizenEntity citizen)
     {
-        foreach (CitizenEntity citizen in citizens)
+        for (int i = 0; i < MAX_RESOURCE_SEARCH_ITERATIONS; i++)
         {
-            if (!citizen.IsMoving)
+            IEnumerable<ResourceEntity> enumer = entityRegistry.GetResources(citizen.WorldPosition, ResourceGroup.Wood, i);
+            if (enumer != null && enumer.Any())
             {
-                if (Random.value < 0.01f)
-                {
-                    Vector2Int randomDir = new Vector2Int(Random.Range(-20, 20), Random.Range(-20, 20));
-                    if (randomDir != Vector2Int.zero)
-                    {
-                        Vector2Int nextGridPos = citizen.GridPosition + randomDir;
+                List<ResourceEntity> list = enumer.ToList();
 
-                        if (nextGridPos.x >= 0 && nextGridPos.x < gridSystem.Width &&
-                            nextGridPos.y >= 0 && nextGridPos.y < gridSystem.Height)
-                        {
-                            citizen.TargetWorldPosition = new Vector3(nextGridPos.x * gridSize, 0, nextGridPos.y * gridSize);
-                            citizen.IsMoving = true;
-                        }
-                    }
+                citizen.TargetResource = list[Random.Range(0, list.Count)];
+
+                Vector3 target3D = new Vector3(citizen.TargetResource.Position.x + 0.5f, 0, citizen.TargetResource.Position.y + 0.5f);
+
+                pathFinding.FillPath(citizen.Path, citizen.WorldPosition, target3D);
+
+                if (citizen.Path.Count > 0)
+                {
+                    citizen.CurrentPathIndex = 0;
+                    citizen.TargetWorldPosition = citizen.Path[citizen.CurrentPathIndex];
+                    citizen.State = CitizenState.MovingToResource;
                 }
+                break;
             }
-            else
-            {
-                citizen.WorldPosition = Vector3.MoveTowards(
+        }
+    }
+
+    private void HandleMovingState(CitizenEntity citizen)
+    {
+        if(citizen.TargetResource == null || citizen.TargetResource.IsDepleted)
+        {
+            citizen.Path.Clear();
+            citizen.CurrentPathIndex = -1;
+            citizen.State = CitizenState.Idle;
+            return;
+        }
+
+        citizen.WorldPosition = Vector3.MoveTowards(
                     citizen.WorldPosition,
                     citizen.TargetWorldPosition,
                     citizen.Race.BaseMovementSpeed * Time.deltaTime
                 );
 
-                if (Vector3.Distance(citizen.WorldPosition, citizen.TargetWorldPosition) < 0.01f)
-                {
-                    citizen.WorldPosition = citizen.TargetWorldPosition;
-                    citizen.IsMoving = false;
-                }
+        if ((citizen.WorldPosition - citizen.TargetWorldPosition).sqrMagnitude < 0.01f)
+        {
+            citizen.WorldPosition = citizen.TargetWorldPosition;
+
+            citizen.CurrentPathIndex++;
+
+            if (citizen.HasActivePath)
+            {
+                citizen.TargetWorldPosition = citizen.Path[citizen.CurrentPathIndex];
             }
+            else
+            {
+                citizen.Path.Clear();
+                citizen.CurrentPathIndex = -1;
+
+                citizen.State = CitizenState.GatheringResource;
+            }
+        }
+    }
+
+    private void HandleResourceGatheringState(CitizenEntity citizen)
+    {
+        if (citizen.TargetResource == null || citizen.TargetResource.IsDepleted)
+        {
+            citizen.State = CitizenState.Idle;
+            return;
+        }
+
+        float gatheredAmount = citizen.TargetResource.Gather();
+        citizen.CarriedResourceAmount = Mathf.Min(citizen.CarriedResourceAmount + gatheredAmount, citizen.MaximumCarriedResourceAmount);
+
+        if(citizen.TargetResource.IsDepleted)
+        {
+            gridEvents.InvokeEntityRemoved(citizen.TargetResource);
+            citizen.TargetResource = null;
+            citizen.CarriedResourceAmount = 0;
+            citizen.State = CitizenState.Idle;
+        }
+        else if(citizen.CarriedResourceAmount == citizen.MaximumCarriedResourceAmount)
+        {
+            citizen.TargetResource = null;
+            citizen.CarriedResourceAmount = 0;
+            citizen.State = CitizenState.Idle;
         }
     }
 }

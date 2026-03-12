@@ -29,13 +29,13 @@ public class WorldController : MonoBehaviour
         if (logger == null) throw new ArgumentNullException(nameof(logger));
         this.logger = logger;
         this.gridEvents = gridEvents;
-        GridSystem = new GridSystem(worldWidth, worldHeight, gridEvents, GridSize, logger);
+        GridSystem = new GridSystem(worldWidth, worldHeight, gridEvents, GridSize, logger, biomeList);
         gridGenerator = new GridGenerator(biomeList);
         resourceVisualizer.Init(gridEvents, GridSize);
     }
     void OnDestroy()
     {
-        
+
     }
 
     void Start()
@@ -50,8 +50,8 @@ public class WorldController : MonoBehaviour
 
     private void BuildChunks()
     {
-        int width = worldWidth/chunkSize;
-        int height = worldHeight/chunkSize;
+        int width = worldWidth / chunkSize;
+        int height = worldHeight / chunkSize;
 
         for (int x = 0; x < width; x++)
         {

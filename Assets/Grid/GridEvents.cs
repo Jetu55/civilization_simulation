@@ -3,8 +3,8 @@ using System;
 public class GridEvents
 {
     //Called when the given grids data changes
-    public event Action<GridNode> OnGridChanged;
-    public void InvokeGridChanged(GridNode node)
+    public event Action<GridNodeData> OnGridChanged;
+    public void InvokeGridChanged(GridNodeData node)
     {
         OnGridChanged?.Invoke(node);
     }

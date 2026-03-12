@@ -32,7 +32,7 @@ public class GridGenerator
         {
             for (int x = 0; x < width; x++)
             {
-                gridSystem.InitialSetBiome(x, z, biomeList[map[x + z * width]]);
+                gridSystem.InitialSetBiome(x, z, (byte)map[x + z * width]);
                 if (entities[x + z * width] != null)
                 {
                     gridSystem.AddEntity(x, z, entities[x + z * width]);

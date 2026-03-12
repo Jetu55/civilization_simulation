@@ -23,6 +23,8 @@ public class ResourceEntity : IGridEntity
         CurrentAmount = Random.Range(resourceData.MinAmount, resourceData.MaxAmount + 1);
     }
 
+
+    //Majd egy max amount és a gather bonusz
     public float Gather()
     {
         float gathered = Mathf.Min(ResourceData.AmountPerGather, CurrentAmount);

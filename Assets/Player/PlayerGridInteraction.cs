@@ -22,12 +22,21 @@ public class PlayerGridInteraction
     public void HandleClick()
     {
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-        if(Physics.Raycast(ray, out RaycastHit hit))
+        if (Physics.Raycast(ray, out RaycastHit hit))
         {
-            GridNode node = gridSystem.GetNodeFromWorldPosition(hit.point);
-            if (node == null) return;
-            logger.Log(node.ToString());
-            selectionHighlight.transform.position = new Vector3(node.X * gridSize, 0.05f, node.Z * gridSize);
+            selectionHighlight.transform.position = new Vector3((int)hit.point.x * gridSize, 0.05f, (int)hit.point.z * gridSize);
         }
     }
+
+    //public void HandleClick()
+    //{
+    //    Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+    //    if(Physics.Raycast(ray, out RaycastHit hit))
+    //    {
+    //        GridNode node = gridSystem.GetNodeFromWorldPosition(hit.point);
+    //        if (node == null) return;
+    //        logger.Log(node.ToString());
+    //        selectionHighlight.transform.position = new Vector3(node.X * gridSize, 0.05f, node.Z * gridSize);
+    //    }
+    //}
 }

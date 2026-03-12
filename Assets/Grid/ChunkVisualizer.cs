@@ -4,11 +4,6 @@ using UnityEngine;
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class ChunkVisualizer : MonoBehaviour
 {
-    private Mesh mesh;
-    private Vector3[] vertices;
-    private int[] triangles;
-    private Color[] colors;
-
     GridSystem gridSystem;
     GridEvents gridEvents;
     int chunkWidth;
@@ -37,17 +32,17 @@ public class ChunkVisualizer : MonoBehaviour
         this.chunkStartPositionX = chunkStartPositionX;
         this.chunkStartPositionZ = chunkStartPositionZ;
 
-        mesh = new Mesh();
+        Mesh mesh = new Mesh();
         GetComponent<MeshFilter>().mesh = mesh;
 
-        vertices = new Vector3[(chunkWidth + 1) * (chunkHeight + 1)];
-        colors = new Color[(chunkWidth + 1) * (chunkHeight + 1)];
-        triangles = new int[chunkWidth * chunkHeight * 6];
+        Vector3[] vertices = new Vector3[(chunkWidth + 1) * (chunkHeight + 1)];
+        Color[] colors = new Color[(chunkWidth + 1) * (chunkHeight + 1)];
+        int[] triangles = new int[chunkWidth * chunkHeight * 6];
 
-        GenerateMesh();
+        GenerateMesh(vertices, colors, triangles, mesh);
     }
 
-    private void GenerateMesh()
+    private void GenerateMesh(Vector3[] vertices, Color[] colors, int[] triangles, Mesh mesh)
     {
         //Vertices / Color
         for (int z = 0; z <= chunkHeight; z++)
@@ -127,7 +122,7 @@ public class ChunkVisualizer : MonoBehaviour
 
             if (cellX >= 0 && cellX < gridSystem.Width && cellZ >= 0 && cellZ < gridSystem.Height)
             {
-                blendedColor += gridSystem.GetNode(cellX, cellZ).BiomeData.Color;
+                blendedColor += gridSystem.GetBiomeData(cellX, cellZ).Color;
                 validCells++;
             }
         }
