@@ -9,6 +9,9 @@ public class CivilizationAIController : MonoBehaviour
     [SerializeField] private CitizenRaceSO race;
     [SerializeField] private int initialPopulation;
 
+    [SerializeField] private BuildingVisualizer buildingVisualizer;
+    [SerializeField] private BuildingDataSO buildingData;
+
     private List<CitizenEntity> citizens = new List<CitizenEntity>();
     private SpatialEntityRegistry entityRegistry;
     private GridSystem gridSystem;
@@ -31,6 +34,9 @@ public class CivilizationAIController : MonoBehaviour
         this.gridEvents = gridEvents;
 
         pathFinding = new GreedyPathFinding(gridSystem);
+
+        buildingVisualizer.Init(gridEvents, gridSize);
+        gridEvents.InvokeEntityAdded(new BuildingEntity(buildingData, new Vector2Int(50,50), 0));
 
         SpawnInitialPopulation();
     }
