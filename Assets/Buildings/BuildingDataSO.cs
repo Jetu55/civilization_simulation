@@ -11,6 +11,7 @@ public class BuildingDataSO : ScriptableObject
     [Header("Grid Dimensions")]
     [SerializeField] private int width;
     [SerializeField] private int height;
+    [SerializeField] private int lockRadius;
 
     [Header("Territory")]
     [SerializeField] private int territoryRadius;
@@ -19,5 +20,6 @@ public class BuildingDataSO : ScriptableObject
     public GameObject Prefab => prefab;
     public int Width => width;
     public int Height => height;
+    public int LockRadius => lockRadius;
     public int TerritoryRadius => territoryRadius;
 }

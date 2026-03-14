@@ -8,6 +8,7 @@ public class BuildingEntity : IGridEntity
     public bool IsWalkable => false;
     public int Width => BuildingData.Width;
     public int Height => BuildingData.Height;
+    public int LockRadius => BuildingData.LockRadius;
     public Vector2Int Position { get; private set; }
     public int OwnerID { get; private set; }
 

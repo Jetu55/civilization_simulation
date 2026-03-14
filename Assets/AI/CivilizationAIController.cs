@@ -79,23 +79,26 @@ public class CivilizationAIController : MonoBehaviour
         for (int i = 0; i < MAX_RESOURCE_SEARCH_ITERATIONS; i++)
         {
             IEnumerable<ResourceEntity> enumer = entityRegistry.GetResources(citizen.WorldPosition, ResourceGroup.Wood, i);
-            if (enumer != null && enumer.Any())
+            if (enumer != null)
             {
-                List<ResourceEntity> list = enumer.ToList();
+                List<ResourceEntity> list = enumer.Where(res => { return true; }).ToList();
 
-                citizen.TargetResource = list[Random.Range(0, list.Count)];
-
-                Vector3 target3D = new Vector3(citizen.TargetResource.Position.x + 0.5f, 0, citizen.TargetResource.Position.y + 0.5f);
-
-                pathFinding.FillPath(citizen.Path, citizen.WorldPosition, target3D);
-
-                if (citizen.Path.Count > 0)
+                if(list.Count > 0)
                 {
-                    citizen.CurrentPathIndex = 0;
-                    citizen.TargetWorldPosition = citizen.Path[citizen.CurrentPathIndex];
-                    citizen.State = CitizenState.MovingToResource;
+                    citizen.TargetResource = list[Random.Range(0, list.Count)];
+
+                    Vector3 target3D = new Vector3(citizen.TargetResource.Position.x + 0.5f, 0, citizen.TargetResource.Position.y + 0.5f);
+
+                    pathFinding.FillPath(citizen.Path, citizen.WorldPosition, target3D);
+
+                    if (citizen.Path.Count > 0)
+                    {
+                        citizen.CurrentPathIndex = 0;
+                        citizen.TargetWorldPosition = citizen.Path[citizen.CurrentPathIndex];
+                        citizen.State = CitizenState.MovingToResource;
+                    }
+                    break;
                 }
-                break;
             }
         }
     }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using static UnityEngine.EventSystems.EventTrigger;
 
 public class GridSystem
 {
@@ -53,9 +54,36 @@ public class GridSystem
 
     public void AddEntity(int x, int z, IGridEntity entity)
     {
-        int index = x + z * Width;
-        grids[index].GridEntity = entity;
-        grids[index].IsWalkable = entity.IsWalkable;
+        for (int i = 0; i < entity.Width; i++)
+        {
+            for (int j = 0; j < entity.Height; j++)
+            {
+                int currentX = x + i;
+                int currentZ = z + j;
+                if (currentX < Width && currentZ < Height)
+                {
+                    int index = x + z * Width;
+                    grids[index].GridEntity = entity;
+                    grids[index].IsWalkable = entity.IsWalkable;
+                }
+            }
+        }
+
+        int lockRadius = entity.LockRadius;
+
+        for (int i = -lockRadius; i < entity.Width+lockRadius; i++)
+        {
+            for (int j = -lockRadius; j < entity.Height+lockRadius; j++)
+            {
+                int currentX = x + i;
+                int currentZ = z + j;
+                if (currentX < Width && currentZ < Height && currentX >= 0 && currentZ >= 0)
+                {
+                    int index = x + z * Width;
+                    grids[index].Locks += 1;
+                }
+            }
+        }
 
         gridEvent.InvokeEntityAdded(entity);
     }
@@ -65,12 +93,38 @@ public class GridSystem
         int index = x + z * Width;
         IGridEntity entityToRemove = grids[index].GridEntity;
 
-        if(entityToRemove != null)
+        for (int i = 0; i < entityToRemove.Width; i++)
         {
-            grids[index].GridEntity = null;
-            grids[index].IsWalkable = true;
-            gridEvent.InvokeEntityRemoved(entityToRemove);
+            for (int j = 0; j < entityToRemove.Height; j++)
+            {
+                int currentX = x + i;
+                int currentZ = z + j;
+                if (currentX < Width && currentZ < Height)
+                {
+                    index = x + z * Width;
+                    grids[index].GridEntity = null;
+                    grids[index].IsWalkable = true;
+                }
+            }
         }
+
+        int lockRadius = entityToRemove.LockRadius;
+
+        for (int i = -lockRadius; i < entityToRemove.Width + lockRadius; i++)
+        {
+            for (int j = -lockRadius; j < entityToRemove.Height + lockRadius; j++)
+            {
+                int currentX = x + i;
+                int currentZ = z + j;
+                if (currentX < Width && currentZ < Height && currentX >= 0 && currentZ >= 0)
+                {
+                    index = x + z * Width;
+                    grids[index].Locks -= 1;
+                }
+            }
+        }
+
+        gridEvent.InvokeEntityRemoved(entityToRemove);
     }
 
     public GridNodeData GetNode(int x, int z)

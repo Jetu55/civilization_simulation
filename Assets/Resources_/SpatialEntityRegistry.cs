@@ -84,23 +84,60 @@ public class SpatialEntityRegistry : IDisposable
     public IEnumerable<ResourceEntity> GetResources(Vector2Int gridWorldPos, ResourceGroup group, int iterationRadius)
     {
         Vector2Int centerSector = GetSector(gridWorldPos);
-        if (iterationRadius == 0) return GetResourcesInSector(centerSector, group);
         IEnumerable<ResourceEntity> list = null;
+
+        if (iterationRadius == 0)
+        {
+            list = GetResourcesInSector(centerSector, group);
+            if (list != null)
+            {
+                foreach (ResourceEntity entity in list)
+                {
+                    yield return entity;
+                }
+            }
+            yield break;
+        }
+
         for (int x = -iterationRadius; x <= iterationRadius; x++)
         {
             list = GetResourcesInSector(new Vector2Int(centerSector.x + x, centerSector.y + iterationRadius), group);
-            if (list != null && list.Any()) return list;
+            if (list != null)
+            {
+                foreach (ResourceEntity entity in list)
+                {
+                    yield return entity;
+                }
+            }
             list = GetResourcesInSector(new Vector2Int(centerSector.x + x, centerSector.y - iterationRadius), group);
-            if (list != null && list.Any()) return list;
+            if (list != null)
+            {
+                foreach (ResourceEntity entity in list)
+                {
+                    yield return entity;
+                }
+            }
         }
+
         for (int y = -iterationRadius + 1; y <= iterationRadius - 1; y++)
         {
             list = GetResourcesInSector(new Vector2Int(centerSector.x - iterationRadius, centerSector.y + y), group);
-            if (list != null && list.Any()) return list;
+            if (list != null)
+            {
+                foreach (ResourceEntity entity in list)
+                {
+                    yield return entity;
+                }
+            }
             list = GetResourcesInSector(new Vector2Int(centerSector.x + iterationRadius, centerSector.y + y), group);
-            if (list != null && list.Any()) return list;
+            if (list != null)
+            {
+                foreach (ResourceEntity entity in list)
+                {
+                    yield return entity;
+                }
+            }
         }
-        return null;
     }
 
     public IEnumerable<ResourceEntity> GetResources(Vector3 worldPos, ResourceGroup group, int iterationRadius)
