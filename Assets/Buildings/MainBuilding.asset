@@ -16,4 +16,4 @@ MonoBehaviour:
   prefab: {fileID: 6459581103317971800, guid: 9476b387cd4d6d140b485b45b6e611c3, type: 3}
   width: 3
   height: 3
-  territoryRadius: 3
+  territoryRadius: 4

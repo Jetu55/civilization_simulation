@@ -9,6 +9,8 @@ public class BuildingVisualizer : MonoBehaviour
 
     private Dictionary<BuildingEntity, GameObject> buildings = new Dictionary<BuildingEntity, GameObject>();
 
+    [SerializeField] private Material material;
+
     public void Init(GridEvents gridEvents, float gridSize)
     {
         if (gridEvents == null) throw new System.ArgumentNullException(nameof(gridEvents));
@@ -29,7 +31,7 @@ public class BuildingVisualizer : MonoBehaviour
 
             buildings.Add(building, buildingGO);
 
-            DrawSimpleTerritory(building);
+            DrawSimpleTerritory(building, buildingGO);
         }
     }
 
@@ -45,15 +47,21 @@ public class BuildingVisualizer : MonoBehaviour
         }
     }
 
-    private void DrawSimpleTerritory(BuildingEntity building)
+    private void DrawSimpleTerritory(BuildingEntity building, GameObject buildingGO)
     {
         int radius = building.BuildingData.TerritoryRadius;
-        //Ez még rossz
-        Vector3 center = new Vector3(building.Position.x * gridSize + gridSize/2 + (int)radius/2, 0.01f, building.Position.y * gridSize + gridSize / 2 + (int)radius / 2);
+        int size = 0;
+        if (building.Height % 2 == 0 || building.Width % 2 == 0) size = radius * 2;
+        else size = 1 + radius * 2;
+
+        Vector3 center = new Vector3(building.Position.x * gridSize + building.Width * gridSize / 2, 0.01f, building.Position.y * gridSize + building.Height * gridSize / 2);
         GameObject territoryGO = GameObject.CreatePrimitive(PrimitiveType.Cube);
+
+        territoryGO.transform.SetParent(buildingGO.transform);
         territoryGO.transform.position = center;
-        territoryGO.transform.localScale = new Vector3(1+radius * 2 * gridSize, 0.06f, 1+radius * 2 * gridSize);
-        territoryGO.GetComponent<Renderer>().material.color = new Color(1, 0, 0, 1);
+        territoryGO.transform.localScale = new Vector3(size * gridSize, 0.06f, size * gridSize);
+
+        territoryGO.GetComponent<Renderer>().material = material;
         Destroy(territoryGO.GetComponent<Collider>());
     }
 }

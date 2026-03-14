@@ -64,10 +64,10 @@ public class CitizenVisualizer : MonoBehaviour
 
                 // Ha ez a tömb nem teljesen teli (pl. csak 50 ember van az 1023-as helyett),
                 // pontosan akkora tömböt kell csinálnunk, különben a Unity hibát dob a nullák miatt.
-                if (currentBatchSize != batchSize)
-                {
-                    currentArray = new Matrix4x4[currentBatchSize];
-                }
+                //if (currentBatchSize != batchSize)
+                //{
+                //    currentArray = new Matrix4x4[currentBatchSize];
+                //}
 
                 // Átmásoljuk az aktuális frame adatait a rajzoló tömbbe
                 matrices.CopyTo(i * batchSize, currentArray, 0, currentBatchSize);
@@ -88,6 +88,15 @@ public class CitizenVisualizer : MonoBehaviour
 
     private void Update()
     {
+        //optimalizáció: Nem kell minden frame-ben megcsinálni a távolság számítást, elég mondjuk 10 frame-enként, vagy amikor a kamera jelentősen elmozdul
+        /*
+        Camera cam = Camera.main;
+        Vector3 cameraPos = cam.transform.position;
+
+        float maxDistance = 150f;
+        float maxDistanceSqr = maxDistance * maxDistance;
+        */
+
         if (civilizationManager == null) return;
 
         // 1. LÉPÉS: Kiürítjük az előző frame rajzolási adatait
@@ -100,6 +109,20 @@ public class CitizenVisualizer : MonoBehaviour
         IReadOnlyList<CitizenEntity> citizens = civilizationManager.Citizens;
         foreach (var citizen in citizens)
         {
+            //optimalizáció
+            /*
+            Vector3 diff = citizen.WorldPosition - cameraPos;
+
+            if (diff.sqrMagnitude > maxDistanceSqr)
+                continue;
+            */
+            //Vector3 viewport = cam.WorldToViewportPoint(citizen.WorldPosition);
+
+            //if (viewport.z < 0 ||
+            //    viewport.x < -0.1f || viewport.x > 1.1f ||
+            //    viewport.y < -0.1f || viewport.y > 1.1f)
+            //    continue;
+
             GameObject prefab = citizen.VisualPrefab;
             if (prefab == null) continue;
 
@@ -111,9 +134,11 @@ public class CitizenVisualizer : MonoBehaviour
             // Forgatás kiszámítása a mozgás iránya alapján
             Quaternion rotation = Quaternion.identity;
             Vector3 moveDir = citizen.TargetWorldPosition - citizen.WorldPosition;
-            if (moveDir.sqrMagnitude > 0.001f) // Ha mozog
+
+            if (moveDir.sqrMagnitude > 0.001f)
             {
-                rotation = Quaternion.LookRotation(moveDir);
+                float angle = Mathf.Atan2(moveDir.x, moveDir.z) * Mathf.Rad2Deg;
+                rotation = Quaternion.Euler(0f, angle, 0f);
             }
 
             // Mátrix generálása és hozzáadása a csoporthoz
