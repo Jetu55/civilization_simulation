@@ -6,7 +6,7 @@ public class GameManager : MonoBehaviour
     [Header("Controller References")]
     [SerializeField] WorldController worldController;
     [SerializeField] PlayerController playerController;
-    [SerializeField] CivilizationAIController civilizationController;
+    [SerializeField] CivilizationManager civilizationManager;
     [SerializeField] CitizenVisualizer citizenVisualizer;
 
     [Header("References")]
@@ -17,9 +17,17 @@ public class GameManager : MonoBehaviour
         GridEvents gridEvents = new GridEvents();
         SpatialEntityRegistry registry = new SpatialEntityRegistry(gridEvents);
         logger = new Logger();
+
         worldController.Init(logger, gridEvents);
         playerController.Init(logger, worldController, settings);
-        civilizationController.Init(worldController.GridSystem, registry, worldController.GridSize, gridEvents);
+
+        IPathFinding pathFinding = new GreedyPathFinding(worldController.GridSystem);
+
+        civilizationManager.Init(worldController.GridSystem, gridEvents, worldController.GridSize, registry, pathFinding);
+
+        //Itt van hogy konkrét CitizenManagert kér, de ilyen már nincs mert központilag vannak kezelve a civilizationManagerbe
+        //Nem tudom esetleg csinálni egy függvényt a civilizationManagerbe ami végig megy az összes civilizationön és kiszedi belőle
+        //az összes citizent és egy listaként továbbítja, nem tudom lehet hogy ez faszság
         citizenVisualizer.Init(civilizationController);
     }
 }

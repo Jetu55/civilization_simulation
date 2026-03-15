@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class CitizenVisualizer : MonoBehaviour
 {
-    private CivilizationAIController civilizationManager;
+    private CitizenManager civilizationManager;
 
     // Belső osztály a dinamikus (minden frame-ben változó) rajzoláshoz
     private class DynamicRenderGroup
@@ -80,7 +80,7 @@ public class CitizenVisualizer : MonoBehaviour
 
     private Dictionary<GameObject, DynamicRenderGroup> renderGroups = new Dictionary<GameObject, DynamicRenderGroup>();
 
-    public void Init(CivilizationAIController manager)
+    public void Init(CitizenManager manager)
     {
         if (manager == null) throw new ArgumentNullException(nameof(manager));
         this.civilizationManager = manager;

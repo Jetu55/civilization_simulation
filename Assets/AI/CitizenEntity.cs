@@ -29,7 +29,9 @@ public class CitizenEntity
 
     public float MaximumCarriedResourceAmount { get; set; } = 10;
 
-    public CitizenEntity(CitizenRaceSO race, Vector3 startPos)
+    public byte OwnerID { get; set; }
+
+    public CitizenEntity(CitizenRaceSO race, Vector3 startPos, byte ownerID)
     {
         if (race == null) throw new ArgumentNullException(nameof(race));
 
@@ -37,5 +39,6 @@ public class CitizenEntity
         VisualPrefab = race.GetPrefab();
         WorldPosition = startPos;
         TargetWorldPosition = startPos;
+        OwnerID = ownerID;
     }
 }

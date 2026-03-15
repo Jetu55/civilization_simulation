@@ -62,7 +62,7 @@ public class GridSystem
                 int currentZ = z + j;
                 if (currentX < Width && currentZ < Height)
                 {
-                    int index = x + z * Width;
+                    int index = currentX + currentZ * Width;
                     grids[index].GridEntity = entity;
                     grids[index].IsWalkable = entity.IsWalkable;
                 }
@@ -79,7 +79,7 @@ public class GridSystem
                 int currentZ = z + j;
                 if (currentX < Width && currentZ < Height && currentX >= 0 && currentZ >= 0)
                 {
-                    int index = x + z * Width;
+                    int index = currentX + currentZ * Width;
                     grids[index].Locks += 1;
                 }
             }
@@ -101,7 +101,7 @@ public class GridSystem
                 int currentZ = z + j;
                 if (currentX < Width && currentZ < Height)
                 {
-                    index = x + z * Width;
+                    index = currentX + currentZ * Width;
                     grids[index].GridEntity = null;
                     grids[index].IsWalkable = true;
                 }
@@ -118,7 +118,7 @@ public class GridSystem
                 int currentZ = z + j;
                 if (currentX < Width && currentZ < Height && currentX >= 0 && currentZ >= 0)
                 {
-                    index = x + z * Width;
+                    index = currentX + currentZ * Width;
                     grids[index].Locks -= 1;
                 }
             }

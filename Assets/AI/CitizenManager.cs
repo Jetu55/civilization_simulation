@@ -4,15 +4,12 @@ using System.Linq;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-public class CivilizationAIController : MonoBehaviour
+//Ez nem lesz monobehaviour
+public class CitizenManager
 {
-    [SerializeField] private CitizenRaceSO race;
-    [SerializeField] private int initialPopulation;
-
-    [SerializeField] private BuildingVisualizer buildingVisualizer;
-    [SerializeField] private BuildingDataSO buildingData;
-
     private List<CitizenEntity> citizens = new List<CitizenEntity>();
+    private byte civilizationID = 0;
+
     private SpatialEntityRegistry entityRegistry;
     private GridSystem gridSystem;
     private IPathFinding pathFinding;
@@ -23,7 +20,7 @@ public class CivilizationAIController : MonoBehaviour
 
     private const int MAX_RESOURCE_SEARCH_ITERATIONS = 5;
 
-    public void Init(GridSystem gridSystem, SpatialEntityRegistry entityRegistry, float gridSize, GridEvents gridEvents)
+    public CitizenManager(GridSystem gridSystem, SpatialEntityRegistry entityRegistry, float gridSize, GridEvents gridEvents, IPathFinding pathFinding)
     {
         if(gridSystem == null) throw new ArgumentNullException(nameof(gridSystem));
         if(entityRegistry == null) throw new ArgumentNullException(nameof(entityRegistry));
@@ -33,17 +30,45 @@ public class CivilizationAIController : MonoBehaviour
         this.gridSize = gridSize;
         this.gridEvents = gridEvents;
 
-        pathFinding = new GreedyPathFinding(gridSystem);
+        this.pathFinding = pathFinding;
 
+        /*
         buildingVisualizer.Init(gridEvents, gridSize);
         gridEvents.InvokeEntityAdded(new BuildingEntity(buildingData, new Vector2Int(50,50), 0));
-
-        SpawnInitialPopulation();
+        */
     }
 
     public IReadOnlyList<CitizenEntity> Citizens => citizens.AsReadOnly();
 
-    private void Update()
+    public void AddCitizen(CitizenEntity citizen)
+    {
+        citizen.OwnerID = civilizationID;
+        citizens.Add(citizen);
+    }
+
+    public void AddCitizens(List<CitizenEntity> list)
+    {
+        foreach(CitizenEntity citizen in list)
+        {
+            citizen.OwnerID = civilizationID;
+            citizens.Add(citizen);
+        }
+    }
+
+    public void RemoveCitizen(CitizenEntity citizen)
+    {
+        citizens.Remove(citizen);
+    }
+
+    public void RemoveCitizens(List<CitizenEntity> list)
+    {
+        foreach (CitizenEntity citizen in list)
+        {
+            citizens.Remove(citizen);
+        }
+    }
+
+    public void UpdateCitizens()
     {
         performanceDebug.Start();
         foreach(CitizenEntity citizen in citizens)
@@ -62,16 +87,6 @@ public class CivilizationAIController : MonoBehaviour
             }
         }
         performanceDebug.End();
-    }
-
-    private void SpawnInitialPopulation()
-    {
-        for (int i = 0; i < initialPopulation; i++)
-        {
-            Vector3 spawnPos = new Vector3(200f + Random.Range(-25f, 25f), 0f, 200f + Random.Range(-25f, 25f));
-            CitizenEntity newCitizen = new CitizenEntity(race, spawnPos);
-            citizens.Add(newCitizen);
-        }
     }
 
     private void HandleIdleState(CitizenEntity citizen)
