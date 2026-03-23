@@ -12,6 +12,10 @@ public class CivilizationManager : MonoBehaviour
     [SerializeField] private BuildingVisualizer buildingVisualizer;
     [SerializeField] private BuildingDataSO buildingData;
 
+    [SerializeField] private List<BuildingDataSO> defaultBuildingsList;
+
+    [SerializeField] private int civilizationCount;
+
     private List<Civilization> civilizations = new List<Civilization>();
     private CivilizationEvents civEvents = new CivilizationEvents();
     private AIIDProvider idProvider = new AIIDProvider();
@@ -21,6 +25,8 @@ public class CivilizationManager : MonoBehaviour
     private float gridSize;
     private SpatialEntityRegistry entityRegistry;
     private IPathFinding pathFinding;
+
+    public List<Civilization> Civilizations => civilizations;
 
     public void Init(GridSystem gridSystem, GridEvents gridEvents, float gridSize,
         SpatialEntityRegistry entityRegistry, IPathFinding pathFinding)
@@ -35,21 +41,23 @@ public class CivilizationManager : MonoBehaviour
         this.gridSize = gridSize;
         this.entityRegistry = entityRegistry;
         this.pathFinding = pathFinding;
-    }
 
-    void Start()
-    {
-        civEvents.OnSettlementFounded += OnSettlementFounded;
-        civilizations.Add(new Civilization(idProvider.GetID(), race, gridSystem, entityRegistry, gridSize, gridEvents, pathFinding));
-        //TODO add starting citizens to this
+        buildingVisualizer.Init(gridEvents, gridSize);
+        //civEvents.OnSettlementFounded += OnSettlementFounded;
 
-        SpawnInitialPopulation();
-
+        for (int i = 0; i < civilizationCount; i++)
+        {
+            CreateCivilization();
+        }
     }
 
     private void OnDestroy()
     {
-        civEvents.OnSettlementFounded -= OnSettlementFounded;
+        foreach (Civilization civ in civilizations)
+        {
+            civ.Destroy();
+        }
+        //civEvents.OnSettlementFounded -= OnSettlementFounded;
     }
 
     // Update is called once per frame
@@ -58,9 +66,11 @@ public class CivilizationManager : MonoBehaviour
         foreach (Civilization civilization in civilizations)
         {
             //call faction.Update
+            civilization.Citizens.UpdateCitizens();
         }
     }
 
+    /*
     private void OnSettlementFounded(List<CitizenEntity> list)
     {
         byte id = idProvider.GetID();
@@ -71,13 +81,37 @@ public class CivilizationManager : MonoBehaviour
             civilization.Citizens.AddCitizens(list);
         }
     }
-    private void SpawnInitialPopulation()
+    */
+    private void SpawnInitialPopulation(Vector2Int position, Civilization civilization)
     {
+        if (civilization.Data == null)
+        {
+            Debug.LogError("Civilization Data");
+            return;
+        }
+        if (civilization.Data.RaceSO == null)
+        {
+            Debug.LogError("RaceSO is null!");
+            return;
+        }
         for (int i = 0; i < initialPopulation; i++)
         {
-            Vector3 spawnPos = new Vector3(200f + Random.Range(-25f, 25f), 0f, 200f + Random.Range(-25f, 25f));
-            CitizenEntity newCitizen = new CitizenEntity(race, spawnPos, 0);
-            civilizations[0].Citizens.AddCitizen(newCitizen);
+            Vector3 spawnPos = new Vector3(position.x + Random.Range(-25f, 25f), 0f, position.y + Random.Range(-25f, 25f));
+            CitizenEntity newCitizen = new CitizenEntity(civilization.Data.RaceSO, spawnPos, 0);
+            civilization.Citizens.AddCitizen(newCitizen);
         }
+    }
+
+    private void CreateCivilization()
+    {
+        BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, civEvents);
+        Civilization civ = new Civilization(idProvider.GetID(), race, gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry);
+
+        BuildingEntity building = new BuildingEntity(buildingData, new Vector2Int(Random.Range(50, gridSystem.Width - 50), Random.Range(50, gridSystem.Height - 50)), civ.Data.ID);
+        gridEvents.InvokeEntityAdded(building);
+
+        civilizations.Add(civ);
+
+        SpawnInitialPopulation(building.Position, civ);
     }
 }

@@ -4,15 +4,12 @@ using UnityEngine;
 
 public class CitizenVisualizer : MonoBehaviour
 {
-    private CitizenManager civilizationManager;
+    private CivilizationManager civilizationManager;
 
-    // Belső osztály a dinamikus (minden frame-ben változó) rajzoláshoz
     private class DynamicRenderGroup
     {
         public Mesh mesh;
         public Material material;
-
-        // Előre lefoglalunk memóriát, hogy ne szemeteljünk frame-enként
         public List<Matrix4x4> matrices = new List<Matrix4x4>(1024);
         public List<Matrix4x4[]> batches = new List<Matrix4x4[]>();
 
@@ -21,66 +18,55 @@ public class CitizenVisualizer : MonoBehaviour
             MeshFilter mf = prefab.GetComponentInChildren<MeshFilter>();
             MeshRenderer mr = prefab.GetComponentInChildren<MeshRenderer>();
 
-            if (mf == null || mr == null)
-            {
-                Debug.LogError($"GPU Instancing hiba: A(z) {prefab.name} prefabnak nincs MeshFilter vagy MeshRenderer komponense!");
-                return;
-            }
-
+            if (mf == null || mr == null) return;
             mesh = mf.sharedMesh;
             material = mr.sharedMaterial;
         }
 
-        public void Clear()
-        {
-            // A Clear() NEM dobja el a memóriát, csak nullázza a számlálót! (Nagyon gyors)
-            matrices.Clear();
-        }
+        public void Clear() { matrices.Clear(); }
 
-        public void AddMatrix(Matrix4x4 matrix)
-        {
-            matrices.Add(matrix);
-        }
+        public void AddMatrix(Matrix4x4 matrix) { matrices.Add(matrix); }
 
         public void Draw()
         {
             if (mesh == null || material == null || matrices.Count == 0) return;
 
-            int batchSize = 1023; // Unity limit
+            int batchSize = 1023;
             int totalInstances = matrices.Count;
             int neededBatches = Mathf.CeilToInt((float)totalInstances / batchSize);
 
-            // Biztosítjuk, hogy van elég tömbünk
             while (batches.Count < neededBatches)
             {
                 batches.Add(new Matrix4x4[batchSize]);
             }
 
+            // GC-Mentes Draw Call!
             for (int i = 0; i < neededBatches; i++)
             {
                 int currentBatchSize = Mathf.Min(batchSize, totalInstances - i * batchSize);
-
                 Matrix4x4[] currentArray = batches[i];
 
-                // Ha ez a tömb nem teljesen teli (pl. csak 50 ember van az 1023-as helyett),
-                // pontosan akkora tömböt kell csinálnunk, különben a Unity hibát dob a nullák miatt.
-                //if (currentBatchSize != batchSize)
-                //{
-                //    currentArray = new Matrix4x4[currentBatchSize];
-                //}
-
-                // Átmásoljuk az aktuális frame adatait a rajzoló tömbbe
                 matrices.CopyTo(i * batchSize, currentArray, 0, currentBatchSize);
 
-                // KILÖVÉS A GPU-NAK
-                Graphics.DrawMeshInstanced(mesh, 0, material, currentArray, currentBatchSize);
+                // Ha nem teli a tömb, a "szemetet" kilökjük a pálya alá a világűrbe, hogy a Unity ne haljon le!
+                if (currentBatchSize < batchSize)
+                {
+                    Matrix4x4 hiddenMatrix = Matrix4x4.TRS(new Vector3(0, -10000, 0), Quaternion.identity, Vector3.zero);
+                    for (int j = currentBatchSize; j < batchSize; j++)
+                    {
+                        currentArray[j] = hiddenMatrix;
+                    }
+                }
+
+                // Mindig pontosan batchSize (1023) elemet adunk át, mert a felesleg úgyse látszik
+                Graphics.DrawMeshInstanced(mesh, 0, material, currentArray, batchSize);
             }
         }
     }
 
     private Dictionary<GameObject, DynamicRenderGroup> renderGroups = new Dictionary<GameObject, DynamicRenderGroup>();
 
-    public void Init(CitizenManager manager)
+    public void Init(CivilizationManager manager)
     {
         if (manager == null) throw new ArgumentNullException(nameof(manager));
         this.civilizationManager = manager;
@@ -88,65 +74,40 @@ public class CitizenVisualizer : MonoBehaviour
 
     private void Update()
     {
-        //optimalizáció: Nem kell minden frame-ben megcsinálni a távolság számítást, elég mondjuk 10 frame-enként, vagy amikor a kamera jelentősen elmozdul
-        /*
-        Camera cam = Camera.main;
-        Vector3 cameraPos = cam.transform.position;
-
-        float maxDistance = 150f;
-        float maxDistanceSqr = maxDistance * maxDistance;
-        */
-
         if (civilizationManager == null) return;
 
-        // 1. LÉPÉS: Kiürítjük az előző frame rajzolási adatait
         foreach (var group in renderGroups.Values)
         {
             group.Clear();
         }
 
-        // 2. LÉPÉS: Begyűjtjük az aktuális állapotot a Menedzsertől
-        IReadOnlyList<CitizenEntity> citizens = civilizationManager.Citizens;
-        foreach (var citizen in citizens)
+        // DUPLA CIKLUS: Minden civilizáció minden emberét begyűjtjük!
+        foreach (Civilization civ in civilizationManager.Civilizations)
         {
-            //optimalizáció
-            /*
-            Vector3 diff = citizen.WorldPosition - cameraPos;
-
-            if (diff.sqrMagnitude > maxDistanceSqr)
-                continue;
-            */
-            //Vector3 viewport = cam.WorldToViewportPoint(citizen.WorldPosition);
-
-            //if (viewport.z < 0 ||
-            //    viewport.x < -0.1f || viewport.x > 1.1f ||
-            //    viewport.y < -0.1f || viewport.y > 1.1f)
-            //    continue;
-
-            GameObject prefab = citizen.VisualPrefab;
-            if (prefab == null) continue;
-
-            if (!renderGroups.ContainsKey(prefab))
+            foreach (CitizenEntity citizen in civ.Citizens.Citizens)
             {
-                renderGroups[prefab] = new DynamicRenderGroup(prefab);
+                GameObject prefab = citizen.VisualPrefab;
+                if (prefab == null) continue;
+
+                if (!renderGroups.ContainsKey(prefab))
+                {
+                    renderGroups[prefab] = new DynamicRenderGroup(prefab);
+                }
+
+                Quaternion rotation = Quaternion.identity;
+                Vector3 moveDir = citizen.TargetWorldPosition - citizen.WorldPosition;
+
+                if (moveDir.sqrMagnitude > 0.001f)
+                {
+                    float angle = Mathf.Atan2(moveDir.x, moveDir.z) * Mathf.Rad2Deg;
+                    rotation = Quaternion.Euler(0f, angle, 0f);
+                }
+
+                Matrix4x4 matrix = Matrix4x4.TRS(citizen.WorldPosition, rotation, Vector3.one);
+                renderGroups[prefab].AddMatrix(matrix);
             }
-
-            // Forgatás kiszámítása a mozgás iránya alapján
-            Quaternion rotation = Quaternion.identity;
-            Vector3 moveDir = citizen.TargetWorldPosition - citizen.WorldPosition;
-
-            if (moveDir.sqrMagnitude > 0.001f)
-            {
-                float angle = Mathf.Atan2(moveDir.x, moveDir.z) * Mathf.Rad2Deg;
-                rotation = Quaternion.Euler(0f, angle, 0f);
-            }
-
-            // Mátrix generálása és hozzáadása a csoporthoz
-            Matrix4x4 matrix = Matrix4x4.TRS(citizen.WorldPosition, rotation, Vector3.one);
-            renderGroups[prefab].AddMatrix(matrix);
         }
 
-        // 3. LÉPÉS: Kirajzoljuk az összes csoportot
         foreach (var group in renderGroups.Values)
         {
             group.Draw();

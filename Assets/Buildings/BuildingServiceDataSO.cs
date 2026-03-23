@@ -1,0 +1,40 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public abstract class BuildingServiceDataSO : ScriptableObject
+{
+    [SerializeField] private BuildingService serviceType;
+
+    public BuildingService ServiceType => serviceType;
+
+    public abstract IBuildingModule CreateModule();
+
+    public abstract float GetScore();
+}
+
+/*
+[CreateAssetMenu(fileName = "HospitalServiceData", menuName = "Civilization/Services/Hospital")]
+public class HospitalServiceDataSO : BuildingServiceDataSO
+{
+    [SerializeField] private float HealAmount;
+    public override float GetScore() => HealAmount;
+
+    public override IBuildingModule CreateModule()
+    {
+        
+    }
+}
+
+[CreateAssetMenu(fileName = "SettlementServiceData", menuName = "Civilization/Services/Settlement")]
+public class SettlementServiceDataSO : BuildingServiceDataSO
+{
+    [SerializeField] private float settlementTier;
+    public override float GetScore() => settlementTier;
+
+    public override IBuildingModule CreateModule()
+    {
+        
+    }
+}
+*/

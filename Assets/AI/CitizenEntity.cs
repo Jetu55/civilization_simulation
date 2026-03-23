@@ -15,7 +15,7 @@ public class CitizenEntity
 
     public Vector3 TargetWorldPosition { get; set; }
 
-    public ResourceEntity TargetResource { get; set; }
+    public IGridEntity TargetEntity { get; set; }
 
     public CitizenState State { get; set; } = CitizenState.Idle;
 

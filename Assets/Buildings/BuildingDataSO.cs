@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,6 +6,8 @@ public class BuildingDataSO : ScriptableObject
 {
     [SerializeField] private string buildingName;
     [SerializeField] private GameObject prefab;
+
+    [SerializeField] private List<BuildingServiceDataSO> services = new List<BuildingServiceDataSO>();
 
     [Header("Grid Dimensions")]
     [SerializeField] private int width;
@@ -22,4 +23,20 @@ public class BuildingDataSO : ScriptableObject
     public int Height => height;
     public int LockRadius => lockRadius;
     public int TerritoryRadius => territoryRadius;
+
+    public IReadOnlyList<BuildingServiceDataSO> Services => services.AsReadOnly();
+
+    public bool TryGetServiceScore(BuildingService neededService, out float score)
+    {
+        foreach (BuildingServiceDataSO service in services)
+        {
+            if(neededService == service.ServiceType)
+            {
+                score = service.GetScore();
+                return true;
+            }
+        }
+        score = 0;
+        return false;
+    }
 }

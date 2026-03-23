@@ -11,6 +11,12 @@ public class BuildingVisualizer : MonoBehaviour
 
     [SerializeField] private Material material;
 
+    void OnDestroy()
+    {
+        gridEvents.OnEntityAdded -= HandleEntityAdded;
+        gridEvents.OnEntityRemoved -= HandleEntityRemoved;
+    }
+
     public void Init(GridEvents gridEvents, float gridSize)
     {
         if (gridEvents == null) throw new System.ArgumentNullException(nameof(gridEvents));

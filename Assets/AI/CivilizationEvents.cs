@@ -11,4 +11,11 @@ public class CivilizationEvents
     {
         OnSettlementFounded?.Invoke(list);
     }
+
+    public event Action<BuildingDataSO> BuildingUnlocked;
+
+    public void InvokeBuildingUnlocked(BuildingDataSO building)
+    {
+        BuildingUnlocked?.Invoke(building);
+    }
 }

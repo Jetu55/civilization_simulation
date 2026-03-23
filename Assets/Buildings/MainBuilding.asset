@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buildingName: MainBuilding
   prefab: {fileID: 6459581103317971800, guid: 9476b387cd4d6d140b485b45b6e611c3, type: 3}
+  services:
+  - {fileID: 11400000, guid: 6a824fdd1b2ef874a86d3a81dca8a1d3, type: 2}
   width: 3
   height: 3
-  lockRadius: 0
+  lockRadius: 1
   territoryRadius: 32

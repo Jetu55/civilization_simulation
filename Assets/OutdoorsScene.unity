@@ -490,7 +490,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 140.34, y: 60.49}
+  m_AnchoredPosition: {x: 140.33997, y: 60.49}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &880719678
@@ -728,9 +728,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1432803301}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -308.6, y: 0}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: 142.40002, y: 0}
   m_SizeDelta: {x: 220.53, y: 302.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1104897682
@@ -805,7 +805,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 140.34, y: -62.31}
+  m_AnchoredPosition: {x: 140.33997, y: -62.31}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1292137397
@@ -923,7 +923,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1432803298
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1044,7 +1044,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 140.34, y: 0}
+  m_AnchoredPosition: {x: 140.33997, y: 0}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1460761480
@@ -1159,7 +1159,7 @@ GameObject:
   - component: {fileID: 1498867078}
   - component: {fileID: 1498867080}
   - component: {fileID: 1498867081}
-  - component: {fileID: 1498867079}
+  - component: {fileID: 1498867082}
   m_Layer: 0
   m_Name: Controllers
   m_TagString: Untagged
@@ -1236,8 +1236,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   worldController: {fileID: 1498867074}
   playerController: {fileID: 1498867076}
-  civilizationController: {fileID: 1498867079}
+  civilizationManager: {fileID: 1498867082}
   citizenVisualizer: {fileID: 1498867080}
+  buildingVisualizer: {fileID: 1498867081}
   settings: {fileID: 11400000, guid: 348e810e4d8611544b56addbffc28ddf, type: 2}
 --- !u!114 &1498867078
 MonoBehaviour:
@@ -1251,22 +1252,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c14c43182943ece41b029274b77798ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &1498867079
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1498867073}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d1493dd9c02d3754491cc1f01593421c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  race: {fileID: 11400000, guid: aaf1060b52dc8054db205eabe4dccb79, type: 2}
-  initialPopulation: 30000
-  buildingVisualizer: {fileID: 1498867081}
-  buildingData: {fileID: 11400000, guid: 94dfab3131e62a74584722ba1ed627e0, type: 2}
 --- !u!114 &1498867080
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1292,6 +1277,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   material: {fileID: 2100000, guid: a4a3dde9daea5bd4ea8c2de98cb624d6, type: 2}
+--- !u!114 &1498867082
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1498867073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb4c99641e9b21343ac7c4ac77af70b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  race: {fileID: 11400000, guid: aaf1060b52dc8054db205eabe4dccb79, type: 2}
+  initialPopulation: 1
+  buildingVisualizer: {fileID: 1498867081}
+  buildingData: {fileID: 11400000, guid: 94dfab3131e62a74584722ba1ed627e0, type: 2}
+  defaultBuildingsList:
+  - {fileID: 11400000, guid: 94dfab3131e62a74584722ba1ed627e0, type: 2}
+  civilizationCount: 10
 --- !u!1 &1823688464
 GameObject:
   m_ObjectHideFlags: 0

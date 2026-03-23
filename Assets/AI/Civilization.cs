@@ -4,28 +4,24 @@ using UnityEngine;
 
 public class Civilization
 {
-    public CivilizationData civilizationData;
+    public CivilizationData Data { get; private set; }
     public CitizenManager Citizens { get; set; }
-    public List<BuildingEntity> Buildings { get; private set; } = new List<BuildingEntity>();
 
-    //public BuildingSystem Buildings { get; set; }
+    public BuildingManager Buildings { get; set; }
 
     //public WildlifeManager Wildlife { get; set; }
 
     public Civilization(byte id, CitizenRaceSO citizenRaceSO, GridSystem gridSystem,
         SpatialEntityRegistry entityRegistry, float gridSize, GridEvents gridEvents,
-        IPathFinding pathFinding)
+        IPathFinding pathFinding, BuildingRegistry buildingRegistry)
     {
-        CivilizationData divData = new CivilizationData(Color.red, id, citizenRaceSO);
-        Citizens = new CitizenManager(gridSystem, entityRegistry, gridSize, gridEvents, pathFinding);
-    }
-    public void AddBuilding(BuildingEntity building)
-    {
-        Buildings.Add(building);
+        Data = new CivilizationData(Color.red, id, citizenRaceSO);
+        Citizens = new CitizenManager(gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, id);
+        Buildings = new BuildingManager(gridSystem, entityRegistry, id, buildingRegistry);
     }
 
-    public void RemoveBuilding(BuildingEntity building)
+    public void Destroy()
     {
-        Buildings.Remove(building);
+        Buildings.Destroy();
     }
 }
