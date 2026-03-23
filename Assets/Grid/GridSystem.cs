@@ -7,6 +7,7 @@ public class GridSystem
 {
     private List<BiomeDataSO> biomeList;
     private GridNodeData[] grids; //references to the GridNodes
+    private Dictionary<int, IGridEntity> entities = new Dictionary<int, IGridEntity>();
 
     public float GridSize {  get; private set; }
     public int Width { get; private set; } //width of the GridSystem
@@ -14,6 +15,7 @@ public class GridSystem
 
     private readonly GridEvents gridEvent; //the grids event system
     private readonly ILogger logger;
+    private readonly IntIDProvider idProvider = new IntIDProvider();
 
 
     public GridSystem(int width, int height, GridEvents gridEvent, float gridSize, ILogger logger, List<BiomeDataSO> biomeList)
@@ -54,6 +56,12 @@ public class GridSystem
 
     public void AddEntity(int x, int z, IGridEntity entity)
     {
+        int ID;
+        if (!idProvider.TryGetID(out ID))
+        {
+            Debug.LogWarning("GridSystem entites reached the limit");
+            return;
+        }
         for (int i = 0; i < entity.Width; i++)
         {
             for (int j = 0; j < entity.Height; j++)
@@ -63,7 +71,11 @@ public class GridSystem
                 if (currentX < Width && currentZ < Height)
                 {
                     int index = currentX + currentZ * Width;
-                    grids[index].GridEntity = entity;
+
+                    entities[ID] = entity;
+
+                    grids[index].GridEntityID = ID;
+                    //grids[index].GridEntity = entity;
                     grids[index].IsWalkable = entity.IsWalkable;
                 }
             }
@@ -91,7 +103,8 @@ public class GridSystem
     public void RemoveEntity(int x, int z)
     {
         int index = x + z * Width;
-        IGridEntity entityToRemove = grids[index].GridEntity;
+        int id = grids[index].GridEntityID;
+        IGridEntity entityToRemove = entities[id];
 
         for (int i = 0; i < entityToRemove.Width; i++)
         {
@@ -102,7 +115,8 @@ public class GridSystem
                 if (currentX < Width && currentZ < Height)
                 {
                     index = currentX + currentZ * Width;
-                    grids[index].GridEntity = null;
+                    idProvider.RemoveID(id);
+                    grids[index].GridEntityID = -1;
                     grids[index].IsWalkable = true;
                 }
             }
@@ -169,7 +183,7 @@ public class GridSystem
         int totalLength = Width * Height;
         for (int i = 0; i < totalLength; i++)
         {
-            grids[i] = new GridNodeData {BiomeIndex = 0, IsWalkable = true, GridEntity = null };
+            grids[i] = new GridNodeData {BiomeIndex = 0, IsWalkable = true, GridEntityID = -1 };
         }
     }
 }

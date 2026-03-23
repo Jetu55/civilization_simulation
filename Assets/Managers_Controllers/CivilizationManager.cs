@@ -18,7 +18,7 @@ public class CivilizationManager : MonoBehaviour
 
     private List<Civilization> civilizations = new List<Civilization>();
     private CivilizationEvents civEvents = new CivilizationEvents();
-    private AIIDProvider idProvider = new AIIDProvider();
+    private ByteIDProvider idProvider = new ByteIDProvider();
 
     private GridSystem gridSystem;
     private GridEvents gridEvents;
@@ -104,8 +104,14 @@ public class CivilizationManager : MonoBehaviour
 
     private void CreateCivilization()
     {
+        byte ID;
+        if(!idProvider.TryGetID(out ID))
+        {
+            Debug.LogWarning("Maximum number of civilizations reached, no more IDs available.");
+            return;
+        }
         BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, civEvents);
-        Civilization civ = new Civilization(idProvider.GetID(), race, gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry);
+        Civilization civ = new Civilization(ID, race, gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry);
 
         BuildingEntity building = new BuildingEntity(buildingData, new Vector2Int(Random.Range(50, gridSystem.Width - 50), Random.Range(50, gridSystem.Height - 50)), civ.Data.ID);
         gridEvents.InvokeEntityAdded(building);

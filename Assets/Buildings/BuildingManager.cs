@@ -39,7 +39,7 @@ public class BuildingManager
 
                 GridNodeData node = gridSystem.GetNode(checkX, checkZ);
 
-                if (node.GridEntity != null || node.Locks > 0) return false;
+                if (node.GridEntityID != -1 || node.Locks > 0) return false;
 
                 if (node.OwnerID != civID) return false;
             }

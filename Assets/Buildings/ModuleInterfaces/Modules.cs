@@ -15,7 +15,6 @@ public class StorageModule : IStorageModule
 
     public float AddResource(float amount)
     {
-        Debug.LogWarning("Resource added to storage");
         float freeSpace = MaxCapacity - CurrentCapacity;
         float resourceAdded = Mathf.Min(amount, freeSpace);
         CurrentCapacity += resourceAdded;

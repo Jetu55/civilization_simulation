@@ -187,7 +187,7 @@ public class CitizenManager
 
     private void HandleGettingStorage(CitizenEntity citizen)
     {
-        Debug.Log("HENDLE GETTING STORAGE");
+        //Debug.Log("HENDLE GETTING STORAGE");
         if(GetBuilding(citizen.WorldPosition, typeof(IStorageModule), out BuildingEntity targetBuilding))
         {
             citizen.TargetEntity = targetBuilding;
