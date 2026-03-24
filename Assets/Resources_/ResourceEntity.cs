@@ -13,24 +13,29 @@ public class ResourceEntity : IGridEntity
     public int LockRadius => 0;
     public Vector2Int Position { get; private set; }
 
-    public bool IsDepleted => CurrentAmount <= 0;
-    //TODO gridevent
-    public ResourceEntity(ResourceDataSO resourceData, Vector2Int position)
+    private GridEvents gridEvents;
+    public ResourceEntity(ResourceDataSO resourceData, Vector2Int position, GridEvents gridEvents)
     {
         if (resourceData == null) throw new ArgumentNullException(nameof(resourceData));
+        if (gridEvents == null) throw new ArgumentNullException(nameof(gridEvents));
 
         Position = position;
         ResourceData = resourceData;
         CurrentAmount = Random.Range(resourceData.MinAmount, resourceData.MaxAmount + 1);
+        this.gridEvents = gridEvents;
     }
 
-
-    //Majd egy max amount és a gather bonusz
-    public float Gather()
+    public void Execute(CitizenEntity citizen)
     {
-        float gathered = Mathf.Min(ResourceData.AmountPerGather, CurrentAmount);
+        float citizenCapacity = Mathf.Max(0, citizen.MaximumCarriedResourceAmount - citizen.CarriedResourceAmount);
+        float gathered = Mathf.Min(ResourceData.AmountPerGather, CurrentAmount, citizenCapacity);
         CurrentAmount -= gathered;
-        return gathered;
+        citizen.CarriedResourceAmount += gathered;
+
+        if(CurrentAmount <= 0)
+        {
+            gridEvents.InvokeEntityRemoved(this);
+        }
     }
 
     override public string ToString()

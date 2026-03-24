@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Security.Principal;
 using UnityEngine;
 using static UnityEngine.EventSystems.EventTrigger;
 
@@ -146,6 +147,8 @@ public class GridSystem
         return grids[x + z * Width]; 
     }
 
+    public GridNodeData GetNode(Vector2Int pos) => GetNode(pos.x, pos.y);
+
     //public GridNodeData GetNodeFromWorldPosition(Vector3 hitPoint)
     //{
     //    int x = Mathf.FloorToInt(hitPoint.x / GridSize);
@@ -176,6 +179,12 @@ public class GridSystem
             return IsGridWalkable(x, z);
         }
         return false;
+    }
+
+    public string ToString(int x, int z)
+    {
+        GridNodeData node = grids[x + z * Width];
+        return $"X: {x}, Z: {z}, Biome Name: {biomeList[node.BiomeIndex].BiomeName}, Entity: {entities[node.GridEntityID]?.ToString() ?? "Empty"}";
     }
 
     private void FillGrid()

@@ -21,12 +21,12 @@ public class GridGenerator
     {
         this.biomeList = biomeList;
     }
-    public void GenerateBiomes(GridSystem gridSystem)
+    public void GenerateBiomes(GridSystem gridSystem, GridEvents gridEvents)
     {
         int width = gridSystem.Width;
         int height = gridSystem.Height;
         int[] map = DistortedCircleMapGenerationMultiThread(gridSystem);
-        IGridEntity[] entities = GenerateResources(gridSystem, map);
+        IGridEntity[] entities = GenerateResources(gridSystem, map, gridEvents);
 
         for (int z = 0; z < height; z++)
         {
@@ -42,7 +42,7 @@ public class GridGenerator
 
     }
 
-    private IGridEntity[] GenerateResources(GridSystem gridSystem, int[] biomeMap)
+    private IGridEntity[] GenerateResources(GridSystem gridSystem, int[] biomeMap, GridEvents gridEvents)
     {
         int width = gridSystem.Width;
         int height = gridSystem.Height;
@@ -64,7 +64,7 @@ public class GridGenerator
 
                     ResourceDataSO resourceData = biome.SpawnableResources[selectedResourceIndex].Resource;
 
-                    ResourceEntity resourceEntity = new ResourceEntity(resourceData, new Vector2Int(x, z));
+                    ResourceEntity resourceEntity = new ResourceEntity(resourceData, new Vector2Int(x, z), gridEvents);
                     entities[index] = resourceEntity;
                     count++;
                 }

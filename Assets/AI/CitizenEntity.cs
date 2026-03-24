@@ -19,6 +19,8 @@ public class CitizenEntity
 
     public CitizenState State { get; set; } = CitizenState.Idle;
 
+    public CitizenTask Task { get; set; } = CitizenTask.None;
+
     public List<Vector3> Path { get; private set; } = new List<Vector3>(50);
 
     public int CurrentPathIndex { get; set; } = -1;

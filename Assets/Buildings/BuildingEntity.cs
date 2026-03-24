@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 using System;
+using System.Linq;
 
 public class BuildingEntity : IGridEntity
 {
     public BuildingDataSO BuildingData { get; private set; }
 
-    private Dictionary<Type, IBuildingModule> modules = new Dictionary<Type, IBuildingModule>();
+    private readonly Dictionary<Type, IBuildingModule> modules = new Dictionary<Type, IBuildingModule>();
 
     public bool IsWalkable => false;
     public int Width => BuildingData.Width;
@@ -26,8 +27,8 @@ public class BuildingEntity : IGridEntity
         {
             IBuildingModule module = serviceData.CreateModule();
 
-            Type interfaceType = module.GetType().GetInterfaces()[1];
-            modules[interfaceType] = module;
+            Debug.Log(module.ModuleType);
+            modules[module.ModuleType] = module;
         }
     }
 
@@ -40,5 +41,13 @@ public class BuildingEntity : IGridEntity
         }
         module = null;
         return false;
+    }
+
+    public void Execute(CitizenEntity citizen)
+    {
+        foreach (IBuildingModule module in modules.Values)
+        {
+            module.Execute(citizen);
+        }
     }
 }

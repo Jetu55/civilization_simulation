@@ -45,6 +45,10 @@ public class CivilizationManager : MonoBehaviour
         buildingVisualizer.Init(gridEvents, gridSize);
         //civEvents.OnSettlementFounded += OnSettlementFounded;
 
+        //lefoglaljuk a neutrális ID-t, hogy a többi civ ne kaphassa meg
+        byte id;
+        idProvider.TryGetID(out id);
+
         for (int i = 0; i < civilizationCount; i++)
         {
             CreateCivilization();

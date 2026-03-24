@@ -8,4 +8,6 @@ public interface IGridEntity
     public int LockRadius { get; } //the radius around the entity that should be locked from building on it
     public Vector2Int Position { get; } //bottom left coordinate
     public string ToString();
+
+    public void Execute(CitizenEntity citizen);
 }

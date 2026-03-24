@@ -25,6 +25,7 @@ public class PlayerGridInteraction
         if (Physics.Raycast(ray, out RaycastHit hit))
         {
             selectionHighlight.transform.position = new Vector3((int)hit.point.x * gridSize, 0.05f, (int)hit.point.z * gridSize);
+            logger.Log(gridSystem.ToString((int)(hit.point.x * gridSize), (int)(hit.point.z * gridSize)));
         }
     }
 

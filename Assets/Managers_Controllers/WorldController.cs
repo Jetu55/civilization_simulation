@@ -41,7 +41,7 @@ public class WorldController : MonoBehaviour
     void Start()
     {
         float time = Time.realtimeSinceStartup;
-        gridGenerator.GenerateBiomes(GridSystem);
+        gridGenerator.GenerateBiomes(GridSystem, gridEvents);
         if (chunkPrefab == null) throw new ArgumentNullException(nameof(chunkPrefab));
 
         BuildChunks();

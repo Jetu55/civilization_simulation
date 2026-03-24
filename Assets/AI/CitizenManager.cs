@@ -72,20 +72,11 @@ public class CitizenManager
                 case CitizenState.Idle:
                     HandleIdleState(citizen);
                     break;
-                case CitizenState.MovingToResource:
+                case CitizenState.MovingToTarget:
                     HandleMovingState(citizen);
                     break;
-                case CitizenState.GatheringResource:
-                    HandleResourceGatheringState(citizen);
-                    break;
-                case CitizenState.GettingStorageBuilding:
-                    HandleGettingStorage(citizen);
-                    break;
-                case CitizenState.MovingToStorage:
-                    HandleMovingToStorage(citizen);
-                    break;
-                case CitizenState.DroppingOfResource:
-                    HandleDroppingOfResources(citizen);
+                case CitizenState.PerformingTask:
+                    HandlePerformingTask(citizen);
                     break;
             }
         }
@@ -94,48 +85,65 @@ public class CitizenManager
 
     private void HandleIdleState(CitizenEntity citizen)
     {
-        for (int i = 0; i < MAX_RESOURCE_SEARCH_ITERATIONS; i++)
+        //Debug.LogWarning("HandleIdleState + " + citizen.Task);
+        if(citizen.Task != CitizenTask.DroppingOffResources)
         {
-            IEnumerable<ResourceEntity> enumer = entityRegistry.GetResources(citizen.WorldPosition, ResourceGroup.Wood, i);
-            if (enumer != null)
+            for (int i = 0; i < MAX_RESOURCE_SEARCH_ITERATIONS; i++)
             {
-                List<ResourceEntity> list = enumer.Where(res => { return true; }).ToList();
-
-                if(list.Count > 0)
+                IEnumerable<ResourceEntity> enumer = entityRegistry.GetResources(citizen.WorldPosition, ResourceGroup.Wood, i);
+                if (enumer != null)
                 {
-                    citizen.TargetEntity = list[Random.Range(0, list.Count)];
+                    List<ResourceEntity> list = enumer.Where(r => gridSystem.GetNode(r.Position).OwnerID == civilizationID || gridSystem.GetNode(r.Position).OwnerID == 0).ToList();
 
-                    Vector3 target3D = new Vector3(citizen.TargetEntity.Position.x + 0.5f, 0, citizen.TargetEntity.Position.y + 0.5f);
-
-                    pathFinding.FillPath(citizen.Path, citizen.WorldPosition, target3D);
-
-                    if (citizen.Path.Count > 0)
+                    if (list.Count > 0)
                     {
-                        citizen.CurrentPathIndex = 0;
-                        citizen.TargetWorldPosition = citizen.Path[citizen.CurrentPathIndex];
-                        citizen.State = CitizenState.MovingToResource;
+                        citizen.TargetEntity = list[Random.Range(0, list.Count)];
+
+                        Vector3 target3D = new Vector3(citizen.TargetEntity.Position.x + 0.5f, 0, citizen.TargetEntity.Position.y + 0.5f);
+
+                        pathFinding.FillPath(citizen.Path, citizen.WorldPosition, target3D);
+
+                        if (citizen.Path.Count > 0)
+                        {
+                            InitCitizenPath(citizen, CitizenState.MovingToTarget, CitizenTask.GatherResource);
+                        }
+                        break;
                     }
-                    break;
                 }
+            }
+        }
+        else
+        {
+            if(GetBuilding(citizen.WorldPosition, typeof(IStorageModule), out BuildingEntity targetBuilding))
+            {
+                citizen.TargetEntity = targetBuilding;
+
+                Vector3 target3D = new Vector3(citizen.TargetEntity.Position.x + 0.5f, 0, citizen.TargetEntity.Position.y + 0.5f);
+
+                pathFinding.FillPath(citizen.Path, citizen.WorldPosition, target3D);
+
+                if (citizen.Path.Count > 0)
+                {
+                    InitCitizenPath(citizen, CitizenState.MovingToTarget, CitizenTask.DroppingOffResources);
+                }
+            }
+            else
+            {
+                ResetCitizenLogic(citizen);
             }
         }
     }
 
     private void HandleMovingState(CitizenEntity citizen)
     {
-        if(citizen.TargetEntity == null)
+        //Debug.LogWarning("HandleMovingState");
+        if (citizen.TargetEntity == null)
         {
-            citizen.Path.Clear();
-            citizen.CurrentPathIndex = -1;
-            citizen.State = CitizenState.Idle;
+            ResetCitizenLogic(citizen);
             return;
         }
 
-        citizen.WorldPosition = Vector3.MoveTowards(
-                    citizen.WorldPosition,
-                    citizen.TargetWorldPosition,
-                    citizen.Race.BaseMovementSpeed * Time.deltaTime
-                );
+        MoveCitizen(citizen);
 
         if ((citizen.WorldPosition - citizen.TargetWorldPosition).sqrMagnitude < 0.01f)
         {
@@ -145,124 +153,79 @@ public class CitizenManager
 
             if (citizen.HasActivePath)
             {
-                citizen.TargetWorldPosition = citizen.Path[citizen.CurrentPathIndex];
+                SetCiviliansNextTargetPos(citizen);
             }
             else
             {
                 citizen.Path.Clear();
                 citizen.CurrentPathIndex = -1;
 
-                citizen.State = CitizenState.GatheringResource;
+                citizen.State = CitizenState.PerformingTask;
             }
         }
     }
 
-    private void HandleResourceGatheringState(CitizenEntity citizen)
+    private void HandlePerformingTask(CitizenEntity citizen)
     {
-        ResourceEntity resource = citizen.TargetEntity as ResourceEntity;
-
-        if (resource == null)
+        //Debug.LogWarning("HandlePerformingTask");
+        switch (citizen.Task)
         {
-            citizen.State = CitizenState.Idle;
-            return;
-        }
-
-        float gatheredAmount = resource.Gather();
-        citizen.CarriedResourceAmount = Mathf.Min(citizen.CarriedResourceAmount + gatheredAmount, citizen.MaximumCarriedResourceAmount);
-
-        if(resource.IsDepleted)
-        {
-            gridEvents.InvokeEntityRemoved(citizen.TargetEntity);
-            citizen.TargetEntity = null;
-            citizen.CarriedResourceAmount = 0;
-            citizen.State = CitizenState.GettingStorageBuilding;
-        }
-        else if(citizen.CarriedResourceAmount == citizen.MaximumCarriedResourceAmount)
-        {
-            citizen.TargetEntity = null;
-            citizen.CarriedResourceAmount = 0;
-            citizen.State = CitizenState.GettingStorageBuilding;
+            case CitizenTask.None:
+                Debug.LogWarning("Citizen had no Task when entering PerformingTask");
+                break;
+            case CitizenTask.GatherResource:
+                PerformGatherResource(citizen);
+                break;
+            case CitizenTask.DroppingOffResources:
+                PerformDroppingOffResources(citizen);
+                break;
         }
     }
 
-    private void HandleGettingStorage(CitizenEntity citizen)
+    private void PerformGatherResource(CitizenEntity citizen)
     {
-        //Debug.Log("HENDLE GETTING STORAGE");
-        if(GetBuilding(citizen.WorldPosition, typeof(IStorageModule), out BuildingEntity targetBuilding))
+        //Debug.LogWarning("PerformGatherResource");
+        if (citizen.TargetEntity == null)
         {
-            citizen.TargetEntity = targetBuilding;
-            pathFinding.FillPath(citizen.Path, citizen.WorldPosition, GetTargetPosition(citizen.TargetEntity.Position));
-
-            if (citizen.Path.Count > 0)
-            {
-                citizen.CurrentPathIndex = 0;
-                citizen.TargetWorldPosition = citizen.Path[citizen.CurrentPathIndex];
-                citizen.State = CitizenState.MovingToStorage;
-            }
+            ResetCitizenLogic(citizen);
         }
         else
         {
-            citizen.State = CitizenState.Idle;
+            citizen.TargetEntity.Execute(citizen);
+
+            if (citizen.CarriedResourceAmount >= citizen.MaximumCarriedResourceAmount)
+            {
+                citizen.TargetEntity = null;
+                citizen.State = CitizenState.Idle;
+                citizen.Task = CitizenTask.DroppingOffResources;
+            }
+            //else
+            //{
+            //    ResetCitizenLogic(citizen);
+            //}
         }
     }
 
-    private void HandleMovingToStorage(CitizenEntity citizen)
+    private void PerformDroppingOffResources(CitizenEntity citizen)
     {
-        //Debug.Log("HENDLE MOVING TO STORAGE");
+        //Debug.LogWarning("PerformDroppingOffResources");
         if (citizen.TargetEntity == null)
         {
-            citizen.Path.Clear();
-            citizen.CurrentPathIndex = -1;
-            citizen.State = CitizenState.Idle;
-            return;
+            ResetCitizenLogic(citizen);
         }
-
-        citizen.WorldPosition = Vector3.MoveTowards(
-                    citizen.WorldPosition,
-                    citizen.TargetWorldPosition,
-                    citizen.Race.BaseMovementSpeed * Time.deltaTime
-                );
-
-        if ((citizen.WorldPosition - citizen.TargetWorldPosition).sqrMagnitude < 0.01f)
+        else
         {
-            citizen.WorldPosition = citizen.TargetWorldPosition;
-
-            citizen.CurrentPathIndex++;
-
-            if (citizen.HasActivePath)
-            {
-                citizen.TargetWorldPosition = citizen.Path[citizen.CurrentPathIndex];
-            }
-            else
-            {
-                citizen.Path.Clear();
-                citizen.CurrentPathIndex = -1;
-
-                citizen.State = CitizenState.DroppingOfResource;
-            }
-        }
-    }
-
-    private void HandleDroppingOfResources(CitizenEntity citizen)
-    {
-        BuildingEntity building = citizen.TargetEntity as BuildingEntity;
-        if (building == null)
-        {
-            citizen.State = CitizenState.Idle;
-            return;
-        }
-
-        if (building.TryGetModule(out IStorageModule storage))
-        {
-            citizen.CarriedResourceAmount = storage.AddResource(citizen.CarriedResourceAmount);
+            citizen.TargetEntity.Execute(citizen);
 
             if (citizen.CarriedResourceAmount == 0)
             {
-                citizen.State = CitizenState.Idle;
+                ResetCitizenLogic(citizen);
             }
             else
             {
-                citizen.State = CitizenState.GettingStorageBuilding;
+                ResetCitizenLogic(citizen);
+                citizen.State = CitizenState.MovingToTarget;
+                citizen.Task = CitizenTask.DroppingOffResources;
             }
         }
     }
@@ -290,6 +253,47 @@ public class CitizenManager
     private Vector3 GetTargetPosition(Vector2Int pos)
     {
         return new Vector3(pos.x + 0.5f, 0, pos.y + 0.5f);
+    }
+
+    private Vector3 GetTargetPosition(Vector3 pos)
+    {
+        return new Vector3(pos.x + 0.5f, 0, pos.z + 0.5f);
+    }
+
+    private Vector2Int GetGridPosition(Vector3 pos)
+    {
+        return new Vector2Int((int)pos.x, (int)pos.z);
+    }
+
+    private void SetCiviliansNextTargetPos(CitizenEntity citizen)
+    {
+        citizen.TargetWorldPosition = GetTargetPosition(citizen.Path[citizen.CurrentPathIndex]);
+    }
+
+    private void InitCitizenPath(CitizenEntity citizen, CitizenState state, CitizenTask task)
+    {
+        citizen.CurrentPathIndex = 0;
+        SetCiviliansNextTargetPos(citizen);
+        citizen.State = state;
+        citizen.Task = task;
+    }
+
+    private void MoveCitizen(CitizenEntity citizen)
+    {
+        citizen.WorldPosition = Vector3.MoveTowards(
+            citizen.WorldPosition,
+            citizen.TargetWorldPosition,
+            citizen.Race.BaseMovementSpeed * Time.deltaTime
+        );
+    }
+
+    private void ResetCitizenLogic(CitizenEntity citizen)
+    {
+        citizen.Path.Clear();
+        citizen.CurrentPathIndex = -1;
+        citizen.TargetEntity = null;
+        citizen.State = CitizenState.Idle;
+        citizen.Task = CitizenTask.None;
     }
 
     private void AddNewCitizenToCivilization(CitizenEntity citizen)

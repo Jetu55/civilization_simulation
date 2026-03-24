@@ -7,8 +7,6 @@ public class SpatialEntityRegistry : IDisposable
 {
     private const int SECTOR_SIZE = 50;
 
-    //Todo kibővíteni majd az épületekkel.
-
     private Dictionary<Vector2Int, Dictionary<ResourceGroup, HashSet<ResourceEntity>>> resourceRegistry;
     private Dictionary<Vector2Int, Dictionary<Type, HashSet<BuildingEntity>>> buildingRegistry;
     private GridEvents gridEvents;

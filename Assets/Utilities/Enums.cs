@@ -1,7 +1,8 @@
 using System;
 
 public enum ResourceGroup { Wood, Metal, Stone, Food, Crystal }
-public enum CitizenState { Idle, MovingToResource, GatheringResource, DroppingOfResource, MovingToStorage, GettingStorageBuilding }
+public enum CitizenState { Idle, MovingToTarget, PerformingTask }
+public enum CitizenTask { None, GatherResource, DroppingOffResources}
 
 [Flags]
 public enum BuildingService
