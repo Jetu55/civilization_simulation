@@ -53,19 +53,24 @@ public class BuildingVisualizer : MonoBehaviour
         }
     }
 
+    //Debug territory drawer
     private void DrawSimpleTerritory(BuildingEntity building, GameObject buildingGO)
     {
         int radius = building.BuildingData.TerritoryRadius;
-        int size = 0;
-        if (building.Height % 2 == 0 || building.Width % 2 == 0) size = radius * 2;
-        else size = 1 + radius * 2;
 
         Vector3 center = new Vector3(building.Position.x * gridSize + building.Width * gridSize / 2, 0.01f, building.Position.y * gridSize + building.Height * gridSize / 2);
         GameObject territoryGO = GameObject.CreatePrimitive(PrimitiveType.Cube);
 
+        int size = 0;
+        if (building.Height % 2 == 0 || building.Width % 2 == 0) size = radius * 2;
+        else size = 1 + radius * 2;
+
+        int finalWidth = building.Width % 2 == 0 ? size + building.Width : size + building.Width - 1;
+        int finalHeight = building.Height % 2 == 0 ? size + building.Height : size + building.Height - 1;
+
         territoryGO.transform.SetParent(buildingGO.transform);
         territoryGO.transform.position = center;
-        territoryGO.transform.localScale = new Vector3(size * gridSize, 0.06f, size * gridSize);
+        territoryGO.transform.localScale = new Vector3(finalWidth * gridSize, 0.06f, finalHeight * gridSize);
 
         territoryGO.GetComponent<Renderer>().material = material;
         Destroy(territoryGO.GetComponent<Collider>());

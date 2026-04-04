@@ -35,7 +35,7 @@ public class WorldController : MonoBehaviour
     }
     void OnDestroy()
     {
-
+        GridSystem.Dispose();
     }
 
     void Start()

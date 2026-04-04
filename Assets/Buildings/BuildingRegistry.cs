@@ -28,22 +28,22 @@ public class BuildingRegistry : IDisposable
         unlockedBuildings.Add(buildingData);
     }
 
-    public bool TryGetBuilding(BuildingService service, out BuildingDataSO building)
+    public bool TryGetBuilding(BuildingType type, out BuildingDataSO building)
     {
         building = null;
         float maxScore = -1f;
         foreach (BuildingDataSO data in unlockedBuildings)
         {
-            if(data.TryGetServiceScore(service, out float score))
+            if(data.TryGetServiceScore(type, out float score))
             {
-                if(score > maxScore)
+                if (score > maxScore)
                 {
                     maxScore = score;
                     building = data;
                 }
             }
         }
-        return building == null;
+        return building != null;
     }
 
     public void Dispose()

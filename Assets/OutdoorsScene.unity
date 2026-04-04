@@ -407,6 +407,93 @@ MonoBehaviour:
   m_PointlightHDType: 0
   m_SpotLightShape: 0
   m_AreaLightShape: 0
+--- !u!1 &275857652
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 275857657}
+  - component: {fileID: 275857656}
+  - component: {fileID: 275857655}
+  - component: {fileID: 275857654}
+  - component: {fileID: 275857653}
+  m_Layer: 0
+  m_Name: Visualizers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &275857653
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 275857652}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c14c43182943ece41b029274b77798ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &275857654
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 275857652}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c138d1d3ceb668459e44615d907b5a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &275857655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 275857652}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a653f9ed7d46c384f8fc60ee8fda4dd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  material: {fileID: 2100000, guid: a4a3dde9daea5bd4ea8c2de98cb624d6, type: 2}
+--- !u!114 &275857656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 275857652}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a945a5f939ebddd44b8c9e9e34e9696f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  overlayMesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+  overlayMaterial: {fileID: 2100000, guid: f1d085ff13b452748bc31442952df5c6, type: 2}
+  heightOffset: 0.05
+--- !u!4 &275857657
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 275857652}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 906.3056, y: 45.364754, z: 216.63335}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &432432459
 GameObject:
   m_ObjectHideFlags: 0
@@ -451,6 +538,37 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &700466558
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 700466559}
+  m_Layer: 0
+  m_Name: CivHolder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &700466559
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 700466558}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 404.55026, y: 18.279007, z: 734.60785}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1156,9 +1274,6 @@ GameObject:
   - component: {fileID: 1498867074}
   - component: {fileID: 1498867076}
   - component: {fileID: 1498867077}
-  - component: {fileID: 1498867078}
-  - component: {fileID: 1498867080}
-  - component: {fileID: 1498867081}
   - component: {fileID: 1498867082}
   m_Layer: 0
   m_Name: Controllers
@@ -1187,7 +1302,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1cd880551f7b96242977604c15c77d5d, type: 2}
   - {fileID: 11400000, guid: 9b6eb38d42e06d447b32846f2768abad, type: 2}
   chunkHolder: {fileID: 1839879664}
-  resourceVisualizer: {fileID: 1498867078}
+  resourceVisualizer: {fileID: 275857653}
   worldWidth: 1000
   worldHeight: 1000
   chunkSize: 100
@@ -1237,46 +1352,10 @@ MonoBehaviour:
   worldController: {fileID: 1498867074}
   playerController: {fileID: 1498867076}
   civilizationManager: {fileID: 1498867082}
-  citizenVisualizer: {fileID: 1498867080}
-  buildingVisualizer: {fileID: 1498867081}
+  citizenVisualizer: {fileID: 275857654}
+  buildingVisualizer: {fileID: 275857655}
   settings: {fileID: 11400000, guid: 348e810e4d8611544b56addbffc28ddf, type: 2}
---- !u!114 &1498867078
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1498867073}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c14c43182943ece41b029274b77798ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!114 &1498867080
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1498867073}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c138d1d3ceb668459e44615d907b5a2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!114 &1498867081
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1498867073}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a653f9ed7d46c384f8fc60ee8fda4dd6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  material: {fileID: 2100000, guid: a4a3dde9daea5bd4ea8c2de98cb624d6, type: 2}
+  civParentHolder: {fileID: 700466559}
 --- !u!114 &1498867082
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1290,9 +1369,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   race: {fileID: 11400000, guid: aaf1060b52dc8054db205eabe4dccb79, type: 2}
-  initialPopulation: 5
-  buildingVisualizer: {fileID: 1498867081}
-  buildingData: {fileID: 11400000, guid: 94dfab3131e62a74584722ba1ed627e0, type: 2}
+  initialPopulation: 1
+  buildingVisualizer: {fileID: 275857655}
+  territoryVisualizer: {fileID: 275857656}
   defaultBuildingsList:
   - {fileID: 11400000, guid: 94dfab3131e62a74584722ba1ed627e0, type: 2}
   civilizationCount: 1
@@ -1620,6 +1699,8 @@ SceneRoots:
   - {fileID: 432432461}
   - {fileID: 2013410475}
   - {fileID: 1498867075}
+  - {fileID: 275857657}
   - {fileID: 1839879664}
+  - {fileID: 700466559}
   - {fileID: 1432803301}
   - {fileID: 119312925}

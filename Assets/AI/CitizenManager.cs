@@ -114,7 +114,7 @@ public class CitizenManager
         }
         else
         {
-            if(GetBuilding(citizen.WorldPosition, typeof(IStorageModule), out BuildingEntity targetBuilding))
+            if(GetBuilding(citizen.WorldPosition, BuildingType.Storage, out BuildingEntity targetBuilding))
             {
                 citizen.TargetEntity = targetBuilding;
 
@@ -185,24 +185,24 @@ public class CitizenManager
     private void PerformGatherResource(CitizenEntity citizen)
     {
         //Debug.LogWarning("PerformGatherResource");
+        Debug.LogWarning(citizen.TargetEntity.ToString());
         if (citizen.TargetEntity == null)
         {
             ResetCitizenLogic(citizen);
         }
         else
         {
+            float before = citizen.CarriedResourceAmount;
             citizen.TargetEntity.Execute(citizen);
+            float after = citizen.CarriedResourceAmount;
 
-            if (citizen.CarriedResourceAmount >= citizen.MaximumCarriedResourceAmount)
+            if (citizen.CarriedResourceAmount >= citizen.MaximumCarriedResourceAmount || before == after)
             {
                 citizen.TargetEntity = null;
                 citizen.State = CitizenState.Idle;
-                citizen.Task = CitizenTask.DroppingOffResources;
+                if(after > 0) citizen.Task = CitizenTask.DroppingOffResources;
+                else citizen.Task = CitizenTask.None;
             }
-            //else
-            //{
-            //    ResetCitizenLogic(citizen);
-            //}
         }
     }
 
@@ -224,20 +224,20 @@ public class CitizenManager
             else
             {
                 ResetCitizenLogic(citizen);
-                citizen.State = CitizenState.MovingToTarget;
+                citizen.State = CitizenState.Idle;
                 citizen.Task = CitizenTask.DroppingOffResources;
             }
         }
     }
 
-    private bool GetBuilding(Vector3 pos, Type buildingType, out BuildingEntity building, BuildingEntity buildingToIgnore = null)
+    private bool GetBuilding(Vector3 pos, BuildingType buildingType, out BuildingEntity building, BuildingEntity buildingToIgnore = null)
     {
         for(int i = 0; i < MAX_RESOURCE_SEARCH_ITERATIONS; i++)
         {
             IEnumerable<BuildingEntity> enumer = entityRegistry.GetBuildings(pos, buildingType, i);
             if (enumer != null)
             {
-                List<BuildingEntity> list = enumer.Where(x => x.OwnerID == civilizationID && x != buildingToIgnore).ToList();
+                List<BuildingEntity> list = enumer.Where(x => x.OwnerID == civilizationID).ToList();
 
                 if (list.Count > 0)
                 {
@@ -267,6 +267,7 @@ public class CitizenManager
 
     private void SetCiviliansNextTargetPos(CitizenEntity citizen)
     {
+        Debug.Log("Civ Path: " + citizen.CurrentPathIndex + " / " + citizen.Path.Count);
         citizen.TargetWorldPosition = GetTargetPosition(citizen.Path[citizen.CurrentPathIndex]);
     }
 

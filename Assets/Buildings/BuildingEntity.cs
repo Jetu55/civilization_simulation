@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 using System;
-using System.Linq;
 
-public class BuildingEntity : IGridEntity
+public class BuildingEntity : IGridEntity, ITerritory
 {
     public BuildingDataSO BuildingData { get; private set; }
 
-    private readonly Dictionary<Type, IBuildingModule> modules = new Dictionary<Type, IBuildingModule>();
+    private readonly Dictionary<BuildingType, IBuildingModule> modules = new Dictionary<BuildingType, IBuildingModule>();
+
+    private readonly LocalCivilizationEvents localEvents;
 
     public bool IsWalkable => false;
     public int Width => BuildingData.Width;
@@ -15,10 +16,12 @@ public class BuildingEntity : IGridEntity
     public int LockRadius => BuildingData.LockRadius;
     public Vector2Int Position { get; private set; }
     public byte OwnerID { get; private set; }
-    public IEnumerable<Type> ModuleTypes => modules.Keys;
+    public IEnumerable<BuildingType> ModuleTypes => modules.Keys;
+    public int TerritoryRadius => BuildingData.TerritoryRadius;
 
-    public BuildingEntity(BuildingDataSO data, Vector2Int position, byte ownerID)
+    public BuildingEntity(BuildingDataSO data, Vector2Int position, byte ownerID, LocalCivilizationEvents localEvents)
     {
+        this.localEvents = localEvents;
         BuildingData = data;
         Position = position;
         OwnerID = ownerID;
@@ -27,14 +30,13 @@ public class BuildingEntity : IGridEntity
         {
             IBuildingModule module = serviceData.CreateModule();
 
-            Debug.Log(module.ModuleType);
-            modules[module.ModuleType] = module;
+            modules[module.BuildingType] = module;
         }
     }
 
-    public bool TryGetModule<T>(out T module) where T : class, IBuildingModule
+    public bool TryGetModule<T>(BuildingType type, out T module) where T : class, IBuildingModule
     {
-        if(modules.TryGetValue(typeof(T), out IBuildingModule value))
+        if (modules.TryGetValue(type, out IBuildingModule value))
         {
             module = value as T;
             return true;
@@ -49,5 +51,10 @@ public class BuildingEntity : IGridEntity
         {
             module.Execute(citizen);
         }
+    }
+
+    public void RemoveBuilding()
+    {
+        localEvents.InvokeBuildingDestroyed(this);
     }
 }

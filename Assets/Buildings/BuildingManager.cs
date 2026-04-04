@@ -9,59 +9,72 @@ public class BuildingManager
     private GridSystem gridSystem;
     private SpatialEntityRegistry entityRegistry;
     private BuildingRegistry buildingRegistry;
+    private LocalCivilizationEvents LocalEvents;
 
     private List<BuildingEntity> buildings = new List<BuildingEntity>();
+    private TerritoryVisualizer territoryVisualizer;
+    private Color civColor;
 
     public IReadOnlyList<BuildingEntity> Buildings => buildings.AsReadOnly();
 
-    public BuildingManager(GridSystem gridSystem, SpatialEntityRegistry entityRegistry, byte civID, BuildingRegistry buildingRegistry)
+    public BuildingManager(GridSystem gridSystem, SpatialEntityRegistry entityRegistry, byte civID, BuildingRegistry buildingRegistry, TerritoryVisualizer territoryVisualizer, Color civColor, LocalCivilizationEvents localCivEvents)
     {
         if (gridSystem == null) throw new ArgumentNullException(nameof(gridSystem));
         if (buildingRegistry == null) throw new ArgumentNullException(nameof(buildingRegistry));
         if (entityRegistry == null) throw new ArgumentNullException(nameof(entityRegistry));
+        if (territoryVisualizer == null) throw new ArgumentNullException(nameof(territoryVisualizer));
+
 
         this.civID = civID;
         this.gridSystem = gridSystem;
         this.entityRegistry = entityRegistry;
         this.buildingRegistry = buildingRegistry;
+        this.territoryVisualizer = territoryVisualizer;
+        this.civColor = civColor;
+        LocalEvents = localCivEvents;
+
+        LocalEvents.BuildingDestroyed += BuildingDestroyed;
     }
 
-    public bool CanPlaceBuilding(BuildingDataSO buildingData, Vector2Int startPos)
+    public bool PlaceBuilding(BuildingType service, Vector2Int startPos)
     {
-        for (int x = 0; x < buildingData.Width; x++)
-        {
-            for (int z = 0; z < buildingData.Height; z++)
-            {
-                int checkX = startPos.x + x;
-                int checkZ = startPos.y + z;
-
-                if (checkX < 0 || checkX >= gridSystem.Width || checkZ < 0 || checkZ >= gridSystem.Height) return false;
-
-                GridNodeData node = gridSystem.GetNode(checkX, checkZ);
-
-                if (node.GridEntityID != -1 || node.Locks > 0) return false;
-
-                if (node.OwnerID != civID) return false;
-            }
-        }
-        return true;
-    }
-
-    public bool PlaceBuilding(BuildingService service, Vector2Int startPos)
-    {
+        Debug.LogWarning(service.ToString());
         if (!buildingRegistry.TryGetBuilding(service, out var buildingData)) return false;
         if (!CanPlaceBuilding(buildingData, startPos)) return false;
 
-        BuildingEntity newBuilding = new BuildingEntity(buildingData, startPos, civID);
+        BuildingEntity newBuilding = new BuildingEntity(buildingData, startPos, civID, LocalEvents);
         buildings.Add(newBuilding);
 
         gridSystem.AddEntity(startPos.x, startPos.y, newBuilding);
+        territoryVisualizer.UpdateTerritory(civID, startPos, buildingData.TerritoryRadius, civColor, newBuilding.Width, newBuilding.Height);
 
         return true;
+    }
+
+    private bool CanPlaceBuilding(BuildingDataSO buildingData, Vector2Int startPos)
+    {
+        return gridSystem.CanPlaceEntity(buildingData.Width, buildingData.Height, startPos.x, startPos.y, civID, buildingData.IsTerritoryExpander);
     }
 
     public void Destroy()
     {
         buildingRegistry.Dispose();
+        LocalEvents.BuildingDestroyed -= BuildingDestroyed;
+    }
+
+    private void BuildingDestroyed(BuildingEntity destroyedBuilding)
+    {
+        buildings.Remove(destroyedBuilding);
+        gridSystem.RemoveEntity(destroyedBuilding);
+    }
+
+    public void TestRemoveBuilding()
+    {
+        if (buildings.Count > 1)
+        {
+            BuildingEntity buildingToRemove = buildings[buildings.Count-1];
+            buildingToRemove.RemoveBuilding();
+            territoryVisualizer.UpdateTerritory(civID, buildingToRemove.Position, buildingToRemove.TerritoryRadius, civColor, buildingToRemove.Width, buildingToRemove.Height);
+        }
     }
 }

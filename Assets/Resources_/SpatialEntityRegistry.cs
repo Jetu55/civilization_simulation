@@ -8,7 +8,7 @@ public class SpatialEntityRegistry : IDisposable
     private const int SECTOR_SIZE = 50;
 
     private Dictionary<Vector2Int, Dictionary<ResourceGroup, HashSet<ResourceEntity>>> resourceRegistry;
-    private Dictionary<Vector2Int, Dictionary<Type, HashSet<BuildingEntity>>> buildingRegistry;
+    private Dictionary<Vector2Int, Dictionary<BuildingType, HashSet<BuildingEntity>>> buildingRegistry;
     private GridEvents gridEvents;
     public void Dispose()
     {
@@ -20,7 +20,7 @@ public class SpatialEntityRegistry : IDisposable
     {
         if (gridEvents == null) throw new ArgumentNullException(nameof(gridEvents));
         resourceRegistry = new Dictionary<Vector2Int, Dictionary<ResourceGroup, HashSet<ResourceEntity>>>();
-        buildingRegistry = new Dictionary<Vector2Int, Dictionary<Type, HashSet<BuildingEntity>>>();
+        buildingRegistry = new Dictionary<Vector2Int, Dictionary<BuildingType, HashSet<BuildingEntity>>>();
 
         this.gridEvents = gridEvents;
         gridEvents.OnEntityAdded += OnEntityAdded;
@@ -49,10 +49,10 @@ public class SpatialEntityRegistry : IDisposable
             Vector2Int sector = GetSector(building.Position);
             if(!buildingRegistry.ContainsKey(sector))
             {
-                buildingRegistry[sector] = new Dictionary<Type, HashSet<BuildingEntity>>();
+                buildingRegistry[sector] = new Dictionary<BuildingType, HashSet<BuildingEntity>>();
             }
 
-            foreach (Type interfaceType in building.ModuleTypes)
+            foreach (BuildingType interfaceType in building.ModuleTypes)
             {
                 if (!buildingRegistry[sector].ContainsKey(interfaceType))
                 {
@@ -81,8 +81,7 @@ public class SpatialEntityRegistry : IDisposable
 
             foreach (BuildingServiceDataSO data in building.BuildingData.Services)
             {
-                Type type = data.ServiceType.GetType();
-                foreach (Type interfaceType in building.ModuleTypes)
+                foreach (BuildingType interfaceType in building.ModuleTypes)
                 {
                     if (buildingRegistry.ContainsKey(sector) && buildingRegistry[sector].ContainsKey(interfaceType))
                     {
@@ -108,7 +107,7 @@ public class SpatialEntityRegistry : IDisposable
         return null;
     }
 
-    private IEnumerable<BuildingEntity> GetBuildingsInSector(Vector2Int sector, Type type)
+    private IEnumerable<BuildingEntity> GetBuildingsInSector(Vector2Int sector, BuildingType type)
     {
         if (buildingRegistry.ContainsKey(sector) && buildingRegistry[sector].ContainsKey(type))
         {
@@ -189,7 +188,7 @@ public class SpatialEntityRegistry : IDisposable
         return GetEntities(gridWorldPosition, iterationRadius, sector => GetResourcesInSector(sector, group));
     }
 
-    public IEnumerable<BuildingEntity> GetBuildings(Vector3 worldPos, Type type, int iterationRadius)
+    public IEnumerable<BuildingEntity> GetBuildings(Vector3 worldPos, BuildingType type, int iterationRadius)
     {
         Vector2Int gridWorldPosition = new Vector2Int((int)worldPos.x, (int)worldPos.z);
         return GetEntities(gridWorldPosition, iterationRadius, sector => GetBuildingsInSector(sector, type));

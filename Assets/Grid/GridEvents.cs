@@ -23,4 +23,11 @@ public class GridEvents
     {
         OnEntityRemoved?.Invoke(entity);
     }
+
+
+    public event Action<IGridEntity> OnRemoveEntity;
+    public void InvokeRemoveEntity(IGridEntity entity)
+    {
+        OnRemoveEntity?.Invoke(entity);
+    }
 }

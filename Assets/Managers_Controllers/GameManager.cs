@@ -12,6 +12,7 @@ public class GameManager : MonoBehaviour
 
     [Header("References")]
     [SerializeField] ControlsSettings settings;
+    [SerializeField] Transform civParentHolder;
 
     void Awake()
     {
@@ -24,7 +25,7 @@ public class GameManager : MonoBehaviour
 
         IPathFinding pathFinding = new GreedyPathFinding(worldController.GridSystem);
 
-        civilizationManager.Init(worldController.GridSystem, gridEvents, worldController.GridSize, registry, pathFinding);
+        civilizationManager.Init(worldController.GridSystem, gridEvents, worldController.GridSize, registry, pathFinding, civParentHolder);
 
         citizenVisualizer.Init(civilizationManager);
         buildingVisualizer.Init(gridEvents, worldController.GridSize);

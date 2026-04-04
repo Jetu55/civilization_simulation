@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Security.Principal;
 using UnityEngine;
-using static UnityEngine.EventSystems.EventTrigger;
 
-public class GridSystem
+public class GridSystem : IDisposable
 {
     private List<BiomeDataSO> biomeList;
     private GridNodeData[] grids; //references to the GridNodes
@@ -36,6 +34,13 @@ public class GridSystem
 
         grids = new GridNodeData[width * height];
         FillGrid();
+
+        gridEvent.OnRemoveEntity += RemoveEntity;
+    }
+
+    public void Dispose()
+    {
+        gridEvent.OnRemoveEntity -= RemoveEntity;
     }
 
     public void SetBiome(int x, int z, byte biomeIndex)
@@ -57,12 +62,12 @@ public class GridSystem
 
     public void AddEntity(int x, int z, IGridEntity entity)
     {
-        int ID;
-        if (!idProvider.TryGetID(out ID))
+        if (!idProvider.TryGetID(out int ID))
         {
             Debug.LogWarning("GridSystem entites reached the limit");
             return;
         }
+        entities[ID] = entity;
         for (int i = 0; i < entity.Width; i++)
         {
             for (int j = 0; j < entity.Height; j++)
@@ -73,10 +78,8 @@ public class GridSystem
                 {
                     int index = currentX + currentZ * Width;
 
-                    entities[ID] = entity;
 
                     grids[index].GridEntityID = ID;
-                    //grids[index].GridEntity = entity;
                     grids[index].IsWalkable = entity.IsWalkable;
                 }
             }
@@ -98,13 +101,26 @@ public class GridSystem
             }
         }
 
+        if (entity is ITerritory territory)
+        {
+            ApplyTerritory(territory, entity.Width, entity.Height, x, z, AddTerritory);
+        }
+
         gridEvent.InvokeEntityAdded(entity);
+    }
+
+    public void RemoveEntity(IGridEntity entity)
+    {
+        RemoveEntity(entity.Position.x, entity.Position.y);
     }
 
     public void RemoveEntity(int x, int z)
     {
         int index = x + z * Width;
         int id = grids[index].GridEntityID;
+
+        if (id == -1 || !entities.ContainsKey(id)) return;
+
         IGridEntity entityToRemove = entities[id];
 
         for (int i = 0; i < entityToRemove.Width; i++)
@@ -116,7 +132,6 @@ public class GridSystem
                 if (currentX < Width && currentZ < Height)
                 {
                     index = currentX + currentZ * Width;
-                    idProvider.RemoveID(id);
                     grids[index].GridEntityID = -1;
                     grids[index].IsWalkable = true;
                 }
@@ -139,7 +154,79 @@ public class GridSystem
             }
         }
 
+        if (entityToRemove is ITerritory territory)
+        {
+            ApplyTerritory(territory, entityToRemove.Width, entityToRemove.Height, x, z, RemoveTerritory);
+        }
+
+        idProvider.RemoveID(id);
+        entities[id] = null;
         gridEvent.InvokeEntityRemoved(entityToRemove);
+    }
+
+    private void ApplyTerritory(ITerritory territory, int entityWidth, int entityHeight, int posX, int posZ, Action<ITerritory, int> territoryAction)
+    {
+        int index = 0;
+        int maxTerritoryOffestX = entityHeight;
+        int maxTerritoryOffsetZ = entityWidth;
+        for (int i = -territory.TerritoryRadius; i < territory.TerritoryRadius + maxTerritoryOffestX; i++)
+        {
+            for (int j = -territory.TerritoryRadius; j < territory.TerritoryRadius + maxTerritoryOffsetZ; j++)
+            {
+                int currentX = posX + i;
+                int currentZ = posZ + j;
+                if (currentX < Width && currentZ < Height && currentX >= 0 && currentZ >= 0)
+                {
+                    index = currentX + currentZ * Width;
+                    territoryAction.Invoke(territory, index);
+                }
+            }
+        }
+    }
+
+    private void AddTerritory(ITerritory territory, int index)
+    {
+        if (grids[index].OwnerID == 0)
+        {
+            grids[index].OwnerID = territory.OwnerID;
+            grids[index].TerritoryInfluence += 1;
+        }
+        else if (grids[index].OwnerID == territory.OwnerID)
+        {
+            grids[index].TerritoryInfluence += 1;
+        }
+    }
+
+    private void RemoveTerritory(ITerritory territory, int index)
+    {
+        if (grids[index].OwnerID == territory.OwnerID)
+        {
+            grids[index].TerritoryInfluence -= 1;
+            if (grids[index].TerritoryInfluence <= 0)
+            {
+                grids[index].OwnerID = 0;
+            }
+        }
+    }
+
+    public bool CanPlaceEntity(int width, int height, int pX, int pZ, byte civID, bool ignoreOwner = false)
+    {
+        for (int x = 0; x < width; x++)
+        {
+            for (int z = 0; z < height; z++)
+            {
+                int checkX = pX + x;
+                int checkZ = pZ + z;
+
+                if (checkX < 0 || checkX >= Width || checkZ < 0 || checkZ >= Height) return false;
+
+                GridNodeData node = GetNode(checkX, checkZ);
+
+                if (node.GridEntityID != -1 || node.Locks > 0) return false;
+                if (node.OwnerID != civID && node.OwnerID != 0) return false;
+            }
+        }
+        return true;
     }
 
     public GridNodeData GetNode(int x, int z)
@@ -148,17 +235,6 @@ public class GridSystem
     }
 
     public GridNodeData GetNode(Vector2Int pos) => GetNode(pos.x, pos.y);
-
-    //public GridNodeData GetNodeFromWorldPosition(Vector3 hitPoint)
-    //{
-    //    int x = Mathf.FloorToInt(hitPoint.x / GridSize);
-    //    int z = Mathf.FloorToInt(hitPoint.z / GridSize);
-    //    if(x >= 0 && x < Width && z >= 0 && z < Height)
-    //    {
-    //        return grids[x + z * Width];
-    //    }
-    //    return null;
-    //}
 
     public bool IsGridWalkable(int x, int z)
     {
@@ -184,7 +260,14 @@ public class GridSystem
     public string ToString(int x, int z)
     {
         GridNodeData node = grids[x + z * Width];
-        return $"X: {x}, Z: {z}, Biome Name: {biomeList[node.BiomeIndex].BiomeName}, Entity: {entities[node.GridEntityID]?.ToString() ?? "Empty"}";
+        string entityString = "Empty";
+
+        if (node.GridEntityID != -1 && entities.TryGetValue(node.GridEntityID, out IGridEntity entity))
+        {
+            entityString = entity.ToString();
+        }
+
+        return $"X: {x}, Z: {z}, Biome Name: {biomeList[node.BiomeIndex].BiomeName}, Entity: {entityString}, OwnerID: {node.OwnerID}, IsWalkable: {IsGridWalkable(x,z)}";
     }
 
     private void FillGrid()
@@ -192,7 +275,7 @@ public class GridSystem
         int totalLength = Width * Height;
         for (int i = 0; i < totalLength; i++)
         {
-            grids[i] = new GridNodeData {BiomeIndex = 0, IsWalkable = true, GridEntityID = -1 };
+            grids[i] = new GridNodeData { BiomeIndex = 0, IsWalkable = true, GridEntityID = -1, OwnerID = 0, Locks = 0, TerritoryInfluence = 0 };
         }
     }
 }

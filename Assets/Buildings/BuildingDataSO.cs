@@ -23,14 +23,15 @@ public class BuildingDataSO : ScriptableObject
     public int Height => height;
     public int LockRadius => lockRadius;
     public int TerritoryRadius => territoryRadius;
+    public bool IsTerritoryExpander => territoryRadius > 0;
 
     public IReadOnlyList<BuildingServiceDataSO> Services => services.AsReadOnly();
 
-    public bool TryGetServiceScore(BuildingService neededService, out float score)
+    public bool TryGetServiceScore(BuildingType neededType, out float score)
     {
         foreach (BuildingServiceDataSO service in services)
         {
-            if(neededService == service.ServiceType)
+            if(neededType == service.ServiceType)
             {
                 score = service.GetScore();
                 return true;

@@ -18,6 +18,6 @@ MonoBehaviour:
   - {fileID: 5796539184147329077, guid: 995009ab021ae9542ab0d818ab5bfb86, type: 3}
   resourceName: Oak Tree
   resourceGroup: 0
-  amountPerGather: 2
-  minAmount: 100
-  maxAmount: 150
+  amountPerGather: 10
+  minAmount: 9
+  maxAmount: 9

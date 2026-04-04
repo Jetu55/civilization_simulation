@@ -4,9 +4,9 @@ using UnityEngine;
 
 public abstract class BuildingServiceDataSO : ScriptableObject
 {
-    [SerializeField] private BuildingService serviceType;
+    [SerializeField] private BuildingType serviceType;
 
-    public BuildingService ServiceType => serviceType;
+    public BuildingType ServiceType => serviceType;
 
     public abstract IBuildingModule CreateModule();
 

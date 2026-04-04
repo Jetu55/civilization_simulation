@@ -34,7 +34,7 @@ public class ResourceEntity : IGridEntity
 
         if(CurrentAmount <= 0)
         {
-            gridEvents.InvokeEntityRemoved(this);
+            gridEvents.InvokeRemoveEntity(this);
         }
     }
 

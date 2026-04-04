@@ -3,10 +3,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public interface IBuildingModule
+public interface IBuildingModule : IExecutable
 {
-    public void Execute(CitizenEntity citizen);
-    Type ModuleType { get; }
+    BuildingType BuildingType { get; }
 }
 
 public interface IStorageModule : IBuildingModule
@@ -17,7 +16,7 @@ public interface IStorageModule : IBuildingModule
     float RemoveResource(float requestedAmount);
 }
 
-public interface IHospitalModul : IBuildingModule
+public interface IHospitalModule : IBuildingModule
 {
     float CurrentHealAmount { get; }
 }

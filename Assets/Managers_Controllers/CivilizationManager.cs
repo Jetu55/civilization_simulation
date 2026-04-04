@@ -10,7 +10,7 @@ public class CivilizationManager : MonoBehaviour
     [SerializeField] private int initialPopulation;
 
     [SerializeField] private BuildingVisualizer buildingVisualizer;
-    [SerializeField] private BuildingDataSO buildingData;
+    [SerializeField] private TerritoryVisualizer territoryVisualizer;
 
     [SerializeField] private List<BuildingDataSO> defaultBuildingsList;
 
@@ -25,24 +25,28 @@ public class CivilizationManager : MonoBehaviour
     private float gridSize;
     private SpatialEntityRegistry entityRegistry;
     private IPathFinding pathFinding;
+    private Transform civParentHolder;
 
     public List<Civilization> Civilizations => civilizations;
 
     public void Init(GridSystem gridSystem, GridEvents gridEvents, float gridSize,
-        SpatialEntityRegistry entityRegistry, IPathFinding pathFinding)
+        SpatialEntityRegistry entityRegistry, IPathFinding pathFinding, Transform civParentHolder)
     {
         if (gridSystem == null) throw new ArgumentNullException(nameof(gridSystem));
         if (gridEvents == null) throw new ArgumentNullException(nameof(gridEvents));
         if (entityRegistry == null) throw new ArgumentNullException(nameof(entityRegistry));
         if (pathFinding == null) throw new ArgumentNullException(nameof(pathFinding));
+        if (civParentHolder == null) throw new ArgumentNullException(nameof(civParentHolder));
 
         this.gridSystem = gridSystem;
         this.gridEvents = gridEvents;
         this.gridSize = gridSize;
         this.entityRegistry = entityRegistry;
         this.pathFinding = pathFinding;
+        this.civParentHolder = civParentHolder;
 
         buildingVisualizer.Init(gridEvents, gridSize);
+        territoryVisualizer.Init(gridSystem, gridSize);
         //civEvents.OnSettlementFounded += OnSettlementFounded;
 
         //lefoglaljuk a neutrális ID-t, hogy a többi civ ne kaphassa meg
@@ -52,6 +56,10 @@ public class CivilizationManager : MonoBehaviour
         for (int i = 0; i < civilizationCount; i++)
         {
             CreateCivilization();
+            civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(80, 80));
+            civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(100, 50));
+            civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(95, 110));
+            civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(25, 75));
         }
     }
 
@@ -71,38 +79,7 @@ public class CivilizationManager : MonoBehaviour
         {
             //call faction.Update
             civilization.Citizens.UpdateCitizens();
-        }
-    }
-
-    /*
-    private void OnSettlementFounded(List<CitizenEntity> list)
-    {
-        byte id = idProvider.GetID();
-        if(id != 0)
-        {
-            Civilization civilization = new Civilization(id, race, gridSystem, entityRegistry, gridSize, gridEvents, pathFinding);
-            civilizations.Add(civilization);
-            civilization.Citizens.AddCitizens(list);
-        }
-    }
-    */
-    private void SpawnInitialPopulation(Vector2Int position, Civilization civilization)
-    {
-        if (civilization.Data == null)
-        {
-            Debug.LogError("Civilization Data");
-            return;
-        }
-        if (civilization.Data.RaceSO == null)
-        {
-            Debug.LogError("RaceSO is null!");
-            return;
-        }
-        for (int i = 0; i < initialPopulation; i++)
-        {
-            Vector3 spawnPos = new Vector3(position.x + Random.Range(-25f, 25f), 0f, position.y + Random.Range(-25f, 25f));
-            CitizenEntity newCitizen = new CitizenEntity(civilization.Data.RaceSO, spawnPos, 0);
-            civilization.Citizens.AddCitizen(newCitizen);
+            if (Time.frameCount % 1000 == 0) civilization.Buildings.TestRemoveBuilding();
         }
     }
 
@@ -114,14 +91,9 @@ public class CivilizationManager : MonoBehaviour
             Debug.LogWarning("Maximum number of civilizations reached, no more IDs available.");
             return;
         }
+        LocalCivilizationEvents localCivEvents = new LocalCivilizationEvents();
         BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, civEvents);
-        Civilization civ = new Civilization(ID, race, gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry);
-
-        BuildingEntity building = new BuildingEntity(buildingData, new Vector2Int(Random.Range(50, gridSystem.Width - 50), Random.Range(50, gridSystem.Height - 50)), civ.Data.ID);
-        gridEvents.InvokeEntityAdded(building);
-
+        Civilization civ = new Civilization(ID, race, gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry, territoryVisualizer, initialPopulation, localCivEvents);
         civilizations.Add(civ);
-
-        SpawnInitialPopulation(building.Position, civ);
     }
 }

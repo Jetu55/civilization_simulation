@@ -6,7 +6,7 @@ public class StorageModule : IStorageModule
     public float CurrentCapacity { get; private set; }
     public float MaxCapacity { get; private set; }
 
-    public Type ModuleType => typeof(IStorageModule);
+    public BuildingType BuildingType => BuildingType.Storage;
 
     public StorageModule(float MaxCapacity)
     {
@@ -30,5 +30,23 @@ public class StorageModule : IStorageModule
     public void Execute(CitizenEntity citizen)
     {
         citizen.CarriedResourceAmount = AddResource(citizen.CarriedResourceAmount);
+    }
+}
+
+public class MainBuildingModule : IBuildingModule
+{
+    public BuildingType BuildingType => BuildingType.MainBuilding;
+
+    public void Execute(CitizenEntity citizen)
+    {
+    }
+}
+
+public class SettlementBuildingModule : IBuildingModule
+{
+    public BuildingType BuildingType => BuildingType.SettlementBuilding;
+
+    public void Execute(CitizenEntity citizen)
+    {
     }
 }
