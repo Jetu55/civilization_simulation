@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 79b6b067a57a29a4e9a06c062f864cc1, type: 3}
   m_Name: SettlementService
   m_EditorClassIdentifier: 
-  serviceType: 0
+  serviceType: 1

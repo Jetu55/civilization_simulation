@@ -57,4 +57,14 @@ public class BuildingEntity : IGridEntity, ITerritory
     {
         localEvents.InvokeBuildingDestroyed(this);
     }
+
+    public override string ToString()
+    {
+        string desc = $"Building: {BuildingData.BuildingName}, OwnerID: {OwnerID} Modules: ";
+        foreach (IBuildingModule module in modules.Values)
+        {
+            desc += $" {module.ToString()}";
+        }
+        return desc;
+    }
 }

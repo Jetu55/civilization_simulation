@@ -1374,6 +1374,7 @@ MonoBehaviour:
   territoryVisualizer: {fileID: 275857656}
   defaultBuildingsList:
   - {fileID: 11400000, guid: 94dfab3131e62a74584722ba1ed627e0, type: 2}
+  - {fileID: 11400000, guid: 6d392fc25c5f9834f8c239ce2242a1e5, type: 2}
   civilizationCount: 1
 --- !u!1 &1823688464
 GameObject:

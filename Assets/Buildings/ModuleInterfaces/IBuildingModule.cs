@@ -1,19 +1,17 @@
-using System;
-using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
 
 public interface IBuildingModule : IExecutable
 {
     BuildingType BuildingType { get; }
+    public string ToString();
 }
 
 public interface IStorageModule : IBuildingModule
 {
+    Dictionary<ResourceGroup, float> StoredResources { get; }
     float CurrentCapacity { get; }
-    float MaxCapacity { get; }
-    //float AddResource(float amount);
-    float RemoveResource(float requestedAmount);
+    float MaxCapacityPerResource { get; }
+    float RemoveResource(ResourceGroup group, float requestedAmount);
 }
 
 public interface IHospitalModule : IBuildingModule

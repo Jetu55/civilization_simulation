@@ -1,35 +1,76 @@
-using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class StorageModule : IStorageModule
 {
-    public float CurrentCapacity { get; private set; }
-    public float MaxCapacity { get; private set; }
+    public Dictionary<ResourceGroup, float> StoredResources { get; private set; } = new Dictionary<ResourceGroup, float>();
+    public float CurrentCapacity => StoredResources.Values.Sum();
+    public float MaxCapacityPerResource { get; private set; }
 
     public BuildingType BuildingType => BuildingType.Storage;
 
     public StorageModule(float MaxCapacity)
     {
-        CurrentCapacity = 0;
-        this.MaxCapacity = MaxCapacity;
+        this.MaxCapacityPerResource = MaxCapacity;
     }
 
-    private float AddResource(float amount)
+    // Returns the amount that was added to the storage
+    private float AddResource(ResourceGroup group, float amount)
     {
-        float freeSpace = MaxCapacity - CurrentCapacity;
+        if (!StoredResources.ContainsKey(group))
+        {
+            StoredResources[group] = 0;
+        }
+        float freeSpace = MaxCapacityPerResource - StoredResources[group];
         float resourceAdded = Mathf.Min(amount, freeSpace);
-        CurrentCapacity += resourceAdded;
-        return amount - resourceAdded;
+        StoredResources[group] += resourceAdded;
+        return resourceAdded;
     }
 
-    public float RemoveResource(float requestedAmount)
+    public float RemoveResource(ResourceGroup group, float requestedAmount)
     {
-        return Mathf.Min(CurrentCapacity, requestedAmount);
+        if (!StoredResources.ContainsKey(group)) return 0;
+        else if (StoredResources[group] <= 0)
+        {
+            StoredResources.Remove(group);
+            return 0;
+        }
+        float removedAmount = Mathf.Min(StoredResources[group], requestedAmount);
+        StoredResources[group] -= removedAmount;
+        return removedAmount;
     }
 
     public void Execute(CitizenEntity citizen)
     {
-        citizen.CarriedResourceAmount = AddResource(citizen.CarriedResourceAmount);
+        var resources = citizen.CarriedResources.ToList();
+
+        foreach (var kvp in resources)
+        {
+            ResourceGroup group = kvp.Key;
+            float amount = kvp.Value;
+
+            float addedAmount = AddResource(group, amount);
+            citizen.RemoveResource(group, addedAmount);
+        }
+    }
+
+    public override string ToString()
+    {
+        string desc = "StorageModule: ";
+        if (StoredResources.Count == 0) return desc + "Empty";
+        else
+        {
+            for (int i = 0; i < StoredResources.Count; i++)
+            {
+                ResourceGroup group = StoredResources.ElementAt(i).Key;
+                float value = StoredResources.ElementAt(i).Value;
+
+                desc += $"{group}: {value}/{MaxCapacityPerResource}";
+                if (i < StoredResources.Count - 1) desc += ", ";
+            }
+        }
+        return desc;
     }
 }
 
@@ -40,6 +81,11 @@ public class MainBuildingModule : IBuildingModule
     public void Execute(CitizenEntity citizen)
     {
     }
+
+    public override string ToString()
+    {
+        return "MainBuildingModule: Thats it";
+    }
 }
 
 public class SettlementBuildingModule : IBuildingModule
@@ -48,5 +94,10 @@ public class SettlementBuildingModule : IBuildingModule
 
     public void Execute(CitizenEntity citizen)
     {
+    }
+
+    public override string ToString()
+    {
+        return "SettlementBuildingModule: Thats it";
     }
 }

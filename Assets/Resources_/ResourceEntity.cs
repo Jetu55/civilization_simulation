@@ -27,10 +27,10 @@ public class ResourceEntity : IGridEntity
 
     public void Execute(CitizenEntity citizen)
     {
-        float citizenCapacity = Mathf.Max(0, citizen.MaximumCarriedResourceAmount - citizen.CarriedResourceAmount);
+        float citizenCapacity = citizen.RemainingCarryCapacity;
         float gathered = Mathf.Min(ResourceData.AmountPerGather, CurrentAmount, citizenCapacity);
         CurrentAmount -= gathered;
-        citizen.CarriedResourceAmount += gathered;
+        citizen.AddResource(ResourceData.ResourceGroup, gathered);
 
         if(CurrentAmount <= 0)
         {

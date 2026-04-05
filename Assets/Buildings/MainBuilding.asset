@@ -20,4 +20,4 @@ MonoBehaviour:
   width: 3
   height: 3
   lockRadius: 1
-  territoryRadius: 4
+  territoryRadius: 32

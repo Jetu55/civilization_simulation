@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System;
 using UnityEngine;
+using System.Linq;
 
 public class CitizenEntity
 {
@@ -27,9 +28,13 @@ public class CitizenEntity
 
     public bool HasActivePath => CurrentPathIndex >= 0 && CurrentPathIndex < Path.Count;
 
-    public float CarriedResourceAmount { get; set; } = 0;
+    public Dictionary<ResourceGroup, float> CarriedResources { get; private set; } = new Dictionary<ResourceGroup, float>();
 
-    public float MaximumCarriedResourceAmount { get; set; } = 10;
+    public float RemainingCarryCapacity => MaximumCarriedResourceAmount - CarriedResourceAmount;
+
+    public float CarriedResourceAmount => CarriedResources.Values.Sum();
+
+    public float MaximumCarriedResourceAmount { get; private set; } = 10;
 
     public byte OwnerID { get; set; }
 
@@ -42,5 +47,28 @@ public class CitizenEntity
         WorldPosition = startPos;
         TargetWorldPosition = startPos;
         OwnerID = ownerID;
+    }
+    public void AddResource(ResourceGroup group, float amount)
+    {
+        if (CarriedResources.ContainsKey(group))
+        {
+            CarriedResources[group] += amount;
+        }
+        else
+        {
+            CarriedResources[group] = amount;
+        }
+    }
+    public void RemoveResource(ResourceGroup group, float amount)
+    {
+        if (CarriedResources.ContainsKey(group))
+        {
+            CarriedResources[group] = Mathf.Max(0, CarriedResources[group] - amount);
+            //Kis memória spórólás
+            if (CarriedResources[group] <= 0)
+            {
+                CarriedResources.Remove(group);
+            }
+        }
     }
 }
