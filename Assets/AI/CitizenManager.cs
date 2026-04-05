@@ -118,7 +118,7 @@ public class CitizenManager
             {
                 citizen.TargetEntity = targetBuilding;
 
-                Vector3 target3D = new Vector3(citizen.TargetEntity.Position.x + 0.5f, 0, citizen.TargetEntity.Position.y + 0.5f);
+                Vector3 target3D = new Vector3(citizen.TargetEntity.Position.x + 0.5f, 0, citizen.TargetEntity.Position.y - 0.5f);
 
                 pathFinding.FillPath(citizen.Path, citizen.WorldPosition, target3D);
 
