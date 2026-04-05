@@ -1,6 +1,6 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
-using System;
 
 public class GreedyPathFinding : IPathFinding
 {
@@ -20,97 +20,85 @@ public class GreedyPathFinding : IPathFinding
         GetPartialPath(pathList, currPos, targPos, iterations);
     }
 
-    private void GetFullPath(List<Vector3> pathList, Vector3Int currentPos, Vector3Int targetPos)
-    {
-        Vector3Int current = currentPos;
-        while (current != targetPos)
-        {
-            current = GetNextStep(current, targetPos);
-            pathList.Add(current);
-        }
-    }
+    //private void GetFullPath(List<Vector3> pathList, Vector3Int currentPos, Vector3Int targetPos)
+    //{
+    //    Vector3Int current = currentPos;
+    //    while (current != targetPos)
+    //    {
+    //        current = GetNextStep(current, targetPos);
+    //        pathList.Add(current);
+    //    }
+    //}
 
     private void GetPartialPath(List<Vector3> pathList, Vector3Int currentPos, Vector3Int targetPos, int iterations)
     {
         Vector3Int current = currentPos;
+        Vector3Int previous = new Vector3Int(-1, -1, -1);
         int i = 0;
 
         while ((current != targetPos) && i < iterations)
         {
-            current = GetNextStep(current, targetPos);
+            if (pathList.Count > 1)
+            {
+                Vector3 prev = pathList[pathList.Count - 2];
+                previous.x = (int)prev.x;
+                previous.y = (int)prev.y;
+                previous.z = (int)prev.z;
+            }
+            current = GetNextStep(current, targetPos, previous);
             pathList.Add(current);
             i++;
         }
     }
 
-    private Vector3Int GetNextStep(Vector3Int currentPos, Vector3Int targetPos)
+    private static readonly Vector3Int[] directions = new Vector3Int[]
+    {
+        new Vector3Int(-1, 0, 0),
+        new Vector3Int(1, 0, 0),
+        new Vector3Int(0, 0, 1),
+        new Vector3Int(0, 0, -1)
+    };
+
+    private Vector3Int GetNextStep(Vector3Int currentPos, Vector3Int targetPos, Vector3Int previous)
     {
         int bestDistance = int.MaxValue;
-        int bestX = currentPos.x;
-        int bestZ = currentPos.z;
+        Vector3Int bestPos = currentPos;
 
-        int x = bestX;
-        int z = bestZ;
-
-        //Left
-        x -= 1;
-        if (x >= 0 && gridSystem.IsGridWalkable(x, z))
+        foreach (Vector3Int dir in directions)
         {
-            int distance = Math.Abs(targetPos.x - x) + Math.Abs(targetPos.z - z);
+            Vector3Int next = currentPos + dir;
+
+            if (next.x < 0 || next.x >= gridSystem.Width || next.z < 0 || next.z >= gridSystem.Height) continue;
+
+            if (!gridSystem.IsGridWalkable(next.x, next.z)) continue;
+
+            if (next == previous) continue;
+
+            int distance = (targetPos.x - next.x) * (targetPos.x - next.x) + (targetPos.z - next.z) * (targetPos.z - next.z);
             if (bestDistance > distance)
             {
                 bestDistance = distance;
-                bestX = x;
-                bestZ = z;
+                bestPos = next;
             }
         }
 
-        //Right
-        x += 2;
-        if (x < gridSystem.Width && gridSystem.IsGridWalkable(x, z))
-        {
-            int distance = Math.Abs(targetPos.x - x) + Math.Abs(targetPos.z - z);
-            if (bestDistance > distance)
-            {
-                bestDistance = distance;
-                bestX = x;
-                bestZ = z;
-            }
-        }
-
-        //Top
-        x -= 1;
-        z += 1;
-        if (z < gridSystem.Height && gridSystem.IsGridWalkable(x, z))
-        {
-            int distance = Math.Abs(targetPos.x - x) + Math.Abs(targetPos.z - z);
-            if (bestDistance > distance)
-            {
-                bestDistance = distance;
-                bestX = x;
-                bestZ = z;
-            }
-        }
-
-        //Bottom
-        z -= 2;
-        if (z > 0 && gridSystem.IsGridWalkable(x, z))
-        {
-            int distance = Math.Abs(targetPos.x - x) + Math.Abs(targetPos.z - z);
-            if (bestDistance > distance)
-            {
-                bestDistance = distance;
-                bestX = x;
-                bestZ = z;
-            }
-        }
-
-        return new Vector3Int(bestX, 0, bestZ);
+        return bestPos;
     }
 
-    private void RefreshBestPos(Vector3Int pos, Vector3Int targetPos, ref int bestDistance, ref Vector3Int bestPos)
+    private void RefreshBestPos(Vector3Int pos, Vector3Int targetPos, ref int bestDistance, ref int bestX, ref int bestZ)
     {
         int distance = Math.Abs(targetPos.x - pos.x) + Math.Abs(targetPos.z - pos.z);
+        if (bestDistance > distance)
+        {
+            bestDistance = distance;
+            bestX = pos.x;
+            bestZ = pos.z;
+        }
+    }
+
+    private void RefreshBestPos2(Vector3Int pos, Vector3Int targetPos, ref int bestDistance, ref Vector3Int bestPos)
+    {
+        int distance = (targetPos.x - pos.x) * (targetPos.x - pos.x) + (targetPos.z - pos.z) * (targetPos.z - pos.z);
         if (bestDistance > distance)
         {
             bestDistance = distance;

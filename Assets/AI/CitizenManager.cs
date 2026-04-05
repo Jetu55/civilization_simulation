@@ -16,7 +16,7 @@ public class CitizenManager
     private float gridSize;
     private GridEvents gridEvents;
 
-    private PerformanceDebug performanceDebug = new PerformanceDebug(1);
+    private PerformanceDebug performanceDebug = new PerformanceDebug(20000);
 
     private const int MAX_RESOURCE_SEARCH_ITERATIONS = 5;
 
@@ -64,7 +64,6 @@ public class CitizenManager
 
     public void UpdateCitizens()
     {
-        performanceDebug.Start();
         foreach(CitizenEntity citizen in citizens)
         {
             switch (citizen.State)
@@ -80,7 +79,6 @@ public class CitizenManager
                     break;
             }
         }
-        performanceDebug.End();
     }
 
     private void HandleIdleState(CitizenEntity citizen)
@@ -101,7 +99,9 @@ public class CitizenManager
 
                         Vector3 target3D = new Vector3(citizen.TargetEntity.Position.x + 0.5f, 0, citizen.TargetEntity.Position.y + 0.5f);
 
+                        performanceDebug.Start();
                         pathFinding.FillPath(citizen.Path, citizen.WorldPosition, target3D);
+                        performanceDebug.End();
 
                         if (citizen.Path.Count > 0)
                         {
@@ -267,7 +267,7 @@ public class CitizenManager
 
     private void SetCiviliansNextTargetPos(CitizenEntity citizen)
     {
-        Debug.Log("Civ Path: " + citizen.CurrentPathIndex + " / " + citizen.Path.Count);
+        //Debug.Log("Civ Path: " + citizen.CurrentPathIndex + " / " + citizen.Path.Count);
         citizen.TargetWorldPosition = GetTargetPosition(citizen.Path[citizen.CurrentPathIndex]);
     }
 
