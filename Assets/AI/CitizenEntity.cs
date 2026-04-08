@@ -19,13 +19,15 @@ public class CitizenEntity : IStoreMerged
 
     public CitizenState State { get; set; } = CitizenState.Idle;
 
-    public CitizenTask Task { get; set; } = CitizenTask.None;
+    public ICitizenTask CurrentTask { get; set; }
 
     public List<Vector3> Path { get; private set; } = new List<Vector3>(50);
 
-    public int CurrentPathIndex { get; set; } = -1;
+    private int CurrentPathIndex { get; set; } = -1;
 
-    public bool HasActivePath => CurrentPathIndex >= 0 && CurrentPathIndex < Path.Count;
+    private bool HasActivePath => CurrentPathIndex >= 0 && CurrentPathIndex < Path.Count;
+
+    public bool HasReachedTarget => CurrentPathIndex == Path.Count-1;
 
     public Dictionary<ResourceGroup, float> StoredResources { get; private set; } = new Dictionary<ResourceGroup, float>();
 
@@ -36,6 +38,33 @@ public class CitizenEntity : IStoreMerged
     public float MaximumCarriedResourceAmount { get; private set; } = 10;
 
     public byte OwnerID { get; set; }
+
+    public void MoveAlongPath()
+    {
+        WorldPosition = Vector3.MoveTowards(
+            WorldPosition,
+            TargetWorldPosition,
+            Race.BaseMovementSpeed * Time.deltaTime
+        );
+
+        if ((WorldPosition - TargetWorldPosition).sqrMagnitude < 0.01f)
+        {
+            WorldPosition = TargetWorldPosition;
+
+            CurrentPathIndex++;
+
+            if (HasActivePath)
+            {
+                Vector3 v = Path[CurrentPathIndex];
+                TargetWorldPosition = new Vector3(v.x+0.5f, 0, v.z+0.5f);
+            }
+            else
+            {
+                Path.Clear();
+                CurrentPathIndex = -1;
+            }
+        }
+    }
 
     public CitizenEntity(CitizenRaceSO race, Vector3 startPos, byte ownerID)
     {

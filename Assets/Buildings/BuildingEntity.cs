@@ -18,6 +18,9 @@ public class BuildingEntity : IGridEntity, ITerritory
     public IEnumerable<BuildingType> ModuleTypes => modules.Keys;
     public int TerritoryRadius => BuildingData.TerritoryRadius;
 
+    //will be false when entity gets hp attribute
+    public bool IsValid => true;
+
     public BuildingEntity(BuildingDataSO data, Vector2Int position, byte ownerID, BuildingContext buildingContext)
     {
         localEvents = buildingContext.LocalEvents;

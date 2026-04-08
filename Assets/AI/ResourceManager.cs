@@ -64,6 +64,6 @@ public class ResourceManager : IDisposable
         {
             log += $"{kvp.Key}: {kvp.Value.Stored} + Max: {kvp.Value.Max} ";
         }
-        Debug.Log(log);
+        //Debug.Log(log);
     }
 }

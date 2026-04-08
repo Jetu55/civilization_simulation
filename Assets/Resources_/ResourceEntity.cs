@@ -12,6 +12,7 @@ public class ResourceEntity : IGridEntity
     public int Height => 1;
     public int LockRadius => 0;
     public Vector2Int Position { get; private set; }
+    public bool IsValid { get; private set; }
 
     private GridEvents gridEvents;
     public ResourceEntity(ResourceDataSO resourceData, Vector2Int position, GridEvents gridEvents)
@@ -23,6 +24,7 @@ public class ResourceEntity : IGridEntity
         ResourceData = resourceData;
         CurrentAmount = Random.Range(resourceData.MinAmount, resourceData.MaxAmount + 1);
         this.gridEvents = gridEvents;
+        IsValid = true;
     }
 
     public void Execute(CitizenEntity citizen)
@@ -32,8 +34,9 @@ public class ResourceEntity : IGridEntity
         CurrentAmount -= gathered;
         citizen.AddResource(ResourceData.ResourceGroup, gathered);
 
-        if(CurrentAmount <= 0)
+        if(CurrentAmount <= 0 && IsValid)
         {
+            IsValid = false;
             gridEvents.InvokeRemoveEntity(this);
         }
     }

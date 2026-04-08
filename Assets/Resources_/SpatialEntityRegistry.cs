@@ -79,14 +79,11 @@ public class SpatialEntityRegistry : IDisposable
         {
             Vector2Int sector = GetSector(building.Position);
 
-            foreach (BuildingServiceDataSO data in building.BuildingData.Services)
+            foreach (BuildingType interfaceType in building.ModuleTypes)
             {
-                foreach (BuildingType interfaceType in building.ModuleTypes)
+                if (buildingRegistry.ContainsKey(sector) && buildingRegistry[sector].ContainsKey(interfaceType))
                 {
-                    if (buildingRegistry.ContainsKey(sector) && buildingRegistry[sector].ContainsKey(interfaceType))
-                    {
-                        buildingRegistry[sector][interfaceType].Remove(building);
-                    }
+                    buildingRegistry[sector][interfaceType].Remove(building);
                 }
             }
         }
