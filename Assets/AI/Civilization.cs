@@ -1,11 +1,14 @@
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
-public class Civilization
+public class Civilization : IDisposable
 {
     public CivilizationData Data { get; private set; }
     public CitizenManager Citizens { get; set; }
 
     public BuildingManager Buildings { get; set; }
+    public ResourceManager ResourceManager { get; set; }
     public LocalCivilizationEvents LocalEvents { get; private set; }
 
     public Civilization(byte id, CitizenRaceSO citizenRaceSO, GridSystem gridSystem,
@@ -15,6 +18,7 @@ public class Civilization
     {
         Data = new CivilizationData(Color.red, id, citizenRaceSO);
         Citizens = new CitizenManager(gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, id);
+        ResourceManager = new ResourceManager(id, localCivEvents);
         Buildings = new BuildingManager(gridSystem, entityRegistry, id, buildingRegistry, territoryVisualizer, Data.CivColor, localCivEvents);
         LocalEvents = localCivEvents;
 
@@ -33,9 +37,10 @@ public class Civilization
         SpawnInitialPopulation(startPos, this, initialPopulation);
     }
 
-    public void Destroy()
+    public void Dispose()
     {
         Buildings.Destroy();
+        ResourceManager.Dispose();
     }
 
     private void SpawnInitialPopulation(Vector2Int position, Civilization civilization, float initialPopulation)

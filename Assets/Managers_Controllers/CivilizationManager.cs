@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using System;
-using Random = UnityEngine.Random;
 
 public class CivilizationManager : MonoBehaviour
 {
@@ -17,7 +16,7 @@ public class CivilizationManager : MonoBehaviour
     [SerializeField] private int civilizationCount;
 
     private List<Civilization> civilizations = new List<Civilization>();
-    private CivilizationEvents civEvents = new CivilizationEvents();
+    private GlobalCivilizationEvents civEvents = new GlobalCivilizationEvents();
     private ByteIDProvider idProvider = new ByteIDProvider();
 
     private GridSystem gridSystem;
@@ -67,7 +66,7 @@ public class CivilizationManager : MonoBehaviour
     {
         foreach (Civilization civ in civilizations)
         {
-            civ.Destroy();
+            civ.Dispose();
         }
         //civEvents.OnSettlementFounded -= OnSettlementFounded;
     }

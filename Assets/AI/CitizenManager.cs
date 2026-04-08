@@ -192,11 +192,11 @@ public class CitizenManager
         }
         else
         {
-            float before = citizen.CarriedResourceAmount;
+            float before = citizen.CurrentCapacity;
             citizen.TargetEntity.Execute(citizen);
-            float after = citizen.CarriedResourceAmount;
+            float after = citizen.CurrentCapacity;
 
-            if (citizen.CarriedResourceAmount >= citizen.MaximumCarriedResourceAmount || before == after)
+            if (citizen.CurrentCapacity >= citizen.MaximumCarriedResourceAmount || before == after)
             {
                 citizen.TargetEntity = null;
                 citizen.State = CitizenState.Idle;
@@ -217,7 +217,7 @@ public class CitizenManager
         {
             citizen.TargetEntity.Execute(citizen);
 
-            if (citizen.CarriedResourceAmount == 0)
+            if (citizen.CurrentCapacity == 0)
             {
                 ResetCitizenLogic(citizen);
             }

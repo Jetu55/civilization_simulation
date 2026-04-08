@@ -7,4 +7,17 @@ public class LocalCivilizationEvents
     {
         BuildingDestroyed?.Invoke(building);
     }
+
+    public event Action<ResourceGroup, float> ResourceChanged;
+    public void InvokeResourceChanged(ResourceGroup resGroup, float amount)
+    {
+        ResourceChanged?.Invoke(resGroup, amount);
+    }
+
+    public event Action<ResourceGroup, float> ResourceStorageChanged;
+
+    public void InvokeResourceStorageChanged(ResourceGroup resGroup, float amount)
+    {
+        ResourceStorageChanged?.Invoke(resGroup, amount);
+    }
 }

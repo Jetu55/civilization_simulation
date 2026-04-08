@@ -9,6 +9,15 @@ public class BuildingDataSO : ScriptableObject
 
     [SerializeField] private List<BuildingServiceDataSO> services = new List<BuildingServiceDataSO>();
 
+    [System.Serializable]
+    public class ResourceCost
+    {
+        public ResourceGroup Type;
+        public float Cost;
+    }
+    
+    public List<ResourceCost> resourceCosts;
+
     [Header("Grid Dimensions")]
     [SerializeField] private int width;
     [SerializeField] private int height;

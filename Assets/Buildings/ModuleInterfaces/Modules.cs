@@ -2,21 +2,27 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class StorageModule : IStorageModule
+public class StorageModule : IStorageModule, IStoreSeperated
 {
     public Dictionary<ResourceGroup, float> StoredResources { get; private set; } = new Dictionary<ResourceGroup, float>();
     public float CurrentCapacity => StoredResources.Values.Sum();
     public float MaxCapacityPerResource { get; private set; }
 
     public BuildingType BuildingType => BuildingType.Storage;
+    private LocalCivilizationEvents localCivEvents;
 
-    public StorageModule(float MaxCapacity)
+    public StorageModule(float MaxCapacity, BuildingContext buildingContext)
     {
         this.MaxCapacityPerResource = MaxCapacity;
+        this.localCivEvents = buildingContext.LocalEvents;
+        foreach (ResourceGroup group in System.Enum.GetValues(typeof(ResourceGroup)))
+        {
+            localCivEvents.InvokeResourceStorageChanged(group, MaxCapacity);
+        }
     }
 
     // Returns the amount that was added to the storage
-    private float AddResource(ResourceGroup group, float amount)
+    public float AddResource(ResourceGroup group, float amount)
     {
         if (!StoredResources.ContainsKey(group))
         {
@@ -25,6 +31,7 @@ public class StorageModule : IStorageModule
         float freeSpace = MaxCapacityPerResource - StoredResources[group];
         float resourceAdded = Mathf.Min(amount, freeSpace);
         StoredResources[group] += resourceAdded;
+        localCivEvents.InvokeResourceChanged(group, resourceAdded);
         return resourceAdded;
     }
 
@@ -38,14 +45,15 @@ public class StorageModule : IStorageModule
         }
         float removedAmount = Mathf.Min(StoredResources[group], requestedAmount);
         StoredResources[group] -= removedAmount;
+        localCivEvents.InvokeResourceChanged(group, -removedAmount);
         return removedAmount;
     }
 
     public void Execute(CitizenEntity citizen)
     {
-        var resources = citizen.CarriedResources.ToList();
+        var citizenResources = citizen.StoredResources.ToList();
 
-        foreach (var kvp in resources)
+        foreach (var kvp in citizenResources)
         {
             ResourceGroup group = kvp.Key;
             float amount = kvp.Value;
@@ -72,6 +80,15 @@ public class StorageModule : IStorageModule
         }
         return desc;
     }
+
+    public void OnDestroy()
+    {
+        foreach (var kvp in StoredResources)
+        {
+            localCivEvents.InvokeResourceChanged(kvp.Key, -kvp.Value);
+            localCivEvents.InvokeResourceStorageChanged(kvp.Key, -MaxCapacityPerResource);
+        }
+    }
 }
 
 public class MainBuildingModule : IBuildingModule
@@ -86,6 +103,10 @@ public class MainBuildingModule : IBuildingModule
     {
         return "MainBuildingModule: Thats it";
     }
+
+    public void OnDestroy()
+    {
+    }
 }
 
 public class SettlementBuildingModule : IBuildingModule
@@ -99,5 +120,9 @@ public class SettlementBuildingModule : IBuildingModule
     public override string ToString()
     {
         return "SettlementBuildingModule: Thats it";
+    }
+
+    public void OnDestroy()
+    {
     }
 }

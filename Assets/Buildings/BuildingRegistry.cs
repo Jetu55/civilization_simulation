@@ -5,10 +5,10 @@ using System;
 
 public class BuildingRegistry : IDisposable
 {
-    private CivilizationEvents civEvents;
+    private GlobalCivilizationEvents civEvents;
     private HashSet<BuildingDataSO> unlockedBuildings = new HashSet<BuildingDataSO>();
 
-    public BuildingRegistry(List<BuildingDataSO> defBuildingList, CivilizationEvents civEvents)
+    public BuildingRegistry(List<BuildingDataSO> defBuildingList, GlobalCivilizationEvents civEvents)
     {
         if (defBuildingList == null) throw new ArgumentNullException(nameof(defBuildingList));
         if (civEvents == null) throw new ArgumentNullException(nameof(civEvents));

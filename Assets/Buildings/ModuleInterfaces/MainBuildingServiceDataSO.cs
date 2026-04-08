@@ -5,7 +5,7 @@ public class MainBuildingServiceDataSO : BuildingServiceDataSO
 {
     public override float GetScore() => 0;
 
-    public override IBuildingModule CreateModule()
+    public override IBuildingModule CreateModule(BuildingContext buildingContext)
     {
         return new MainBuildingModule();
     }

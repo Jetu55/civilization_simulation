@@ -1,10 +1,9 @@
-using System.Collections;
 using System.Collections.Generic;
 using System;
 using UnityEngine;
 using System.Linq;
 
-public class CitizenEntity
+public class CitizenEntity : IStoreMerged
 {
     public CitizenRaceSO Race { get; private set; }
 
@@ -28,11 +27,11 @@ public class CitizenEntity
 
     public bool HasActivePath => CurrentPathIndex >= 0 && CurrentPathIndex < Path.Count;
 
-    public Dictionary<ResourceGroup, float> CarriedResources { get; private set; } = new Dictionary<ResourceGroup, float>();
+    public Dictionary<ResourceGroup, float> StoredResources { get; private set; } = new Dictionary<ResourceGroup, float>();
 
-    public float RemainingCarryCapacity => MaximumCarriedResourceAmount - CarriedResourceAmount;
+    public float RemainingCarryCapacity => MaximumCarriedResourceAmount - CurrentCapacity;
 
-    public float CarriedResourceAmount => CarriedResources.Values.Sum();
+    public float CurrentCapacity => StoredResources.Values.Sum();
 
     public float MaximumCarriedResourceAmount { get; private set; } = 10;
 
@@ -48,27 +47,31 @@ public class CitizenEntity
         TargetWorldPosition = startPos;
         OwnerID = ownerID;
     }
-    public void AddResource(ResourceGroup group, float amount)
+    public float AddResource(ResourceGroup group, float amount)
     {
-        if (CarriedResources.ContainsKey(group))
+        if (StoredResources.ContainsKey(group))
         {
-            CarriedResources[group] += amount;
+            StoredResources[group] += amount;
         }
         else
         {
-            CarriedResources[group] = amount;
+            StoredResources[group] = amount;
         }
+        return amount;
     }
-    public void RemoveResource(ResourceGroup group, float amount)
+    public float RemoveResource(ResourceGroup group, float amount)
     {
-        if (CarriedResources.ContainsKey(group))
+        float removedAmount = 0;
+        if (StoredResources.ContainsKey(group))
         {
-            CarriedResources[group] = Mathf.Max(0, CarriedResources[group] - amount);
+            removedAmount = Mathf.Max(0, StoredResources[group] - amount);
+            StoredResources[group] = removedAmount;
             //Kis memória spórólás
-            if (CarriedResources[group] <= 0)
+            if (StoredResources[group] <= 0)
             {
-                CarriedResources.Remove(group);
+                StoredResources.Remove(group);
             }
         }
+        return removedAmount;
     }
 }

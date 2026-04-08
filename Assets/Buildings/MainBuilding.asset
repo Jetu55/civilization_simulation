@@ -17,6 +17,9 @@ MonoBehaviour:
   services:
   - {fileID: 11400000, guid: 3fa8d8833af120a4caf15142338b386a, type: 2}
   - {fileID: 11400000, guid: 6a824fdd1b2ef874a86d3a81dca8a1d3, type: 2}
+  resourceCosts:
+  - Type: 0
+    Cost: 0
   width: 3
   height: 3
   lockRadius: 1

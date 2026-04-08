@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class CivilizationEvents
+public class GlobalCivilizationEvents
 {
     public event Action<List<CitizenEntity>> OnSettlementFounded;
 

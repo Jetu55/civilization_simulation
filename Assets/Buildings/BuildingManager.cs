@@ -15,6 +15,8 @@ public class BuildingManager
     private TerritoryVisualizer territoryVisualizer;
     private Color civColor;
 
+    private BuildingContext buildingContext;
+
     public IReadOnlyList<BuildingEntity> Buildings => buildings.AsReadOnly();
 
     public BuildingManager(GridSystem gridSystem, SpatialEntityRegistry entityRegistry, byte civID, BuildingRegistry buildingRegistry, TerritoryVisualizer territoryVisualizer, Color civColor, LocalCivilizationEvents localCivEvents)
@@ -33,6 +35,8 @@ public class BuildingManager
         this.civColor = civColor;
         LocalEvents = localCivEvents;
 
+        buildingContext = new BuildingContext(LocalEvents);
+
         LocalEvents.BuildingDestroyed += BuildingDestroyed;
     }
 
@@ -42,7 +46,7 @@ public class BuildingManager
         if (!buildingRegistry.TryGetBuilding(service, out var buildingData)) return false;
         if (!CanPlaceBuilding(buildingData, startPos)) return false;
 
-        BuildingEntity newBuilding = new BuildingEntity(buildingData, startPos, civID, LocalEvents);
+        BuildingEntity newBuilding = new BuildingEntity(buildingData, startPos, civID, buildingContext);
         buildings.Add(newBuilding);
 
         gridSystem.AddEntity(startPos.x, startPos.y, newBuilding);

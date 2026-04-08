@@ -8,7 +8,7 @@ public abstract class BuildingServiceDataSO : ScriptableObject
 
     public BuildingType ServiceType => serviceType;
 
-    public abstract IBuildingModule CreateModule();
+    public abstract IBuildingModule CreateModule(BuildingContext buildingContext);
 
     public abstract float GetScore();
 }

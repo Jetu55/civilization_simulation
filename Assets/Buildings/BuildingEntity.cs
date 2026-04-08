@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using System;
 
 public class BuildingEntity : IGridEntity, ITerritory
 {
@@ -19,16 +18,16 @@ public class BuildingEntity : IGridEntity, ITerritory
     public IEnumerable<BuildingType> ModuleTypes => modules.Keys;
     public int TerritoryRadius => BuildingData.TerritoryRadius;
 
-    public BuildingEntity(BuildingDataSO data, Vector2Int position, byte ownerID, LocalCivilizationEvents localEvents)
+    public BuildingEntity(BuildingDataSO data, Vector2Int position, byte ownerID, BuildingContext buildingContext)
     {
-        this.localEvents = localEvents;
+        localEvents = buildingContext.LocalEvents;
         BuildingData = data;
         Position = position;
         OwnerID = ownerID;
 
         foreach (BuildingServiceDataSO serviceData in data.Services)
         {
-            IBuildingModule module = serviceData.CreateModule();
+            IBuildingModule module = serviceData.CreateModule(buildingContext);
 
             modules[module.BuildingType] = module;
         }
@@ -55,6 +54,10 @@ public class BuildingEntity : IGridEntity, ITerritory
 
     public void RemoveBuilding()
     {
+        foreach(IBuildingModule module in modules.Values)
+        {
+            module.OnDestroy();
+        }
         localEvents.InvokeBuildingDestroyed(this);
     }
 
