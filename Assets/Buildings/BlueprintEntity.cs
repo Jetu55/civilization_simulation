@@ -1,0 +1,48 @@
+using System;
+using UnityEngine;
+
+public class BlueprintEntity : IGridEntity
+{
+    public BuildingDataSO buildingDataSO;
+
+    public bool IsWalkable => true;
+    public int Width { get; private set; }
+    public int Height { get; private set; }
+    public int LockRadius { get; private set; }
+    public Vector2Int Position { get; private set; }
+
+    public bool IsValid => !IsCompleted;
+    public bool IsCompleted => currentWork >= requiredWork;
+
+    private float requiredWork;
+    private float currentWork;
+
+    public Action<BlueprintEntity> InvokeBlueprintCompleted;
+
+    public BlueprintEntity(BuildingDataSO buildingDataSO, Vector2Int position, Action<BlueprintEntity> InvokeBlueprintCompleted)
+    {
+        this.buildingDataSO = buildingDataSO;
+        Position = position;
+        Width = buildingDataSO.Width;
+        Height = buildingDataSO.Height;
+        LockRadius = buildingDataSO.LockRadius;
+        requiredWork = buildingDataSO.ResourceCostSum;
+        this.InvokeBlueprintCompleted = InvokeBlueprintCompleted;
+        currentWork = 0;
+    }
+
+    public void Execute(CitizenEntity citizen)
+    {
+        if (IsCompleted) return;
+
+        float buildPower = 10f * Time.deltaTime;
+        currentWork += buildPower;
+
+        if (currentWork >= requiredWork)
+        {
+            InvokeBlueprintCompleted?.Invoke(this);
+        }
+    }
+
+    public override string ToString() => $"Blueprint of {buildingDataSO.BuildingName}: ({currentWork}/{requiredWork})";
+}

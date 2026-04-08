@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "BuildingData", menuName = "Civilization/Building")]
@@ -33,6 +34,7 @@ public class BuildingDataSO : ScriptableObject
     public int LockRadius => lockRadius;
     public int TerritoryRadius => territoryRadius;
     public bool IsTerritoryExpander => territoryRadius > 0;
+    public float ResourceCostSum => resourceCosts.Sum(rc => rc.Cost);
 
     public IReadOnlyList<BuildingServiceDataSO> Services => services.AsReadOnly();
 
