@@ -16,60 +16,105 @@ public class BuildingManager
     private Color civColor;
 
     private BuildingContext buildingContext;
+    private ITaskSubmitter taskSubmitter;
 
     public IReadOnlyList<BuildingEntity> Buildings => buildings.AsReadOnly();
 
-    public BuildingManager(GridSystem gridSystem, SpatialEntityRegistry entityRegistry, byte civID, BuildingRegistry buildingRegistry, TerritoryVisualizer territoryVisualizer, Color civColor, LocalCivilizationEvents localCivEvents)
+    public BuildingManager(CivilizationContext civilizationContext, BuildingRegistry buildingRegistry, TerritoryVisualizer territoryVisualizer)
     {
-        if (gridSystem == null) throw new ArgumentNullException(nameof(gridSystem));
+        if (civilizationContext == null) throw new ArgumentNullException(nameof(civilizationContext));
         if (buildingRegistry == null) throw new ArgumentNullException(nameof(buildingRegistry));
-        if (entityRegistry == null) throw new ArgumentNullException(nameof(entityRegistry));
         if (territoryVisualizer == null) throw new ArgumentNullException(nameof(territoryVisualizer));
 
 
-        this.civID = civID;
-        this.gridSystem = gridSystem;
-        this.entityRegistry = entityRegistry;
+        civID = civilizationContext.ID;
+        gridSystem = civilizationContext.GridSystem;
+        entityRegistry = civilizationContext.SpatialEntityRegistry;
         this.buildingRegistry = buildingRegistry;
         this.territoryVisualizer = territoryVisualizer;
-        this.civColor = civColor;
-        LocalEvents = localCivEvents;
+        civColor = civilizationContext.Color;
+        LocalEvents = civilizationContext.LocalCivilizationEvents;
+        taskSubmitter = civilizationContext.TaskSubmitter;
 
         buildingContext = new BuildingContext(LocalEvents);
 
         LocalEvents.BuildingDestroyed += BuildingDestroyed;
+        LocalEvents.BlueprintCreated += OnBlueprintCompleted;
+    }
+
+    public bool ForcePlaceBuilding(BuildingType service, Vector2Int startPos)
+    {
+        if (!buildingRegistry.TryGetBuilding(service, out var buildingData)) return false;
+        gridSystem.ForceRemoveEntitiesInArea(startPos.x, startPos.y, buildingData.Width, buildingData.Height);
+
+        FinalizeBuilding(buildingData, startPos);
+
+        return true;
     }
 
     public bool PlaceBuilding(BuildingType service, Vector2Int startPos)
     {
-        Debug.LogWarning(service.ToString());
+        //Van-e a kért szolgáltatást biztosító épület
         if (!buildingRegistry.TryGetBuilding(service, out var buildingData)) return false;
+        //Letehető-e az épület a kért helyre
         if (!CanPlaceBuilding(buildingData, startPos)) return false;
 
+        //Blueprint létrehozása és elhelyezése a térképen
+        BlueprintEntity blueprintEntity = new BlueprintEntity(buildingData, startPos, LocalEvents.InvokeBlueprintCreated);
+        gridSystem.AddBlueprint(startPos.x, startPos.y, blueprintEntity);
+
+        //A blokkoló resourcok megkersése
+        List<ResourceEntity> blockingResources = gridSystem.GetResourcesInArea(startPos.x, startPos.y, buildingData.Width, buildingData.Height);
+        
+        //Taskok a resourcok kiszedésére
+        List<ICitizenTask> tasks = new List<ICitizenTask>();
+
+        foreach (ResourceEntity blockingResource in blockingResources)
+        {
+            tasks.Add(new GatherResourceTask(ResourceGroup.Wood, 1, blockingResource, true));
+        }
+
+        //Task az épület megépítésére
+        tasks.Add(new ConstructTask(1, blueprintEntity));
+
+        SequentialTask constructionQueue = new SequentialTask(1, tasks);
+        taskSubmitter.AddCitizenTask(constructionQueue);
+
+        return true;
+    }
+
+    private void FinalizeBuilding(BuildingDataSO buildingData, Vector2Int startPos)
+    {
+        Debug.Log($"FinalizeBuilding: {buildingData.name} at {startPos}");
         BuildingEntity newBuilding = new BuildingEntity(buildingData, startPos, civID, buildingContext);
         buildings.Add(newBuilding);
 
         gridSystem.AddEntity(startPos.x, startPos.y, newBuilding);
         territoryVisualizer.UpdateTerritory(civID, startPos, buildingData.TerritoryRadius, civColor, newBuilding.Width, newBuilding.Height);
-
-        return true;
     }
 
     private bool CanPlaceBuilding(BuildingDataSO buildingData, Vector2Int startPos)
     {
-        return gridSystem.CanPlaceEntity(buildingData.Width, buildingData.Height, startPos.x, startPos.y, civID, buildingData.IsTerritoryExpander);
+        return gridSystem.CanPlaceEntity(buildingData.Width, buildingData.Height, startPos.x, startPos.y, buildingData.LockRadius, civID);
     }
 
     public void Destroy()
     {
         buildingRegistry.Dispose();
         LocalEvents.BuildingDestroyed -= BuildingDestroyed;
+        LocalEvents.BlueprintCreated -= OnBlueprintCompleted;
     }
 
     private void BuildingDestroyed(BuildingEntity destroyedBuilding)
     {
         buildings.Remove(destroyedBuilding);
         gridSystem.RemoveEntity(destroyedBuilding);
+    }
+
+    private void OnBlueprintCompleted(BlueprintEntity blueprintEntity)
+    {
+        gridSystem.RemoveBlueprint(blueprintEntity);
+        FinalizeBuilding(blueprintEntity.buildingDataSO, blueprintEntity.Position);
     }
 
     public void TestRemoveBuilding()

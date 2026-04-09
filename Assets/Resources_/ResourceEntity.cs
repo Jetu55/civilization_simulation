@@ -10,7 +10,6 @@ public class ResourceEntity : IGridEntity
     public bool IsWalkable => true;
     public int Width => 1;
     public int Height => 1;
-    public int LockRadius => 0;
     public Vector2Int Position { get; private set; }
     public bool IsValid { get; private set; }
 

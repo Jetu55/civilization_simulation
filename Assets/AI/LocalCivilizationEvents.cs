@@ -20,4 +20,10 @@ public class LocalCivilizationEvents
     {
         ResourceStorageChanged?.Invoke(resGroup, amount);
     }
+
+    public event Action<BlueprintEntity> BlueprintCreated;
+    public void InvokeBlueprintCreated(BlueprintEntity blueprint)
+    {
+        BlueprintCreated?.Invoke(blueprint);
+    }
 }

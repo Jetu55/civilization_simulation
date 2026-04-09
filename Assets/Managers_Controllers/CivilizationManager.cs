@@ -44,7 +44,6 @@ public class CivilizationManager : MonoBehaviour
         this.pathFinding = pathFinding;
         this.civParentHolder = civParentHolder;
 
-        buildingVisualizer.Init(gridEvents, gridSize);
         territoryVisualizer.Init(gridSystem, gridSize);
         //civEvents.OnSettlementFounded += OnSettlementFounded;
 
@@ -55,9 +54,6 @@ public class CivilizationManager : MonoBehaviour
         for (int i = 0; i < civilizationCount; i++)
         {
             CreateCivilization();
-            civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(80, 80));
-            civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(100, 50));
-            civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(95, 110));
             civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(25, 75));
         }
     }
@@ -78,7 +74,7 @@ public class CivilizationManager : MonoBehaviour
         {
             //call faction.Update
             civilization.Citizens.UpdateCitizens();
-            if (Time.frameCount % 1000 == 0) civilization.Buildings.TestRemoveBuilding();
+            //if (Time.frameCount % 1000 == 0) civilization.Buildings.TestRemoveBuilding();
         }
     }
 

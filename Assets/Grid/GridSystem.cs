@@ -62,6 +62,7 @@ public class GridSystem : IDisposable
 
     public void AddEntity(int x, int z, IGridEntity entity)
     {
+        Debug.Log($"AddEntity called: {entity}");
         if (!idProvider.TryGetID(out int ID))
         {
             Debug.LogWarning("GridSystem entites reached the limit");
@@ -71,7 +72,10 @@ public class GridSystem : IDisposable
 
         EntityAction(entity, x, z, (currentX, currentZ) => AddEntityToGrid(currentX, currentZ, entity, ID));
 
-        LockEntityAction(entity, x, z, AddEntityLock);
+        if (entity is ILockGrid gridLocker)
+        {
+            LockEntityAction(gridLocker, entity, x, z, AddEntityLock);
+        }
 
         if (entity is ITerritory territory)
         {
@@ -97,7 +101,10 @@ public class GridSystem : IDisposable
 
         EntityAction(entityToRemove, x, z, RemoveEntityFromGrid);
 
-        LockEntityAction(entityToRemove, x, z, RemoveEntityLock);
+        if(entityToRemove is ILockGrid gridlocker)
+        {
+            LockEntityAction(gridlocker, entityToRemove, x, z, RemoveEntityLock);
+        }
 
         if (entityToRemove is ITerritory territory)
         {
@@ -109,9 +116,9 @@ public class GridSystem : IDisposable
         gridEvent.InvokeEntityRemoved(entityToRemove);
     }
 
-    private void LockEntityAction(IGridEntity entity, int posX, int posZ, Action<int> action)
+    private void LockEntityAction(ILockGrid gridLocker, IGridEntity entity, int posX, int posZ, Action<int> action)
     {
-        int lockRadius = entity.LockRadius;
+        int lockRadius = gridLocker.LockRadius;
         for (int i = -lockRadius; i < entity.Width + lockRadius; i++)
         {
             for (int j = -lockRadius; j < entity.Height + lockRadius; j++)
@@ -211,24 +218,54 @@ public class GridSystem : IDisposable
         }
     }
 
-    public bool CanPlaceEntity(int width, int height, int pX, int pZ, byte civID, bool ignoreOwner = false)
+    public bool CanPlaceEntity(int pX, int pZ, int width, int height, int lockRadius, byte civID)
     {
-        for (int x = 0; x < width; x++)
+        int minX = pX;
+        int minZ = pZ;
+        int maxX = pX + width;
+        int maxZ = pZ + height;
+
+        int minLockX = minX - lockRadius;
+        int minLockZ = minZ - lockRadius;
+        int maxLockX = maxX + lockRadius;
+        int maxLockZ = maxZ + lockRadius;
+
+        //check if lock bounds are within the grid system
+        if (minLockX < 0 || minLockZ < 0 || maxLockX > Width || maxLockZ > Height) return false;
+
+        for (int i = minX; i < maxX; i++)
         {
-            for (int z = 0; z < height; z++)
+            for (int j = minZ; j < maxZ; j++)
             {
-                int checkX = pX + x;
-                int checkZ = pZ + z;
-
-                if (checkX < 0 || checkX >= Width || checkZ < 0 || checkZ >= Height) return false;
-
-                GridNodeData node = GetNode(checkX, checkZ);
-
-                if (node.GridEntityID != -1 || node.Locks > 0) return false;
-                if (node.OwnerID != civID && node.OwnerID != 0) return false;
+                GridNodeData node = GetNode(i, j);
+                if (node.Locks > 0) return false;
+                if (node.OwnerID != 0 && node.OwnerID != civID) return false;
             }
         }
+
         return true;
+    }
+
+    public List<ResourceEntity> GetResourcesInArea(int x, int z, int width, int height)
+    {
+        List<ResourceEntity> resources = new List<ResourceEntity>();
+        for (int i = 0; i < width; i++)
+        {
+            for (int j = 0; j < height; j++)
+            {
+                int currentX = x + i;
+                int currentZ = z + j;
+                if (currentX < Width && currentZ < Height)
+                {
+                    GridNodeData node = GetNode(currentX, currentZ);
+                    if (node.GridEntityID != -1 && entities.TryGetValue(node.GridEntityID, out IGridEntity entity) && entity is ResourceEntity resource)
+                    {
+                        resources.Add(resource);
+                    }
+                }
+            }
+        }
+        return resources;
     }
 
     public GridNodeData GetNode(int x, int z) => grids[x + z * Width];
@@ -256,18 +293,43 @@ public class GridSystem : IDisposable
         if (!idProvider.TryGetID(out int ID)) return;
         entities[ID] = blueprint;
         */
-
-        LockEntityAction(blueprint, x, z, AddEntityLock);
+        if (blueprint is ILockGrid gridLocker)
+        {
+            LockEntityAction(gridLocker, blueprint, x, z, AddEntityLock);
+        }
 
         //gridEvent.InvokeEntityAdded(blueprint);
     }
 
     public void RemoveBlueprint(IGridEntity blueprint)
     {
-        int x = blueprint.Position.x;
-        int z = blueprint.Position.y;
+        if (blueprint is ILockGrid gridLocker)
+        {
+            int x = blueprint.Position.x;
+            int z = blueprint.Position.y;
+            LockEntityAction(gridLocker, blueprint, blueprint.Position.x, blueprint.Position.y, RemoveEntityLock);
+        }
+    }
 
-        LockEntityAction(blueprint, x, z, RemoveEntityLock);
+    public void ForceRemoveEntitiesInArea(int x, int z, int width, int height)
+    {
+        for (int i = 0; i < width; i++)
+        {
+            for (int j = 0; j < height; j++)
+            {
+                int currentX = x + i;
+                int currentZ = z + j;
+                if (currentX < Width && currentZ < Height)
+                {
+                    int index = currentX + currentZ * Width;
+                    int entityID = grids[index].GridEntityID;
+                    if (entityID != -1 && entities.TryGetValue(entityID, out IGridEntity entity))
+                    {
+                        RemoveEntity(entity);
+                    }
+                }
+            }
+        }
     }
 
     public string ToString(int x, int z)

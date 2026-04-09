@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class BuildingEntity : IGridEntity, ITerritory
+public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
 {
     public BuildingDataSO BuildingData { get; private set; }
 

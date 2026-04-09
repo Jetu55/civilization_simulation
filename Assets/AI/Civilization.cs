@@ -17,24 +17,22 @@ public class Civilization : IDisposable
         LocalCivilizationEvents localCivEvents)
     {
         TaskManager = new TaskManager();
+        TaskManager.AddCitizenTask(new GatherResourceTask(ResourceGroup.Wood, 0));
         CivilizationContext civContext = new CivilizationContext(Color.red, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager);
         
         Data = new CivilizationData(Color.red, id, citizenRaceSO);
         Citizens = new CitizenManager(civContext);
         ResourceManager = new ResourceManager(id, localCivEvents);
-        Buildings = new BuildingManager(gridSystem, entityRegistry, id, buildingRegistry, territoryVisualizer, Data.CivColor, localCivEvents);
+        Buildings = new BuildingManager(civContext, buildingRegistry, territoryVisualizer);
         LocalEvents = localCivEvents;
 
         Vector2Int startPos = new Vector2Int(50, 50);
         //Vector2Int startPos = new Vector2Int(Random.Range(50, gridSystem.Width - 50), Random.Range(50, gridSystem.Height - 50));
         //Buildings.PlaceBuilding(BuildingType.MainBuilding, startPos);
         
-        int attempts = 0;
-        while (!Buildings.PlaceBuilding(BuildingType.MainBuilding, startPos) && attempts < 1000)
+        if(!Buildings.ForcePlaceBuilding(BuildingType.MainBuilding, startPos))
         {
-            startPos = new Vector2Int(50, 50);
-            //startPos = new Vector2Int(Random.Range(50, gridSystem.Width - 50), Random.Range(50, gridSystem.Height - 50));
-            attempts++;
+            Debug.LogError("Couldnt place MainBuilding");
         }
 
         SpawnInitialPopulation(startPos, this, initialPopulation);

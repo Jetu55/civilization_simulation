@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public class BlueprintEntity : IGridEntity
+public class BlueprintEntity : IGridEntity, ILockGrid
 {
     public BuildingDataSO buildingDataSO;
 
@@ -35,11 +35,12 @@ public class BlueprintEntity : IGridEntity
     {
         if (IsCompleted) return;
 
-        float buildPower = 10f * Time.deltaTime;
+        float buildPower = 150f * Time.deltaTime;
         currentWork += buildPower;
 
         if (currentWork >= requiredWork)
         {
+            Debug.Log($"Blueprint of {buildingDataSO.BuildingName} completed!");
             InvokeBlueprintCompleted?.Invoke(this);
         }
     }
