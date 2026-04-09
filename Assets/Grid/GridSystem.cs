@@ -68,38 +68,10 @@ public class GridSystem : IDisposable
             return;
         }
         entities[ID] = entity;
-        for (int i = 0; i < entity.Width; i++)
-        {
-            for (int j = 0; j < entity.Height; j++)
-            {
-                int currentX = x + i;
-                int currentZ = z + j;
-                if (currentX < Width && currentZ < Height)
-                {
-                    int index = currentX + currentZ * Width;
 
+        EntityAction(entity, x, z, (currentX, currentZ) => AddEntityToGrid(currentX, currentZ, entity, ID));
 
-                    grids[index].GridEntityID = ID;
-                    grids[index].IsWalkable = entity.IsWalkable;
-                }
-            }
-        }
-
-        int lockRadius = entity.LockRadius;
-
-        for (int i = -lockRadius; i < entity.Width+lockRadius; i++)
-        {
-            for (int j = -lockRadius; j < entity.Height+lockRadius; j++)
-            {
-                int currentX = x + i;
-                int currentZ = z + j;
-                if (currentX < Width && currentZ < Height && currentX >= 0 && currentZ >= 0)
-                {
-                    int index = currentX + currentZ * Width;
-                    grids[index].Locks += 1;
-                }
-            }
-        }
+        LockEntityAction(entity, x, z, AddEntityLock);
 
         if (entity is ITerritory territory)
         {
@@ -123,36 +95,9 @@ public class GridSystem : IDisposable
 
         IGridEntity entityToRemove = entities[id];
 
-        for (int i = 0; i < entityToRemove.Width; i++)
-        {
-            for (int j = 0; j < entityToRemove.Height; j++)
-            {
-                int currentX = x + i;
-                int currentZ = z + j;
-                if (currentX < Width && currentZ < Height)
-                {
-                    index = currentX + currentZ * Width;
-                    grids[index].GridEntityID = -1;
-                    grids[index].IsWalkable = true;
-                }
-            }
-        }
+        EntityAction(entityToRemove, x, z, RemoveEntityFromGrid);
 
-        int lockRadius = entityToRemove.LockRadius;
-
-        for (int i = -lockRadius; i < entityToRemove.Width + lockRadius; i++)
-        {
-            for (int j = -lockRadius; j < entityToRemove.Height + lockRadius; j++)
-            {
-                int currentX = x + i;
-                int currentZ = z + j;
-                if (currentX < Width && currentZ < Height && currentX >= 0 && currentZ >= 0)
-                {
-                    index = currentX + currentZ * Width;
-                    grids[index].Locks -= 1;
-                }
-            }
-        }
+        LockEntityAction(entityToRemove, x, z, RemoveEntityLock);
 
         if (entityToRemove is ITerritory territory)
         {
@@ -162,6 +107,63 @@ public class GridSystem : IDisposable
         idProvider.RemoveID(id);
         entities[id] = null;
         gridEvent.InvokeEntityRemoved(entityToRemove);
+    }
+
+    private void LockEntityAction(IGridEntity entity, int posX, int posZ, Action<int> action)
+    {
+        int lockRadius = entity.LockRadius;
+        for (int i = -lockRadius; i < entity.Width + lockRadius; i++)
+        {
+            for (int j = -lockRadius; j < entity.Height + lockRadius; j++)
+            {
+                int currentX = posX + i;
+                int currentZ = posZ + j;
+                if (currentX < Width && currentZ < Height && currentX >= 0 && currentZ >= 0)
+                {
+                    int index = currentX + currentZ * Width;
+                    action.Invoke(index);
+                }
+            }
+        }
+    }
+    private void AddEntityLock(int index)
+    {
+        grids[index].Locks += 1;
+    }
+
+    private void RemoveEntityLock(int index)
+    {
+        grids[index].Locks -= 1;
+    }
+
+    private void EntityAction(IGridEntity entity, int posX, int posZ, Action<int, int> action)
+    {
+        for (int i = 0; i < entity.Width; i++)
+        {
+            for (int j = 0; j < entity.Height; j++)
+            {
+                int currentX = posX + i;
+                int currentZ = posZ + j;
+                if (currentX < Width && currentZ < Height)
+                {
+                    action.Invoke(currentX, currentZ);
+                }
+            }
+        }
+    }
+
+    private void AddEntityToGrid(int currentX, int currentZ, IGridEntity entity, int ID)
+    {
+        int index = currentX + currentZ * Width;
+        grids[index].GridEntityID = ID;
+        grids[index].IsWalkable = entity.IsWalkable;
+    }
+
+    private void RemoveEntityFromGrid(int currentX, int currentZ)
+    {
+        int index = currentX + currentZ * Width;
+        grids[index].GridEntityID = -1;
+        grids[index].IsWalkable = true;
     }
 
     private void ApplyTerritory(ITerritory territory, int entityWidth, int entityHeight, int posX, int posZ, Action<ITerritory, int> territoryAction)
@@ -229,22 +231,13 @@ public class GridSystem : IDisposable
         return true;
     }
 
-    public GridNodeData GetNode(int x, int z)
-    {
-        return grids[x + z * Width]; 
-    }
+    public GridNodeData GetNode(int x, int z) => grids[x + z * Width];
 
     public GridNodeData GetNode(Vector2Int pos) => GetNode(pos.x, pos.y);
 
-    public bool IsGridWalkable(int x, int z)
-    {
-        return grids[x + z * Width].IsWalkable;
-    }
+    public bool IsGridWalkable(int x, int z) => grids[x + z * Width].IsWalkable;
 
-    public bool IsGridWalkable(Vector2Int pos)
-    {
-        return grids[pos.x + pos.y * Width].IsWalkable;
-    }
+    public bool IsGridWalkable(Vector2Int pos) => IsGridWalkable(pos.x, pos.y);
 
     public bool IsGridWalkable(Vector3 worldPos)
     {
@@ -255,6 +248,26 @@ public class GridSystem : IDisposable
             return IsGridWalkable(x, z);
         }
         return false;
+    }
+
+    public void AddBlueprint(int x, int z, IGridEntity blueprint)
+    {
+        /*
+        if (!idProvider.TryGetID(out int ID)) return;
+        entities[ID] = blueprint;
+        */
+
+        LockEntityAction(blueprint, x, z, AddEntityLock);
+
+        //gridEvent.InvokeEntityAdded(blueprint);
+    }
+
+    public void RemoveBlueprint(IGridEntity blueprint)
+    {
+        int x = blueprint.Position.x;
+        int z = blueprint.Position.y;
+
+        LockEntityAction(blueprint, x, z, RemoveEntityLock);
     }
 
     public string ToString(int x, int z)
