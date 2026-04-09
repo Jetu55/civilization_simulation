@@ -6,7 +6,7 @@ public class Civilization : IDisposable
 {
     public CivilizationData Data { get; private set; }
     public CitizenManager Citizens { get; set; }
-
+    public TaskManager TaskManager { get; private set; }
     public BuildingManager Buildings { get; set; }
     public ResourceManager ResourceManager { get; set; }
     public LocalCivilizationEvents LocalEvents { get; private set; }
@@ -16,8 +16,11 @@ public class Civilization : IDisposable
         IPathFinding pathFinding, BuildingRegistry buildingRegistry, TerritoryVisualizer territoryVisualizer, float initialPopulation,
         LocalCivilizationEvents localCivEvents)
     {
+        TaskManager = new TaskManager();
+        CivilizationContext civContext = new CivilizationContext(Color.red, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager);
+        
         Data = new CivilizationData(Color.red, id, citizenRaceSO);
-        Citizens = new CitizenManager(gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, id);
+        Citizens = new CitizenManager(civContext);
         ResourceManager = new ResourceManager(id, localCivEvents);
         Buildings = new BuildingManager(gridSystem, entityRegistry, id, buildingRegistry, territoryVisualizer, Data.CivColor, localCivEvents);
         LocalEvents = localCivEvents;

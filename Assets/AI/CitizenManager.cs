@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 public class CitizenManager
 {
     private List<CitizenEntity> citizens = new List<CitizenEntity>();
@@ -11,26 +10,26 @@ public class CitizenManager
     private IPathFinding pathFinding;
     private float gridSize;
     private GridEvents gridEvents;
+    private ITaskProvider taskProvider;
 
     private PerformanceDebug performanceDebug = new PerformanceDebug(20000);
 
     private const int MAX_RESOURCE_SEARCH_ITERATIONS = 5;
     private readonly CitizenTaskContext taskContext;
 
-    public CitizenManager(GridSystem gridSystem, SpatialEntityRegistry entityRegistry, float gridSize, GridEvents gridEvents, IPathFinding pathFinding, byte id)
+    public CitizenManager(CivilizationContext civContext)
     {
-        if(gridSystem == null) throw new ArgumentNullException(nameof(gridSystem));
-        if(entityRegistry == null) throw new ArgumentNullException(nameof(entityRegistry));
+        if(civContext == null) throw new ArgumentNullException(nameof(civContext));
 
-        this.gridSystem = gridSystem;
-        this.entityRegistry = entityRegistry;
-        this.gridSize = gridSize;
-        this.gridEvents = gridEvents;
+        gridSystem = civContext.GridSystem;
+        entityRegistry = civContext.SpatialEntityRegistry;
+        gridSize = civContext.GridSystem.GridSize;
+        gridEvents = civContext.GridEvents;
+        pathFinding = civContext.PathFinding;
+        civilizationID = civContext.ID;
+        taskProvider = civContext.TaskProvider;
 
-        this.pathFinding = pathFinding;
-        civilizationID = id;
-
-        taskContext = new CitizenTaskContext(gridSystem, entityRegistry, pathFinding, civilizationID, MAX_RESOURCE_SEARCH_ITERATIONS);
+        taskContext = new CitizenTaskContext(gridSystem, entityRegistry, pathFinding, civilizationID, MAX_RESOURCE_SEARCH_ITERATIONS, civContext.TaskSubmitter);
     }
 
     public IReadOnlyList<CitizenEntity> Citizens => citizens.AsReadOnly();
@@ -87,9 +86,13 @@ public class CitizenManager
         }
         else
         {
-            //Debug.Log("oeuirthneiourheor8gzhuerit78h3489t3z74t");
-            citizen.CurrentTask = new GatherResourceTask(ResourceGroup.Wood, 0);
-            citizen.State = CitizenState.PerformingTask;
+            ICitizenTask nextTask;
+            //citizen.CurrentTask = new GatherResourceTask(ResourceGroup.Wood, 0);
+            if(taskProvider.TryGetNextCitizenTask(citizen, out nextTask))
+            {
+                citizen.CurrentTask = nextTask;
+                citizen.State = CitizenState.PerformingTask;
+            }
         }
     }
 

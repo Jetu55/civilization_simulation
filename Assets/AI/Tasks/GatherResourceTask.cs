@@ -10,10 +10,13 @@ public class GatherResourceTask : ICitizenTask
     private ResourceGroup targetGroup;
     private ResourceEntity targetResource;
     private bool isPathGenerated = false;
+    private bool isClearingTask;
 
-    public GatherResourceTask(ResourceGroup targetGroup, int priority)
+    public GatherResourceTask(ResourceGroup targetGroup, int priority, ResourceEntity resourceEntity = null, bool isClearingTask = false)
     {
         this.targetGroup = targetGroup;
+        this.targetResource = resourceEntity;
+        this.isClearingTask = isClearingTask;
         Priority = priority;
         IsCompleted = false;
     }
@@ -25,6 +28,12 @@ public class GatherResourceTask : ICitizenTask
         if(targetResource == null || !targetResource.IsValid)
         {
             targetResource = GetResource(citizen, context);
+
+            if(isClearingTask)
+            {
+                Complete();
+                return;
+            }
 
             if (targetResource == null)
             {
@@ -51,12 +60,21 @@ public class GatherResourceTask : ICitizenTask
             targetResource.Execute(citizen);
             if (citizen.RemainingCarryCapacity <= 0)
             {
-                Cancel();
+                if(isClearingTask && targetResource != null && targetResource.IsValid)
+                {
+                    context.TaskSubmitter.AddCitizenTask(new GatherResourceTask(targetGroup, Priority, targetResource, true));
+                }
+                Complete();
             }
         }
     }
 
     public void Cancel()
+    {
+        IsCompleted = true;
+        targetResource = null;
+    }
+    public void Complete()
     {
         IsCompleted = true;
         targetResource = null;
