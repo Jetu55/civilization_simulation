@@ -1,43 +1,53 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class GatherResourceTask : ICitizenTask
 {
     public int Priority { get; private set; }
     public bool IsCompleted { get; private set; }
+    public event Action<ICitizenTask, TaskResult> OnTaskEnded;
 
     private ResourceGroup targetGroup;
     private ResourceEntity targetResource;
     private bool isPathGenerated = false;
-    private bool isClearingTask;
 
-    public GatherResourceTask(ResourceGroup targetGroup, int priority, ResourceEntity resourceEntity = null, bool isClearingTask = false)
+    public GatherResourceTask(ResourceGroup targetGroup, int priority, ResourceEntity resourceEntity = null)
     {
         this.targetGroup = targetGroup;
-        this.targetResource = resourceEntity;
-        this.isClearingTask = isClearingTask;
+        targetResource = resourceEntity;
         Priority = priority;
         IsCompleted = false;
+    }
+
+    public void Start(ITaskSubmitter submitter)
+    {
+        submitter.AddCitizenTask(this);
     }
 
     public void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
     {
         if(IsCompleted) return;
 
+        //ha nincs target vagy már kivágták
         if(targetResource == null || !targetResource.IsValid)
         {
-            targetResource = GetResource(citizen, context);
-
-            if(isClearingTask)
+            //ha van target de kivágták
+            if(targetResource != null && !targetResource.IsValid)
             {
-                Complete();
+                EndTask(TaskResult.Success);
                 return;
             }
 
+            //ha nincs target keresünk
+            targetResource = GetResource(citizen, context);
+
+            //ha nem találtunk akkor failed a task
             if (targetResource == null)
             {
-                Cancel();
+                EndTask(TaskResult.Failure);
                 return;
             }
             isPathGenerated = false;
@@ -46,7 +56,7 @@ public class GatherResourceTask : ICitizenTask
         if(!isPathGenerated)
         {
             Vector3 targetPos = new Vector3(targetResource.Position.x+0.5f, 0, targetResource.Position.y+0.5f);
-            context.PathFinding.FillPath(citizen.Path, citizen.WorldPosition, targetPos);
+            context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetPos);
             isPathGenerated = true;
         }
         
@@ -60,11 +70,8 @@ public class GatherResourceTask : ICitizenTask
             targetResource.Execute(citizen);
             if (citizen.RemainingCarryCapacity <= 0)
             {
-                if(isClearingTask && targetResource != null && targetResource.IsValid)
-                {
-                    context.TaskSubmitter.AddCitizenTask(new GatherResourceTask(targetGroup, Priority, targetResource, true));
-                }
-                Complete();
+                TaskResult result = targetResource.IsValid ? TaskResult.Interrupted : TaskResult.Success;
+                EndTask(result);
             }
         }
     }
@@ -74,12 +81,18 @@ public class GatherResourceTask : ICitizenTask
         IsCompleted = true;
         targetResource = null;
     }
-    public void Complete()
+
+    public void EndTask(TaskResult result)
     {
         IsCompleted = true;
-        targetResource = null;
+        OnTaskEnded?.Invoke(this, result);
     }
 
+    public void ResetTask()
+    {
+        IsCompleted = false;
+        isPathGenerated = false;
+    }
     public ResourceEntity GetResource(CitizenEntity citizen, CitizenTaskContext context)
     {
         for (int i = 0; i < context.MaxSearchIterations; i++)

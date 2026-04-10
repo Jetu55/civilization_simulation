@@ -1,13 +1,18 @@
+using System;
+
 public interface ITask
 {
     int Priority { get; }
     bool IsCompleted { get; }
+    void Start(ITaskSubmitter submitter);
     void Cancel();
+    void ResetTask();
 }
 
 public interface ICitizenTask : ITask
 {
     void UpdateTask(CitizenEntity executor, CitizenTaskContext context);
+    event Action<ICitizenTask, TaskResult> OnTaskEnded;
 }
 
 public interface ICivilizationTask : ITask

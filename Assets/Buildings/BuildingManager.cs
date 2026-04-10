@@ -71,14 +71,15 @@ public class BuildingManager
 
         foreach (ResourceEntity blockingResource in blockingResources)
         {
-            tasks.Add(new GatherResourceTask(ResourceGroup.Wood, 1, blockingResource, true));
+            Debug.LogError($"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr");
+            tasks.Add(new GatherResourceTask(ResourceGroup.Wood, 1, blockingResource));
         }
 
         //Task az épület megépítésére
         tasks.Add(new ConstructTask(1, blueprintEntity));
 
         SequentialTask constructionQueue = new SequentialTask(1, tasks);
-        taskSubmitter.AddCitizenTask(constructionQueue);
+        constructionQueue.Start(taskSubmitter);
 
         return true;
     }
@@ -95,7 +96,7 @@ public class BuildingManager
 
     private bool CanPlaceBuilding(BuildingDataSO buildingData, Vector2Int startPos)
     {
-        return gridSystem.CanPlaceEntity(buildingData.Width, buildingData.Height, startPos.x, startPos.y, buildingData.LockRadius, civID);
+        return gridSystem.CanPlaceEntity(startPos.x, startPos.y, buildingData.Width, buildingData.Height, buildingData.LockRadius, civID);
     }
 
     public void Destroy()

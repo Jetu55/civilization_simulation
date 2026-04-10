@@ -232,7 +232,7 @@ public class GridSystem : IDisposable
 
         //check if lock bounds are within the grid system
         if (minLockX < 0 || minLockZ < 0 || maxLockX > Width || maxLockZ > Height) return false;
-
+        //Debug.LogWarning($"Minx: {minX}, maxX: {maxX}, minZ: {minZ}, maxZ: {maxZ}");
         for (int i = minX; i < maxX; i++)
         {
             for (int j = minZ; j < maxZ; j++)

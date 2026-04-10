@@ -66,7 +66,7 @@ public class StorageModule : IStorageModule, IStoreSeperated
     public override string ToString()
     {
         string desc = "StorageModule: ";
-        if (StoredResources.Count == 0) return desc + "Empty";
+        if (StoredResources.Count == 0) return desc + "Empty ";
         else
         {
             for (int i = 0; i < StoredResources.Count; i++)
@@ -101,7 +101,7 @@ public class MainBuildingModule : IBuildingModule
 
     public override string ToString()
     {
-        return "MainBuildingModule: Thats it";
+        return "MainBuildingModule: Thats it ";
     }
 
     public void OnDestroy()
@@ -119,7 +119,7 @@ public class SettlementBuildingModule : IBuildingModule
 
     public override string ToString()
     {
-        return "SettlementBuildingModule: Thats it";
+        return "SettlementBuildingModule: Thats it ";
     }
 
     public void OnDestroy()

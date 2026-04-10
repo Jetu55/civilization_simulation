@@ -1,14 +1,22 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class StoreResourcesTask : ICitizenTask
 {
     public int Priority => 99;
     public bool IsCompleted { get; private set; }
+    public event Action<ICitizenTask, TaskResult> OnTaskEnded;
 
     private BuildingEntity targetStorage;
     private bool isPathGenerated = false;
+
+    public void Start(ITaskSubmitter submitter)
+    {
+        submitter.AddCitizenTask(this);
+    }
 
     public void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
     {
@@ -18,7 +26,7 @@ public class StoreResourcesTask : ICitizenTask
         {
             if (!GetBuilding(citizen.WorldPosition, BuildingType.Storage, out targetStorage, context))
             {
-                Cancel();
+                EndTask(TaskResult.Failure);
                 return;
             }
             isPathGenerated = false;
@@ -27,8 +35,9 @@ public class StoreResourcesTask : ICitizenTask
         if(!isPathGenerated)
         {
             Vector3 targetPos = new Vector3(targetStorage.Position.x-0.5f, 0, targetStorage.Position.y-0.5f);
-            context.PathFinding.FillPath(citizen.Path, citizen.WorldPosition, targetPos);
+            context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetPos);
             isPathGenerated= true;
+            citizen.CurrentPathIndex = 0;
         }
         
         if(!citizen.HasReachedTarget)
@@ -39,7 +48,9 @@ public class StoreResourcesTask : ICitizenTask
         else
         {
             targetStorage.Execute(citizen);
-            Cancel();
+            //Ezt lehet majd bővíteni, hogy interupted ha még nem üres az inventoryja
+            EndTask(TaskResult.Success);
+            return;
         }
     }
 
@@ -47,6 +58,18 @@ public class StoreResourcesTask : ICitizenTask
     {
         IsCompleted = true;
         targetStorage = null;
+    }
+
+    public void ResetTask()
+    {
+        IsCompleted = false;
+        isPathGenerated = false;
+    }
+
+    private void EndTask(TaskResult result)
+    {
+        IsCompleted = true;
+        OnTaskEnded?.Invoke(this, result);
     }
 
     private bool GetBuilding(Vector3 pos, BuildingType buildingType, out BuildingEntity building, CitizenTaskContext context)

@@ -23,9 +23,11 @@ public class CitizenEntity : IStoreMerged
 
     public List<Vector3> Path { get; private set; } = new List<Vector3>(50);
 
-    private int CurrentPathIndex { get; set; } = -1;
+    public int CurrentPathIndex { get; set; } = 0;
 
-    private bool HasActivePath => CurrentPathIndex >= 0 && CurrentPathIndex < Path.Count;
+    //private bool HasActivePath => CurrentPathIndex >= 0 && CurrentPathIndex < Path.Count && Path.Count != 0;
+
+    private bool HasActivePath => Path.Count != 0 && CurrentPathIndex < Path.Count;
 
     public bool HasReachedTarget => CurrentPathIndex == Path.Count-1;
 
@@ -61,9 +63,14 @@ public class CitizenEntity : IStoreMerged
             else
             {
                 Path.Clear();
-                CurrentPathIndex = -1;
+                CurrentPathIndex = 0;
             }
         }
+    }
+
+    public void PathChanged()
+    {
+        CurrentPathIndex = 0;
     }
 
     public CitizenEntity(CitizenRaceSO race, Vector3 startPos, byte ownerID)

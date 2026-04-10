@@ -17,7 +17,7 @@ public class Civilization : IDisposable
         LocalCivilizationEvents localCivEvents)
     {
         TaskManager = new TaskManager();
-        TaskManager.AddCitizenTask(new GatherResourceTask(ResourceGroup.Wood, 0));
+        //TaskManager.AddCitizenTask(new GatherResourceTask(ResourceGroup.Wood, 0));
         CivilizationContext civContext = new CivilizationContext(Color.red, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager);
         
         Data = new CivilizationData(Color.red, id, citizenRaceSO);

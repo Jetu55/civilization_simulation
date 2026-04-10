@@ -19,7 +19,8 @@ public class TaskManager :ITaskSubmitter, ITaskProvider
 
     public bool TryGetNextCitizenTask(CitizenEntity citizen, out ICitizenTask outTask)
     {
-        foreach (var task in citizenTasks)
+        //forciklussal lehetne optimalizálni removeAt(i) miatt
+        foreach (ICitizenTask task in citizenTasks)
         {
             if (!task.IsCompleted)
             {

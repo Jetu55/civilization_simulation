@@ -1,12 +1,16 @@
+using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class SequentialTask : ICitizenTask
 {
     public int Priority { get; private set; }
     public bool IsCompleted { get; private set; }
+    public event Action<ICitizenTask, TaskResult> OnTaskEnded;
 
     private Queue<ICitizenTask> subTasks = new Queue<ICitizenTask>();
     private ICitizenTask currentSubTask;
+    private ITaskSubmitter taskSubmitter;
 
     public SequentialTask(int priority, IEnumerable<ICitizenTask> tasks)
     {
@@ -18,43 +22,73 @@ public class SequentialTask : ICitizenTask
         IsCompleted = false;
     }
 
+    public void Start(ITaskSubmitter submitter)
+    {
+        taskSubmitter = submitter;
+        ProcessNextTask();
+    }
+    
+    private void ProcessNextTask()
+    {
+        if(subTasks.Count == 0)
+        {
+            EndTask(TaskResult.Success);
+            return;
+        }
+
+        currentSubTask = subTasks.Dequeue();
+        currentSubTask.OnTaskEnded += OnSubTaskEnded;
+
+        currentSubTask.Start(taskSubmitter);
+    }
+
+    private void OnSubTaskEnded(ICitizenTask task, TaskResult result)
+    {
+        task.OnTaskEnded -= OnSubTaskEnded;
+        //Valami hiba van, akkor az egészet eldobjuk
+        if (result == TaskResult.Failure)
+        {
+            Debug.LogWarning("SubTask has failed");
+            EndTask(TaskResult.Failure);
+            return;
+        }
+        //Ha interrupted lett, akkor nem lett teljesen befejezve a feladat, ezért újra berakjuk a TaskManagerbe
+        else if (result == TaskResult.Interrupted)
+        {
+            task.ResetTask();
+            task.OnTaskEnded += OnSubTaskEnded;
+            task.Start(taskSubmitter);
+        }
+        //Ha kész a subTask akkor indítjuk a következőt
+        else if(result == TaskResult.Success)
+        {
+            ProcessNextTask();
+        }
+    }
+
     public void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
     {
-        if (IsCompleted) return;
+        Debug.LogError("Ez nem kerület be a TaskManagerbe, Start-al kell indítani.");
+    }
 
-        if(currentSubTask == null)
-        {
-            if(subTasks.Count > 0)
-            {
-                currentSubTask = subTasks.Dequeue();
-            }
-            else
-            {
-                Complete();
-                return;
-            }
-        }
-
-        currentSubTask.UpdateTask(citizen, context);
-        if (currentSubTask.IsCompleted)
-        {
-            currentSubTask = null;
-        }
+    public void ResetTask()
+    {
+        IsCompleted = false;
     }
 
     public void Cancel()
     {
-        IsCompleted = true;
         if (currentSubTask != null)
         {
             currentSubTask.Cancel();
-            currentSubTask = null;
+            EndTask(TaskResult.Failure);
         }
         subTasks.Clear();
     }
 
-    public void Complete()
+    private void EndTask(TaskResult result)
     {
-        Cancel();
+        IsCompleted = true;
+        OnTaskEnded?.Invoke(this, result);
     }
 }

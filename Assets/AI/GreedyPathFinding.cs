@@ -12,12 +12,13 @@ public class GreedyPathFinding : IPathFinding
         this.gridSystem = gridSystem;
     }
 
-    public void FillPath(List<Vector3> pathList, Vector3 currentPos, Vector3 targetPos, int iterations)
+    public void FillPath(List<Vector3> pathList, Action pathChanged, Vector3 currentPos, Vector3 targetPos, int iterations)
     {
         pathList.Clear();
         Vector3Int currPos = new Vector3Int(Mathf.FloorToInt(currentPos.x), 0, Mathf.FloorToInt(currentPos.z));
         Vector3Int targPos = new Vector3Int(Mathf.FloorToInt(targetPos.x), 0, Mathf.FloorToInt(targetPos.z));
         GetPartialPath(pathList, currPos, targPos, iterations);
+        pathChanged();
     }
 
     //private void GetFullPath(List<Vector3> pathList, Vector3Int currentPos, Vector3Int targetPos)

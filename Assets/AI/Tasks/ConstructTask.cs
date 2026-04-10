@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,10 +8,10 @@ public class ConstructTask : ICitizenTask
 {
     public int Priority { get; private set; }
     public bool IsCompleted { get; private set; }
+    public event Action<ICitizenTask, TaskResult> OnTaskEnded;
 
     private BlueprintEntity targetBlueprint;
     private bool isPathGenerated = false;
-    private bool isClearingTask;
 
     public ConstructTask(int priority, BlueprintEntity targetBlueprint)
     {
@@ -20,20 +21,25 @@ public class ConstructTask : ICitizenTask
         isPathGenerated = false;
     }
 
+    public void Start(ITaskSubmitter submitter)
+    {
+        submitter.AddCitizenTask(this);
+    }
+
     public void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
     {
         if (IsCompleted) return;
 
         if (targetBlueprint == null || !targetBlueprint.IsValid)
         {
-            Complete();
+            EndTask(TaskResult.Success);
             return;
         }
 
         if (!isPathGenerated)
         {
             Vector3 targetPos = new Vector3(targetBlueprint.Position.x + 0.5f, 0, targetBlueprint.Position.y - 0.5f);
-            context.PathFinding.FillPath(citizen.Path, citizen.WorldPosition, targetPos);
+            context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetPos);
             isPathGenerated = true;
         }
 
@@ -47,7 +53,8 @@ public class ConstructTask : ICitizenTask
             targetBlueprint.Execute(citizen);
             if (targetBlueprint.IsCompleted)
             {
-                Complete();
+                EndTask(TaskResult.Success);
+                return;
             }
         }
     }
@@ -57,9 +64,16 @@ public class ConstructTask : ICitizenTask
         IsCompleted = true;
         targetBlueprint = null;
     }
-    public void Complete()
+
+    public void ResetTask()
+    {
+        IsCompleted = false;
+        isPathGenerated = false;
+    }
+
+    private void EndTask(TaskResult result)
     {
         IsCompleted = true;
-        targetBlueprint = null;
+        OnTaskEnded?.Invoke(this, result);
     }
 }
