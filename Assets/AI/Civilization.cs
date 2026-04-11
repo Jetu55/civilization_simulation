@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -18,6 +19,15 @@ public class Civilization : IDisposable
     {
         TaskManager = new TaskManager();
         //TaskManager.AddCitizenTask(new GatherResourceTask(ResourceGroup.Wood, 0));
+        TESTGatherSequentialResource();
+        TESTGatherSequentialResource();
+        TESTGatherSequentialResource();
+        TESTGatherSequentialResource();
+        TESTGatherSequentialResource();
+        TESTGatherSequentialResource();
+        TESTGatherSequentialResource();
+        TESTGatherSequentialResource();
+
         CivilizationContext civContext = new CivilizationContext(Color.red, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager);
         
         Data = new CivilizationData(Color.red, id, citizenRaceSO);
@@ -62,5 +72,14 @@ public class Civilization : IDisposable
             CitizenEntity newCitizen = new CitizenEntity(civilization.Data.RaceSO, spawnPos, 0);
             civilization.Citizens.AddCitizen(newCitizen);
         }
+    }
+
+    private void TESTGatherSequentialResource()
+    {
+        List<ICitizenTask> tasks = new List<ICitizenTask>();
+        tasks.Add(new GatherResourceTask(ResourceGroup.Wood, 0));
+
+        SequentialCitizenTask seq = new SequentialCitizenTask(0, tasks);
+        seq.Start(TaskManager);
     }
 }

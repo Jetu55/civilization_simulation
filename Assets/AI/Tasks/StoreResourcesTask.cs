@@ -15,7 +15,13 @@ public class StoreResourcesTask : ICitizenTask
 
     public void Start(ITaskSubmitter submitter)
     {
-        submitter.AddCitizenTask(this);
+        //ezt közvetlen citizen kapja, ez nem fog kelleni valószínűleg, az éület ResourceRequest egy másik task lesz
+        //submitter.AddCitizenTask(this);
+    }
+
+    public ICitizenTask CloneTask()
+    {
+        return new StoreResourcesTask();
     }
 
     public void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
@@ -58,12 +64,6 @@ public class StoreResourcesTask : ICitizenTask
     {
         IsCompleted = true;
         targetStorage = null;
-    }
-
-    public void ResetTask()
-    {
-        IsCompleted = false;
-        isPathGenerated = false;
     }
 
     private void EndTask(TaskResult result)

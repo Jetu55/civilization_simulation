@@ -1369,7 +1369,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   race: {fileID: 11400000, guid: aaf1060b52dc8054db205eabe4dccb79, type: 2}
-  initialPopulation: 1
+  initialPopulation: 2
   buildingVisualizer: {fileID: 275857655}
   territoryVisualizer: {fileID: 275857656}
   defaultBuildingsList:

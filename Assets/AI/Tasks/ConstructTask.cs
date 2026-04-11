@@ -1,7 +1,4 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class ConstructTask : ICitizenTask
@@ -19,6 +16,11 @@ public class ConstructTask : ICitizenTask
         Priority = priority;
         IsCompleted = false;
         isPathGenerated = false;
+    }
+
+    public ICitizenTask CloneTask()
+    {
+        return new ConstructTask(Priority, targetBlueprint);
     }
 
     public void Start(ITaskSubmitter submitter)
@@ -63,12 +65,6 @@ public class ConstructTask : ICitizenTask
     {
         IsCompleted = true;
         targetBlueprint = null;
-    }
-
-    public void ResetTask()
-    {
-        IsCompleted = false;
-        isPathGenerated = false;
     }
 
     private void EndTask(TaskResult result)

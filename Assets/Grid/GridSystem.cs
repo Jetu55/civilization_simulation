@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 public class GridSystem : IDisposable
@@ -35,6 +36,8 @@ public class GridSystem : IDisposable
         grids = new GridNodeData[width * height];
         FillGrid();
 
+        Debug.LogWarning("New gridsystem");
+
         gridEvent.OnRemoveEntity += RemoveEntity;
     }
 
@@ -62,7 +65,7 @@ public class GridSystem : IDisposable
 
     public void AddEntity(int x, int z, IGridEntity entity)
     {
-        Debug.Log($"AddEntity called: {entity}");
+        //Debug.Log($"AddEntity called: {entity}");
         if (!idProvider.TryGetID(out int ID))
         {
             Debug.LogWarning("GridSystem entites reached the limit");
@@ -258,9 +261,20 @@ public class GridSystem : IDisposable
                 if (currentX < Width && currentZ < Height)
                 {
                     GridNodeData node = GetNode(currentX, currentZ);
-                    if (node.GridEntityID != -1 && entities.TryGetValue(node.GridEntityID, out IGridEntity entity) && entity is ResourceEntity resource)
+                    Debug.LogError($"Position: {currentX}, {currentZ}");
+                    Debug.Log(ToString(currentX, currentZ));
+                    if (node.GridEntityID != -1)
                     {
-                        resources.Add(resource);
+                        Debug.LogWarning("EZ HÁNYSZOR FUG LEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE");
+                        if(entities.TryGetValue(node.GridEntityID, out IGridEntity entity))
+                        {
+                            Debug.LogError("EZ HÁNYSZOR FUG LEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE");
+                            if (entity is ResourceEntity resource)
+                            {
+
+                                resources.Add(resource);
+                            }
+                        }
                     }
                 }
             }
@@ -334,7 +348,8 @@ public class GridSystem : IDisposable
 
     public string ToString(int x, int z)
     {
-        GridNodeData node = grids[x + z * Width];
+        //GridNodeData node = grids[x + z * Width];
+        GridNodeData node = GetNode(x, z);
         string entityString = "Empty";
 
         if (node.GridEntityID != -1 && entities.TryGetValue(node.GridEntityID, out IGridEntity entity))

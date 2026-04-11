@@ -6,7 +6,7 @@ public interface ITask
     bool IsCompleted { get; }
     void Start(ITaskSubmitter submitter);
     void Cancel();
-    void ResetTask();
+    ICitizenTask CloneTask();
 }
 
 public interface ICitizenTask : ITask

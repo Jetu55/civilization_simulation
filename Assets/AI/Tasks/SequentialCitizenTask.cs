@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class SequentialTask : ICitizenTask
+public class SequentialCitizenTask : ICitizenTask
 {
     public int Priority { get; private set; }
     public bool IsCompleted { get; private set; }
@@ -12,7 +12,7 @@ public class SequentialTask : ICitizenTask
     private ICitizenTask currentSubTask;
     private ITaskSubmitter taskSubmitter;
 
-    public SequentialTask(int priority, IEnumerable<ICitizenTask> tasks)
+    public SequentialCitizenTask(int priority, IEnumerable<ICitizenTask> tasks)
     {
         Priority = priority;
         foreach (ICitizenTask task in tasks)
@@ -20,6 +20,11 @@ public class SequentialTask : ICitizenTask
             subTasks.Enqueue(task);
         }
         IsCompleted = false;
+    }
+
+    public ICitizenTask CloneTask()
+    {
+        return new SequentialCitizenTask(Priority, subTasks);
     }
 
     public void Start(ITaskSubmitter submitter)
@@ -52,12 +57,12 @@ public class SequentialTask : ICitizenTask
             EndTask(TaskResult.Failure);
             return;
         }
-        //Ha interrupted lett, akkor nem lett teljesen befejezve a feladat, ezért újra berakjuk a TaskManagerbe
+        //Ha interrupted lett, akkor nem lett teljesen befejezve a feladat, ezért duplikáljuk és betesszük a taskok közé
         else if (result == TaskResult.Interrupted)
         {
-            task.ResetTask();
-            task.OnTaskEnded += OnSubTaskEnded;
-            task.Start(taskSubmitter);
+            ICitizenTask newTask = task.CloneTask();
+            newTask.OnTaskEnded += OnSubTaskEnded;
+            newTask.Start(taskSubmitter);
         }
         //Ha kész a subTask akkor indítjuk a következőt
         else if(result == TaskResult.Success)

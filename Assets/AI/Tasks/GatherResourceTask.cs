@@ -22,6 +22,11 @@ public class GatherResourceTask : ICitizenTask
         IsCompleted = false;
     }
 
+    public ICitizenTask CloneTask()
+    {
+        return new GatherResourceTask(targetGroup, Priority, targetResource);
+    }
+
     public void Start(ITaskSubmitter submitter)
     {
         submitter.AddCitizenTask(this);
@@ -29,7 +34,7 @@ public class GatherResourceTask : ICitizenTask
 
     public void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
     {
-        if(IsCompleted) return;
+        if (IsCompleted) return;
 
         //ha nincs target vagy már kivágták
         if(targetResource == null || !targetResource.IsValid)
@@ -53,14 +58,14 @@ public class GatherResourceTask : ICitizenTask
             isPathGenerated = false;
         }
 
-        if(!isPathGenerated)
+        if (!isPathGenerated)
         {
             Vector3 targetPos = new Vector3(targetResource.Position.x+0.5f, 0, targetResource.Position.y+0.5f);
             context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetPos);
             isPathGenerated = true;
         }
-        
-        if(!citizen.HasReachedTarget)
+
+        if (!citizen.HasReachedTarget)
         {
             citizen.MoveAlongPath();
             return;
@@ -88,11 +93,6 @@ public class GatherResourceTask : ICitizenTask
         OnTaskEnded?.Invoke(this, result);
     }
 
-    public void ResetTask()
-    {
-        IsCompleted = false;
-        isPathGenerated = false;
-    }
     public ResourceEntity GetResource(CitizenEntity citizen, CitizenTaskContext context)
     {
         for (int i = 0; i < context.MaxSearchIterations; i++)

@@ -50,7 +50,10 @@ public class CivilizationManager : MonoBehaviour
         //lefoglaljuk a neutrális ID-t, hogy a többi civ ne kaphassa meg
         byte id;
         idProvider.TryGetID(out id);
+    }
 
+    private void Start()
+    {
         for (int i = 0; i < civilizationCount; i++)
         {
             CreateCivilization();

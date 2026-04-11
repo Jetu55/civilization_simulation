@@ -78,7 +78,7 @@ public class BuildingManager
         //Task az épület megépítésére
         tasks.Add(new ConstructTask(1, blueprintEntity));
 
-        SequentialTask constructionQueue = new SequentialTask(1, tasks);
+        SequentialCitizenTask constructionQueue = new SequentialCitizenTask(1, tasks);
         constructionQueue.Start(taskSubmitter);
 
         return true;
