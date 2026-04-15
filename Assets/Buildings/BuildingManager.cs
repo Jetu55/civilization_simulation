@@ -36,7 +36,7 @@ public class BuildingManager
         LocalEvents = civilizationContext.LocalCivilizationEvents;
         taskSubmitter = civilizationContext.TaskSubmitter;
 
-        buildingContext = new BuildingContext(LocalEvents);
+        buildingContext = new BuildingContext(LocalEvents, civilizationContext.ResourceManager);
 
         LocalEvents.BuildingDestroyed += BuildingDestroyed;
         LocalEvents.BlueprintCreated += OnBlueprintCompleted;

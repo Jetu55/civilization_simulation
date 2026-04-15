@@ -2,10 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class ResourceManager : IDisposable
+public class ResourceManager : IDisposable, IResourceManager
 {
     public Dictionary<ResourceGroup, ResourceStats> GlobalResources { get; private set; } = new Dictionary<ResourceGroup, ResourceStats>();
-    private CivilizationContext context;
 
     public class ResourceStats
     {
@@ -20,16 +19,15 @@ public class ResourceManager : IDisposable
     private ITaskSubmitter submitter;
     private byte id;
 
-    public ResourceManager(CivilizationContext context)
+    public ResourceManager(LocalCivilizationEvents civEvents, ITaskSubmitter submitter, byte Id)
     {
-        localCivEvents = context.LocalCivilizationEvents;
-        id = context.ID;
-        submitter = context.TaskSubmitter;
+        localCivEvents = civEvents;
+        this.submitter = submitter;
         localCivEvents.ResourceChanged += OnResourceChanged;
         localCivEvents.ResourceStorageChanged += OnResourceStorageChanged;
         foreach (ResourceGroup group in Enum.GetValues(typeof(ResourceGroup)))
         {
-            GlobalResources[group] = new ResourceStats { Stored = 0, Income = 0, Consumption = 0, Max = 0 };
+            GlobalResources[group] = new ResourceStats { Stored = 0, Income = 0, Consumption = 0, Max = 0, Pending = 0 };
         }
     }
 
@@ -70,6 +68,31 @@ public class ResourceManager : IDisposable
     {
         localCivEvents.ResourceChanged -= OnResourceChanged;
         localCivEvents.ResourceStorageChanged -= OnResourceStorageChanged;
+    }
+
+    public float AddResource(ResourceGroup resGroup, float amount)
+    {
+        if (!GlobalResources.TryGetValue(resGroup, out ResourceStats stats))
+        {
+            Debug.LogError($"Nincs inicializálva egy Resource: {resGroup}");
+            return 0;
+        }
+        stats.Stored += amount;
+        Log();
+        return amount;
+    }
+
+    public float RemoveResource(ResourceGroup resGroup, float amount)
+    {
+        if (!GlobalResources.TryGetValue(resGroup, out ResourceStats stats))
+        {
+            Debug.LogError($"Nincs inicializálva egy Resource: {resGroup}");
+            return 0;
+        }
+        float removed = Mathf.Min(stats.Stored, amount);
+        stats.Stored -= removed;
+        Log();
+        return removed;
     }
 
     private void OnResourceChanged(ResourceGroup resGroup, float amount)

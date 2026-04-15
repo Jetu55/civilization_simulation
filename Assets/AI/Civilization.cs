@@ -18,6 +18,7 @@ public class Civilization : IDisposable
         LocalCivilizationEvents localCivEvents)
     {
         TaskManager = new TaskManager();
+        ResourceManager = new ResourceManager(localCivEvents, TaskManager, id);
         //TaskManager.AddCitizenTask(new GatherResourceTask(ResourceGroup.Wood, 0));
         TESTGatherSequentialResource();
         TESTGatherSequentialResource();
@@ -28,11 +29,10 @@ public class Civilization : IDisposable
         TESTGatherSequentialResource();
         TESTGatherSequentialResource();
 
-        CivilizationContext civContext = new CivilizationContext(Color.red, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager);
+        CivilizationContext civContext = new CivilizationContext(Color.red, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager, ResourceManager);
         
         Data = new CivilizationData(Color.red, id, citizenRaceSO);
         Citizens = new CitizenManager(civContext);
-        ResourceManager = new ResourceManager(civContext);
         Buildings = new BuildingManager(civContext, buildingRegistry, territoryVisualizer);
         LocalEvents = localCivEvents;
 

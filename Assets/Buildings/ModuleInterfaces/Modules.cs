@@ -1,51 +1,34 @@
-using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class StorageModule : IStorageModule, IStoreSeperated
+public class StorageModule : IStorageModule
 {
-    public Dictionary<ResourceGroup, float> StoredResources { get; private set; } = new Dictionary<ResourceGroup, float>();
-    public float CurrentCapacity => StoredResources.Values.Sum();
-    public float MaxCapacityPerResource { get; private set; }
-
     public BuildingType BuildingType => BuildingType.Storage;
     private LocalCivilizationEvents localCivEvents;
+    private IResourceManager resourceManager;
+    private float maxStorage;
 
     public StorageModule(float MaxCapacity, BuildingContext buildingContext)
     {
-        this.MaxCapacityPerResource = MaxCapacity;
-        this.localCivEvents = buildingContext.LocalEvents;
+        localCivEvents = buildingContext.LocalEvents;
+        resourceManager = buildingContext.ResourceManager;
         foreach (ResourceGroup group in System.Enum.GetValues(typeof(ResourceGroup)))
         {
             localCivEvents.InvokeResourceStorageChanged(group, MaxCapacity);
         }
+        maxStorage = MaxCapacity;
     }
 
     // Returns the amount that was added to the storage
     public float AddResource(ResourceGroup group, float amount)
     {
-        if (!StoredResources.ContainsKey(group))
-        {
-            StoredResources[group] = 0;
-        }
-        float freeSpace = MaxCapacityPerResource - StoredResources[group];
-        float resourceAdded = Mathf.Min(amount, freeSpace);
-        StoredResources[group] += resourceAdded;
-        localCivEvents.InvokeResourceChanged(group, resourceAdded);
+        float resourceAdded = resourceManager.AddResource(group, amount);
         return resourceAdded;
     }
 
     public float RemoveResource(ResourceGroup group, float requestedAmount)
     {
-        if (!StoredResources.ContainsKey(group)) return 0;
-        else if (StoredResources[group] <= 0)
-        {
-            StoredResources.Remove(group);
-            return 0;
-        }
-        float removedAmount = Mathf.Min(StoredResources[group], requestedAmount);
-        StoredResources[group] -= removedAmount;
-        localCivEvents.InvokeResourceChanged(group, -removedAmount);
+        float removedAmount = resourceManager.RemoveResource(group, requestedAmount);
         return removedAmount;
     }
 
@@ -65,28 +48,14 @@ public class StorageModule : IStorageModule, IStoreSeperated
 
     public override string ToString()
     {
-        string desc = "StorageModule: ";
-        if (StoredResources.Count == 0) return desc + "Empty ";
-        else
-        {
-            for (int i = 0; i < StoredResources.Count; i++)
-            {
-                ResourceGroup group = StoredResources.ElementAt(i).Key;
-                float value = StoredResources.ElementAt(i).Value;
-
-                desc += $"{group}: {value}/{MaxCapacityPerResource}";
-                if (i < StoredResources.Count - 1) desc += ", ";
-            }
-        }
-        return desc;
+        return $"StorageModule: {maxStorage} Storage space ";
     }
 
     public void OnDestroy()
     {
-        foreach (var kvp in StoredResources)
+        foreach (ResourceGroup group in System.Enum.GetValues(typeof(ResourceGroup)))
         {
-            localCivEvents.InvokeResourceChanged(kvp.Key, -kvp.Value);
-            localCivEvents.InvokeResourceStorageChanged(kvp.Key, -MaxCapacityPerResource);
+            localCivEvents.InvokeResourceStorageChanged(group, -maxStorage);
         }
     }
 }

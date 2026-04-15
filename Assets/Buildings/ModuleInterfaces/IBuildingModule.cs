@@ -7,12 +7,8 @@ public interface IBuildingModule : IExecutable
     public void OnDestroy();
 }
 
-public interface IStorageModule : IBuildingModule
+public interface IStorageModule : IBuildingModule, IResourceProvider, IResourceReciever
 {
-    Dictionary<ResourceGroup, float> StoredResources { get; }
-    float CurrentCapacity { get; }
-    float MaxCapacityPerResource { get; }
-    float RemoveResource(ResourceGroup group, float requestedAmount);
 }
 
 public interface IHospitalModule : IBuildingModule
