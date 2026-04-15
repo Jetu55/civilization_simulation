@@ -19,5 +19,5 @@ MonoBehaviour:
   resourceName: Oak Tree
   resourceGroup: 0
   amountPerGather: 10
-  minAmount: 9
-  maxAmount: 9
+  minAmount: 50
+  maxAmount: 50

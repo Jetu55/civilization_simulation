@@ -32,7 +32,7 @@ public class Civilization : IDisposable
         
         Data = new CivilizationData(Color.red, id, citizenRaceSO);
         Citizens = new CitizenManager(civContext);
-        ResourceManager = new ResourceManager(id, localCivEvents);
+        ResourceManager = new ResourceManager(civContext);
         Buildings = new BuildingManager(civContext, buildingRegistry, territoryVisualizer);
         LocalEvents = localCivEvents;
 

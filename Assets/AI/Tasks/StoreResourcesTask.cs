@@ -30,7 +30,7 @@ public class StoreResourcesTask : ICitizenTask
 
         if(targetStorage == null || !targetStorage.IsValid)
         {
-            if (!GetBuilding(citizen.WorldPosition, BuildingType.Storage, out targetStorage, context))
+            if (!TryGetBuilding(citizen.WorldPosition, BuildingType.Storage, out targetStorage, context))
             {
                 EndTask(TaskResult.Failure);
                 return;
@@ -72,7 +72,7 @@ public class StoreResourcesTask : ICitizenTask
         OnTaskEnded?.Invoke(this, result);
     }
 
-    private bool GetBuilding(Vector3 pos, BuildingType buildingType, out BuildingEntity building, CitizenTaskContext context)
+    private bool TryGetBuilding(Vector3 pos, BuildingType buildingType, out BuildingEntity building, CitizenTaskContext context)
     {
         for (int i = 0; i < context.MaxSearchIterations; i++)
         {

@@ -23,7 +23,7 @@ MonoBehaviour:
     Cost: 25
   - Type: 2
     Cost: 75
-  width: 2
-  height: 2
+  width: 4
+  height: 4
   lockRadius: 1
   territoryRadius: 16

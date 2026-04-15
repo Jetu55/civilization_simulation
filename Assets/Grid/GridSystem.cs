@@ -36,8 +36,6 @@ public class GridSystem : IDisposable
         grids = new GridNodeData[width * height];
         FillGrid();
 
-        Debug.LogWarning("New gridsystem");
-
         gridEvent.OnRemoveEntity += RemoveEntity;
     }
 

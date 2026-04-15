@@ -71,7 +71,7 @@ public class BuildingManager
 
         foreach (ResourceEntity blockingResource in blockingResources)
         {
-            Debug.LogError($"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr");
+            //Debug.LogError($"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr");
             tasks.Add(new GatherResourceTask(ResourceGroup.Wood, 1, blockingResource));
         }
 
@@ -86,7 +86,7 @@ public class BuildingManager
 
     private void FinalizeBuilding(BuildingDataSO buildingData, Vector2Int startPos)
     {
-        Debug.Log($"FinalizeBuilding: {buildingData.name} at {startPos}");
+        //Debug.Log($"FinalizeBuilding: {buildingData.name} at {startPos}");
         BuildingEntity newBuilding = new BuildingEntity(buildingData, startPos, civID, buildingContext);
         buildings.Add(newBuilding);
 

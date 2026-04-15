@@ -5,6 +5,7 @@ using UnityEngine;
 public class ResourceManager : IDisposable
 {
     public Dictionary<ResourceGroup, ResourceStats> GlobalResources { get; private set; } = new Dictionary<ResourceGroup, ResourceStats>();
+    private CivilizationContext context;
 
     public class ResourceStats
     {
@@ -12,20 +13,56 @@ public class ResourceManager : IDisposable
         public float Income;
         public float Consumption;
         public float Max;
+        public float Pending;
     }
 
     private LocalCivilizationEvents localCivEvents;
+    private ITaskSubmitter submitter;
     private byte id;
 
-    public ResourceManager(byte id, LocalCivilizationEvents localCivEvents)
+    public ResourceManager(CivilizationContext context)
     {
-        this.localCivEvents = localCivEvents;
-        this.id = id;
+        localCivEvents = context.LocalCivilizationEvents;
+        id = context.ID;
+        submitter = context.TaskSubmitter;
         localCivEvents.ResourceChanged += OnResourceChanged;
         localCivEvents.ResourceStorageChanged += OnResourceStorageChanged;
         foreach (ResourceGroup group in Enum.GetValues(typeof(ResourceGroup)))
         {
             GlobalResources[group] = new ResourceStats { Stored = 0, Income = 0, Consumption = 0, Max = 0 };
+        }
+    }
+
+    public void UpdateManager()
+    {
+        foreach (var kvp in GlobalResources)
+        {
+            float max = kvp.Value.Max;
+            float emptySpace = max - (kvp.Value.Pending + kvp.Value.Stored);
+            while(emptySpace > 0)
+            {
+                int priority = 1;
+                if (emptySpace > max * 0.95f)
+                {
+                    priority = 34;
+                }
+                else if (emptySpace > max * 0.75f)
+                {
+                    priority = 21;
+                }
+                else if (emptySpace > max * 0.5f)
+                {
+                    priority = 8;
+                }
+                else if (emptySpace > max * 0.25f)
+                {
+                    priority = 3;
+                }
+                GatherResourceTask task = new GatherResourceTask(kvp.Key, priority);
+                task.Start(submitter);
+                kvp.Value.Pending += 10;
+                emptySpace -= 10; //ide később majd a citizenek átlagából kell a szám
+            }
         }
     }
 
@@ -62,8 +99,8 @@ public class ResourceManager : IDisposable
         string log = $"Id: {id} ";
         foreach (var kvp in GlobalResources)
         {
-            log += $"{kvp.Key}: {kvp.Value.Stored} + Max: {kvp.Value.Max} ";
+            log += $"{kvp.Key}: {kvp.Value.Stored} / {kvp.Value.Max}, ";
         }
-        //Debug.Log(log);
+        Debug.Log(log);
     }
 }

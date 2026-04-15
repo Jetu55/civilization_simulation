@@ -46,3 +46,13 @@ public class CivilizationContext
         TaskProvider = taskProvider;
     }
 }
+
+public class BuildingContext
+{
+    public LocalCivilizationEvents LocalEvents { get; private set; }
+
+    public BuildingContext(LocalCivilizationEvents localEvents)
+    {
+        LocalEvents = localEvents;
+    }
+}

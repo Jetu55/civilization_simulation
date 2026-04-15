@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: StorageService
   m_EditorClassIdentifier: Assembly-CSharp::StorageServiceDataSO
   serviceType: 2
-  MaxCapacity: 50
+  MaxCapacity: 5000

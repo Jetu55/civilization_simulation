@@ -80,6 +80,7 @@ public class CivilizationManager : MonoBehaviour
         {
             //call faction.Update
             civilization.Citizens.UpdateCitizens();
+            //civilization.ResourceManager.UpdateManager();
             //if (Time.frameCount % 1000 == 0) civilization.Buildings.TestRemoveBuilding();
         }
     }

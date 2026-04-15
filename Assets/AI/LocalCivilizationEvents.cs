@@ -26,4 +26,10 @@ public class LocalCivilizationEvents
     {
         BlueprintCreated?.Invoke(blueprint);
     }
+
+    public event Action<ResourceGroup, float> ResourceDeposited;
+    public void InvokeResourceDeposited(ResourceGroup res, float amount)
+    {
+        ResourceChanged?.Invoke(res, amount);
+    }
 }
