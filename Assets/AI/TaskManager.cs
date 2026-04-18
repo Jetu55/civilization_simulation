@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 public class TaskManager :ITaskSubmitter, ITaskProvider
@@ -19,17 +20,37 @@ public class TaskManager :ITaskSubmitter, ITaskProvider
 
     public bool TryGetNextCitizenTask(CitizenEntity citizen, out ICitizenTask outTask)
     {
-        //forciklussal lehetne optimalizálni removeAt(i) miatt
-        foreach (ICitizenTask task in citizenTasks)
+        if(TryGetNextTask(citizenTasks, task => !task.IsCompleted && task.CanBeDoneByCitizen(citizen), out outTask))
         {
-            if (!task.IsCompleted)
+            return true;
+        }
+        outTask = null;
+        return false;
+    }
+
+    public bool TryGetNextCivilizationTask(out ICivilizationTask outTask)
+    {
+        if(TryGetNextTask(civilizationTasks, task => !task.IsCompleted, out outTask))
+        {
+            return true;
+        }
+        outTask = null;
+        return false;
+    }
+
+    private bool TryGetNextTask<T>(List<T> list, Func<T, bool> canDoTask, out T outTask) where T : ITask
+    {
+        for (int i = 0; i < list.Count; i++)
+        {
+            T task = list[i];
+            if (canDoTask(task))
             {
                 outTask = task;
-                citizenTasks.Remove(task);
+                list.RemoveAt(i);
                 return true;
             }
         }
-        outTask = null;
+        outTask = default(T);
         return false;
     }
 }

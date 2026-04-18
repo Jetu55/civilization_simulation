@@ -72,6 +72,11 @@ public class StoreResourcesTask : ICitizenTask
         OnTaskEnded?.Invoke(this, result);
     }
 
+    public bool CanBeDoneByCitizen(CitizenEntity citizen)
+    {
+        return true;
+    }
+
     private bool TryGetBuilding(Vector3 pos, BuildingType buildingType, out BuildingEntity building, CitizenTaskContext context)
     {
         for (int i = 0; i < context.MaxSearchIterations; i++)

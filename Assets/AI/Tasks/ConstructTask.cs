@@ -61,6 +61,11 @@ public class ConstructTask : ICitizenTask
         }
     }
 
+    public bool CanBeDoneByCitizen(CitizenEntity citizen)
+    {
+        return true;
+    }
+
     public void Cancel()
     {
         IsCompleted = true;

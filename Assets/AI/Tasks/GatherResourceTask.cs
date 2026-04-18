@@ -93,6 +93,11 @@ public class GatherResourceTask : ICitizenTask
         OnTaskEnded?.Invoke(this, result);
     }
 
+    public bool CanBeDoneByCitizen(CitizenEntity citizen)
+    {
+        return true;
+    }
+
     public ResourceEntity GetResource(CitizenEntity citizen, CitizenTaskContext context)
     {
         for (int i = 0; i < context.MaxSearchIterations; i++)

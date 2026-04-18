@@ -76,9 +76,9 @@ public class SequentialCitizenTask : ICitizenTask
         Debug.LogError("Ez nem kerület be a TaskManagerbe, Start-al kell indítani.");
     }
 
-    public void ResetTask()
+    public bool CanBeDoneByCitizen(CitizenEntity citizen)
     {
-        IsCompleted = false;
+        return false;
     }
 
     public void Cancel()

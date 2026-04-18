@@ -6,18 +6,21 @@ public interface ITask
     bool IsCompleted { get; }
     void Start(ITaskSubmitter submitter);
     void Cancel();
-    ICitizenTask CloneTask();
 }
 
 public interface ICitizenTask : ITask
 {
     void UpdateTask(CitizenEntity executor, CitizenTaskContext context);
     event Action<ICitizenTask, TaskResult> OnTaskEnded;
+    ICitizenTask CloneTask();
+    bool CanBeDoneByCitizen(CitizenEntity citizen);
 }
 
 public interface ICivilizationTask : ITask
 {
     void UpdateTask(Civilization executor);
+    event Action<ICivilizationTask, TaskResult> OnTaskEnded;
+    ICivilizationTask CloneTask();
 }
 
 public interface ITaskSubmitter
@@ -29,4 +32,5 @@ public interface ITaskSubmitter
 public interface ITaskProvider
 {
     bool TryGetNextCitizenTask(CitizenEntity citizen, out ICitizenTask task);
+    bool TryGetNextCivilizationTask(out ICivilizationTask task);
 }
