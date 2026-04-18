@@ -16,21 +16,12 @@ public interface ICitizenTask : ITask
     bool CanBeDoneByCitizen(CitizenEntity citizen);
 }
 
-public interface ICivilizationTask : ITask
-{
-    void UpdateTask(Civilization executor);
-    event Action<ICivilizationTask, TaskResult> OnTaskEnded;
-    ICivilizationTask CloneTask();
-}
-
 public interface ITaskSubmitter
 {
     void AddCitizenTask(ICitizenTask task);
-    void AddCivilizationTask(ICivilizationTask task);
 }
 
 public interface ITaskProvider
 {
     bool TryGetNextCitizenTask(CitizenEntity citizen, out ICitizenTask task);
-    bool TryGetNextCivilizationTask(out ICivilizationTask task);
 }
