@@ -23,3 +23,4 @@ MonoBehaviour:
   height: 2
   lockRadius: 1
   territoryRadius: 0
+  baseMaxBuilding: 8

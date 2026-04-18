@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 using UnityEngine;
 
 public class GridSystem : IDisposable
@@ -259,14 +258,12 @@ public class GridSystem : IDisposable
                 if (currentX < Width && currentZ < Height)
                 {
                     GridNodeData node = GetNode(currentX, currentZ);
-                    Debug.LogError($"Position: {currentX}, {currentZ}");
-                    Debug.Log(ToString(currentX, currentZ));
+                    //Debug.LogError($"Position: {currentX}, {currentZ}");
+                    //Debug.Log(ToString(currentX, currentZ));
                     if (node.GridEntityID != -1)
                     {
-                        Debug.LogWarning("EZ HÁNYSZOR FUG LEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE");
                         if(entities.TryGetValue(node.GridEntityID, out IGridEntity entity))
                         {
-                            Debug.LogError("EZ HÁNYSZOR FUG LEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE");
                             if (entity is ResourceEntity resource)
                             {
 

@@ -27,6 +27,9 @@ public class BuildingDataSO : ScriptableObject
     [Header("Territory")]
     [SerializeField] private int territoryRadius;
 
+    [Header("MaxNumber")]
+    [SerializeField] private int baseMaxBuilding;
+
     public string BuildingName => buildingName;
     public GameObject Prefab => prefab;
     public int Width => width;
@@ -35,6 +38,7 @@ public class BuildingDataSO : ScriptableObject
     public int TerritoryRadius => territoryRadius;
     public bool IsTerritoryExpander => territoryRadius > 0;
     public float ResourceCostSum => resourceCosts.Sum(rc => rc.Cost);
+    public int MaxBuildingNumber => baseMaxBuilding;
 
     public IReadOnlyList<BuildingServiceDataSO> Services => services.AsReadOnly();
 

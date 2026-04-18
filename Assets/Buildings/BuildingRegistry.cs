@@ -1,14 +1,12 @@
-using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
 using System;
 
 public class BuildingRegistry : IDisposable
 {
-    private GlobalCivilizationEvents civEvents;
     private HashSet<BuildingDataSO> unlockedBuildings = new HashSet<BuildingDataSO>();
+    private LocalCivilizationEvents civEvents;
 
-    public BuildingRegistry(List<BuildingDataSO> defBuildingList, GlobalCivilizationEvents civEvents)
+    public BuildingRegistry(List<BuildingDataSO> defBuildingList, LocalCivilizationEvents civEvents)
     {
         if (defBuildingList == null) throw new ArgumentNullException(nameof(defBuildingList));
         if (civEvents == null) throw new ArgumentNullException(nameof(civEvents));
@@ -20,12 +18,20 @@ public class BuildingRegistry : IDisposable
 
         this.civEvents = civEvents;
 
-        this.civEvents.BuildingUnlocked += AddNewBuilding;
+        this.civEvents.Research.BuildingUnlocked += AddNewBuilding;
     }
 
     private void AddNewBuilding(BuildingDataSO buildingData)
     {
         unlockedBuildings.Add(buildingData);
+    }
+
+    public void InitWithBuildingManager()
+    {
+        foreach (BuildingDataSO building in unlockedBuildings)
+        {
+            civEvents.Research.InvokeNumberOfMaxBuildingsChanged(building, building.MaxBuildingNumber);
+        }
     }
 
     public bool TryGetBuilding(BuildingType type, out BuildingDataSO building)
@@ -48,6 +54,6 @@ public class BuildingRegistry : IDisposable
 
     public void Dispose()
     {
-        civEvents.BuildingUnlocked -= AddNewBuilding;
+        civEvents.Research.BuildingUnlocked -= AddNewBuilding;
     }
 }

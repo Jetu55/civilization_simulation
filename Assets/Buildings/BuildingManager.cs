@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using System;
@@ -19,6 +18,15 @@ public class BuildingManager
     private ITaskSubmitter taskSubmitter;
 
     public IReadOnlyList<BuildingEntity> Buildings => buildings.AsReadOnly();
+    private Dictionary<BuildingDataSO, BuildingCounts> buildingsLimits = new Dictionary<BuildingDataSO, BuildingCounts>();
+    private Dictionary<ICitizenTask, BlueprintEntity> activeConstructions = new Dictionary<ICitizenTask, BlueprintEntity>();
+
+    private struct BuildingCounts
+    {
+        public int Count;
+        public int Pending;
+        public int Max;
+    }
 
     public BuildingManager(CivilizationContext civilizationContext, BuildingRegistry buildingRegistry, TerritoryVisualizer territoryVisualizer)
     {
@@ -40,24 +48,54 @@ public class BuildingManager
 
         LocalEvents.BuildingDestroyed += BuildingDestroyed;
         LocalEvents.BlueprintCreated += OnBlueprintCompleted;
+        LocalEvents.Research.NumberOfMaxBuildingsChanged += BuildingLimitChanged;
+
+        buildingRegistry.InitWithBuildingManager();
     }
 
     public bool ForcePlaceBuilding(BuildingType service, Vector2Int startPos)
     {
-        if (!buildingRegistry.TryGetBuilding(service, out var buildingData)) return false;
+        if (!buildingRegistry.TryGetBuilding(service, out BuildingDataSO buildingData)) return false;
+
+        if (!CanPlaceBuilding(buildingData, startPos)) return false;
+
+        if (!buildingsLimits.TryGetValue(buildingData, out BuildingCounts current))
+        {
+            Debug.LogError("Olyan épületet akar kiszedni a buildingsLimitből ami nincs is...");
+            return false;
+        }
+        if (current.Max <= current.Count + current.Pending) return false;
+
         gridSystem.ForceRemoveEntitiesInArea(startPos.x, startPos.y, buildingData.Width, buildingData.Height);
+        UpdateBuildingLimits(buildingData, 0, 0, 1);
 
         FinalizeBuilding(buildingData, startPos);
 
         return true;
     }
 
+    private void UpdateBuildingLimits(BuildingDataSO buildingData, int MaxChange, int CountChange, int PendingChange)
+    {
+        BuildingCounts current = buildingsLimits[buildingData];
+        buildingsLimits[buildingData] = new BuildingCounts { Count = current.Count + CountChange, Max = current.Max + MaxChange, Pending = current.Pending + PendingChange };
+        Debug.Log($"Building Limits: {buildingData.BuildingName} - Max: {buildingsLimits[buildingData].Max} - Current: {buildingsLimits[buildingData].Count} - Pending: {buildingsLimits[buildingData].Pending}");
+    }
+
     public bool PlaceBuilding(BuildingType service, Vector2Int startPos)
     {
         //Van-e a kért szolgáltatást biztosító épület
-        if (!buildingRegistry.TryGetBuilding(service, out var buildingData)) return false;
+        if (!buildingRegistry.TryGetBuilding(service, out BuildingDataSO buildingData)) return false;
+
         //Letehető-e az épület a kért helyre
         if (!CanPlaceBuilding(buildingData, startPos)) return false;
+
+        //Nem értük-e el a limitet ennél az épület típusnál
+        if (!buildingsLimits.TryGetValue(buildingData, out BuildingCounts current))
+        {
+            Debug.LogError("Olyan épületet akar kiszedni a buildingsLimitből ami nincs is...");
+            return false;
+        }
+        if (current.Max <= current.Count + current.Pending) return false;
 
         //Blueprint létrehozása és elhelyezése a térképen
         BlueprintEntity blueprintEntity = new BlueprintEntity(buildingData, startPos, LocalEvents.InvokeBlueprintCreated);
@@ -65,23 +103,61 @@ public class BuildingManager
 
         //A blokkoló resourcok megkersése
         List<ResourceEntity> blockingResources = gridSystem.GetResourcesInArea(startPos.x, startPos.y, buildingData.Width, buildingData.Height);
-        
+
         //Taskok a resourcok kiszedésére
-        List<ICitizenTask> tasks = new List<ICitizenTask>();
+        List<ICitizenTask> constructionTasks = new List<ICitizenTask>();
 
         foreach (ResourceEntity blockingResource in blockingResources)
         {
             //Debug.LogError($"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr");
-            tasks.Add(new GatherResourceTask(ResourceGroup.Wood, 1, blockingResource));
+            constructionTasks.Add(new GatherResourceTask(ResourceGroup.Wood, 1, blockingResource));
         }
 
         //Task az épület megépítésére
-        tasks.Add(new ConstructTask(1, blueprintEntity));
+        constructionTasks.Add(new ConstructTask(1, blueprintEntity));
 
-        SequentialCitizenTask constructionQueue = new SequentialCitizenTask(1, tasks);
-        constructionQueue.Start(taskSubmitter);
+        SequentialCitizenTask constructionQueue = new SequentialCitizenTask(1, constructionTasks);
 
+        FinalizeConstructionTask(constructionQueue, blueprintEntity);
+
+        UpdateBuildingLimits(buildingData, 0, 0, 1);
         return true;
+    }
+
+    private void OnConstructionTaskEnded(ICitizenTask task, TaskResult result)
+    {
+        task.OnTaskEnded -= OnConstructionTaskEnded;
+
+        if (activeConstructions.TryGetValue(task, out BlueprintEntity blueprint))
+        {
+            if (result != TaskResult.Success)
+            {
+                Debug.LogError("Ez nem error, csak jelzés, hogy volt olyan épület aminek Failed lett a ConstructionQueue-ja");
+                UpdateBuildingLimits(blueprint.buildingDataSO, 0, 0, -1);
+                gridSystem.RemoveBlueprint(blueprint);
+            }
+            activeConstructions.Remove(task);
+        }
+    }
+
+    private void FinalizeConstructionTask(ICitizenTask task, BlueprintEntity blueprint)
+    {
+        task.OnTaskEnded += OnConstructionTaskEnded;
+        task.Start(taskSubmitter);
+        activeConstructions[task] = blueprint;
+    }
+
+    private void BuildingLimitChanged(BuildingDataSO buildingData, int amount)
+    {
+        if(buildingsLimits.TryGetValue(buildingData, out BuildingCounts value))
+        {
+            UpdateBuildingLimits(buildingData, amount, 0, 0);
+        }
+        else
+        {
+            buildingsLimits[buildingData] = new BuildingCounts { Count = 0, Pending = 0, Max = amount };
+            Debug.Log($"Building Limits: {buildingData.BuildingName} - Max: {buildingsLimits[buildingData].Max} - Current: {buildingsLimits[buildingData].Count} - Pending: {buildingsLimits[buildingData].Pending}");
+        }
     }
 
     private void FinalizeBuilding(BuildingDataSO buildingData, Vector2Int startPos)
@@ -92,6 +168,8 @@ public class BuildingManager
 
         gridSystem.AddEntity(startPos.x, startPos.y, newBuilding);
         territoryVisualizer.UpdateTerritory(civID, startPos, buildingData.TerritoryRadius, civColor, newBuilding.Width, newBuilding.Height);
+
+        UpdateBuildingLimits(buildingData, 0, 1, -1);
     }
 
     private bool CanPlaceBuilding(BuildingDataSO buildingData, Vector2Int startPos)
@@ -104,12 +182,14 @@ public class BuildingManager
         buildingRegistry.Dispose();
         LocalEvents.BuildingDestroyed -= BuildingDestroyed;
         LocalEvents.BlueprintCreated -= OnBlueprintCompleted;
+        LocalEvents.Research.NumberOfMaxBuildingsChanged -= BuildingLimitChanged;
     }
 
     private void BuildingDestroyed(BuildingEntity destroyedBuilding)
     {
         buildings.Remove(destroyedBuilding);
         gridSystem.RemoveEntity(destroyedBuilding);
+        UpdateBuildingLimits(destroyedBuilding.BuildingData, 0, -1, 0);
     }
 
     private void OnBlueprintCompleted(BlueprintEntity blueprintEntity)

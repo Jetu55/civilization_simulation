@@ -32,7 +32,6 @@ public class BuildingVisualizer : MonoBehaviour
     {
         if(entity is BuildingEntity building)
         {
-            Debug.Log("TE HYÁNSZRTO HÍVODSZ MEG????????????????????????????????????????");
             Vector3 worldPos = new Vector3(building.Position.x * gridSize, 0, building.Position.y * gridSize);
             GameObject buildingGO = Instantiate(building.BuildingData.Prefab, worldPos, Quaternion.identity);
 

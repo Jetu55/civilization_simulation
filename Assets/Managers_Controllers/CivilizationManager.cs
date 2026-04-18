@@ -46,14 +46,14 @@ public class CivilizationManager : MonoBehaviour
 
         territoryVisualizer.Init(gridSystem, gridSize);
         //civEvents.OnSettlementFounded += OnSettlementFounded;
-
-        //lefoglaljuk a neutrális ID-t, hogy a többi civ ne kaphassa meg
-        byte id;
-        idProvider.TryGetID(out id);
     }
 
     private void Start()
     {
+        //lefoglaljuk a neutrális ID-t, hogy a többi civ ne kaphassa meg
+        byte id;
+        idProvider.TryGetID(out id);
+
         for (int i = 0; i < civilizationCount; i++)
         {
             CreateCivilization();
@@ -94,7 +94,7 @@ public class CivilizationManager : MonoBehaviour
             return;
         }
         LocalCivilizationEvents localCivEvents = new LocalCivilizationEvents();
-        BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, civEvents);
+        BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, localCivEvents);
         Civilization civ = new Civilization(ID, race, gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry, territoryVisualizer, initialPopulation, localCivEvents);
         civilizations.Add(civ);
     }
