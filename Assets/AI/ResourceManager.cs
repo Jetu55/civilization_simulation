@@ -125,6 +125,37 @@ public class ResourceManager : IDisposable, IResourceManager
         return removed;
     }
 
+    public void RemoveResources(List<ResourceCost> costs)
+    {
+        foreach (ResourceCost cost in costs)
+        {
+            RemoveResource(cost.Type, cost.Cost);
+        }
+    }
+
+    public void AddResources(List<ResourceCost> costs)
+    {
+        foreach (ResourceCost cost in costs)
+        {
+            AddResource(cost.Type, cost.Cost);
+        }
+    }
+
+    public bool HaveEnoughResourceFor(BuildingDataSO building)
+    {
+        foreach (ResourceCost cost in building.ResourceCosts)
+        {
+            if(GlobalResources.TryGetValue(cost.Type, out ResourceStats value))
+            {
+                if(value.Stored < cost.Cost)
+                {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     private void OnResourceChanged(ResourceGroup resGroup, float amount)
     {
         if (!GlobalResources.TryGetValue(resGroup, out ResourceStats stats))

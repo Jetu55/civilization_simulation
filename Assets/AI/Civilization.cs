@@ -29,11 +29,16 @@ public class Civilization : IDisposable
         //TESTGatherSequentialResource();
         //TESTGatherSequentialResource();
 
-        CivilizationContext civContext = new CivilizationContext(Color.red, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager, ResourceManager);
+        BuildingService buildingService = new BuildingService();
+
+        CivilizationContext civContext = new CivilizationContext(Color.red, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager, ResourceManager, buildingService);
         
         Data = new CivilizationData(Color.red, id, citizenRaceSO);
         Citizens = new CitizenManager(civContext);
         Buildings = new BuildingManager(civContext, buildingRegistry, territoryVisualizer);
+
+        buildingService.Init(ResourceManager, buildingRegistry, Buildings);
+
         LocalEvents = localCivEvents;
 
         Vector2Int startPos = new Vector2Int(50, 50);

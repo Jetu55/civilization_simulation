@@ -16,9 +16,6 @@ MonoBehaviour:
   prefab: {fileID: 3960019597042338175, guid: e9242b22aa5aa164bb1200aa61a18405, type: 3}
   services:
   - {fileID: 11400000, guid: 6a824fdd1b2ef874a86d3a81dca8a1d3, type: 2}
-  resourceCosts:
-  - Type: 0
-    Cost: 45
   width: 2
   height: 2
   lockRadius: 1

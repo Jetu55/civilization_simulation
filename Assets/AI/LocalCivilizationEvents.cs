@@ -48,4 +48,11 @@ public class LocalCivilizationEvents
             BuildingUnlocked?.Invoke(building);
         }
     }
+
+    //Civilization Requests and control events
+    public RequestsAndControlEvents Requests = new RequestsAndControlEvents();
+
+    public class RequestsAndControlEvents
+    {
+    }
 }

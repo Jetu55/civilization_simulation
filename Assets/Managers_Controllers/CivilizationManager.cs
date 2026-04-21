@@ -57,10 +57,12 @@ public class CivilizationManager : MonoBehaviour
         for (int i = 0; i < civilizationCount; i++)
         {
             CreateCivilization();
+            /*
             civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(25, 75));
             civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(75, 75));
             civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(90, 110));
             civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(100, 110));
+            */
         }
     }
 

@@ -81,11 +81,9 @@ public class BuildingManager
         Debug.Log($"Building Limits: {buildingData.BuildingName} - Max: {buildingsLimits[buildingData].Max} - Current: {buildingsLimits[buildingData].Count} - Pending: {buildingsLimits[buildingData].Pending}");
     }
 
-    public bool PlaceBuilding(BuildingType service, Vector2Int startPos)
+    public bool PlaceBuilding(BuildingDataSO buildingData, Vector2Int startPos, out ICitizenTask task)
     {
-        //Van-e a kért szolgáltatást biztosító épület
-        if (!buildingRegistry.TryGetBuilding(service, out BuildingDataSO buildingData)) return false;
-
+        task = null;
         //Letehető-e az épület a kért helyre
         if (!CanPlaceBuilding(buildingData, startPos)) return false;
 
@@ -121,6 +119,14 @@ public class BuildingManager
         FinalizeConstructionTask(constructionQueue, blueprintEntity);
 
         UpdateBuildingLimits(buildingData, 0, 0, 1);
+        task = constructionQueue;
+        return true;
+    }
+
+    public bool TryGetPlace(BuildingDataSO building, out Vector2Int pos)
+    {
+        //TODO
+        pos = Vector2Int.zero;
         return true;
     }
 
