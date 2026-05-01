@@ -18,13 +18,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b5cc1fa628d2be748b6aa074a63b7ddf, type: 2}
   resourceCosts:
   - Type: 0
-    Cost: 200
-  - Type: 1
-    Cost: 25
+    Cost: 20
   - Type: 2
-    Cost: 75
-  width: 4
-  height: 4
+    Cost: 10
+  width: 2
+  height: 2
   lockRadius: 1
   territoryRadius: 16
   baseMaxBuilding: 3

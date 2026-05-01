@@ -49,6 +49,10 @@ public class LocalCivilizationEvents
 
         public event Action<ResourceGroup> InsufficientResource;
         public void InvokeInsufficientResource(ResourceGroup resGroup) => InsufficientResource?.Invoke(resGroup);
+
+
+        public event Action ExpanderRequired;
+        public void InvokeExpanderRequired() => ExpanderRequired?.Invoke();
     }
 
     //Citizen events

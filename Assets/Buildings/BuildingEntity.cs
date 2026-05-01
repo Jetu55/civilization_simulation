@@ -17,6 +17,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
     public byte OwnerID { get; private set; }
     public IEnumerable<BuildingType> ModuleTypes => modules.Keys;
     public int TerritoryRadius => BuildingData.TerritoryRadius;
+    public bool IsTerritoryExpander => BuildingData.IsTerritoryExpander;
 
     //will be false when entity gets hp attribute
     public bool IsValid => true;

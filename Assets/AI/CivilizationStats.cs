@@ -1,8 +1,10 @@
 using System;
+using UnityEngine;
 
 public class CivilizationStats : IDisposable
 {
     public int CitizenCount { get; private set; }
+    public int Expansions { get; private set; }
 
     private readonly CivilizationBaseNeedsSO baseNeeds;
     private readonly LocalCivilizationEvents localEvents;
@@ -26,6 +28,7 @@ public class CivilizationStats : IDisposable
     }
 
     public float RequiredStorageCapacity => CitizenCount * baseNeeds.StorageCapacityPerCitizen;
+    public int RequiredExpansion => Mathf.FloorToInt(CitizenCount / baseNeeds.CitizenPerTerritoryExpansion);
 
     private void OnCitizenAdded(CitizenEntity entity)
     {

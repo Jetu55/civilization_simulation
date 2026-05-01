@@ -4,22 +4,19 @@ using UnityEngine;
 public class ConstructionOrchestrator
 {
     private ResourceManager resourceManager;
-    private BuildingRegistry registry;
     private BuildingManager buildingManager;
 
     private bool initialized = false;
 
     private Dictionary<ICitizenTask, BuildingDataSO> activeConstructions = new Dictionary<ICitizenTask, BuildingDataSO>();
 
-    public void Init(ResourceManager resourceManager, BuildingRegistry registry, BuildingManager buildingManager)
+    public void Init(ResourceManager resourceManager, BuildingManager buildingManager)
     {
         if (resourceManager == null) throw new NullReferenceException(nameof(resourceManager));
-        if (registry == null) throw new NullReferenceException(nameof(registry));
         if (buildingManager == null) throw new NullReferenceException(nameof(buildingManager));
 
         this.buildingManager = buildingManager;
         this.resourceManager = resourceManager;
-        this.registry = registry;
 
         initialized = true;
     }

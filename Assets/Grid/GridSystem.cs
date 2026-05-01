@@ -16,6 +16,7 @@ public class GridSystem : IDisposable
     private readonly ILogger logger;
     private readonly IntIDProvider idProvider = new IntIDProvider();
 
+    const int TERRITORY_EXPANDER_EXTRA_RANGE = 10;
 
     public GridSystem(int width, int height, GridEvents gridEvent, float gridSize, ILogger logger, List<BiomeDataSO> biomeList)
     {
@@ -230,7 +231,7 @@ public class GridSystem : IDisposable
         int maxLockX = maxX + lockRadius;
         int maxLockZ = maxZ + lockRadius;
 
-        //check if lock bounds are within the grid system
+        //check if lock bounds are within the grid system (this also ensures that the building is within the gridsystem)
         if (minLockX < 0 || minLockZ < 0 || maxLockX > Width || maxLockZ > Height) return false;
         //Debug.LogWarning($"Minx: {minX}, maxX: {maxX}, minZ: {minZ}, maxZ: {maxZ}");
         for (int i = minX; i < maxX; i++)

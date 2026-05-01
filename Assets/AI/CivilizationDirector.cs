@@ -21,12 +21,14 @@ public class CivilizationDirector : IDisposable
 
         localEvents.Signals.InsufficientResource += OnInsufficientResource;
         localEvents.Signals.StorageCapacityInsufficient += OnResourceStorageCapacityInsufficient;
+        localEvents.Signals.ExpanderRequired += OnExpanderRequired;
     }
 
     public void Dispose()
     {
         localEvents.Signals.InsufficientResource -= OnInsufficientResource;
         localEvents.Signals.StorageCapacityInsufficient -= OnResourceStorageCapacityInsufficient;
+        localEvents.Signals.ExpanderRequired -= OnExpanderRequired;
     }
 
     public void AddMonitor(IMonitor monitor)
@@ -49,6 +51,12 @@ public class CivilizationDirector : IDisposable
 
     private void OnResourceStorageCapacityInsufficient()
     {
-        bool success = constructionOrchestrator.TryConstruct(BuildingType.Storage, out ICitizenTask task);
+        constructionOrchestrator.TryConstruct(BuildingType.Storage, out ICitizenTask task);
+    }
+
+    private void OnExpanderRequired()
+    {
+        Debug.LogError("sdfsdf");
+        constructionOrchestrator.TryConstruct(BuildingType.SettlementBuilding, out ICitizenTask task);
     }
 }

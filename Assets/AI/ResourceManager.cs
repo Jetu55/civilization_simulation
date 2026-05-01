@@ -132,7 +132,6 @@ public class ResourceManager : IDisposable, IResourceManager
             return;
         }
         stats.Max += amount;
-        Debug.LogError(amount);
         Log();
     }
 

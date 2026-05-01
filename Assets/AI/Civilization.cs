@@ -42,11 +42,11 @@ public class Civilization : IDisposable
         Citizens = new CitizenManager(civContext);
         Buildings = new BuildingManager(civContext, buildingRegistry, territoryVisualizer);
 
-        constructionOrchestrator.Init(ResourceManager, buildingRegistry, Buildings);
+        constructionOrchestrator.Init(ResourceManager, Buildings);
 
         LocalEvents = localCivEvents;
 
-        Vector2Int startPos = new Vector2Int(50 + (id-1) * 45, 50 + (id-1) * 45);
+        Vector2Int startPos = new Vector2Int(80 + (id-1) * 45, 80 + (id-1) * 45);
         //Vector2Int startPos = new Vector2Int(Random.Range(50, gridSystem.Width - 50), Random.Range(50, gridSystem.Height - 50));
         //Buildings.PlaceBuilding(BuildingType.MainBuilding, startPos);
         
@@ -68,11 +68,13 @@ public class Civilization : IDisposable
         //monitors
         ResourceMonitor resourceMonitor = new ResourceMonitor(ResourceManager, LocalEvents);
         ResourceStorageMonitor resourceStorageMonitor = new ResourceStorageMonitor(ResourceManager, LocalEvents, stats);
+        ExpansionMonitor expansionMonitor = new ExpansionMonitor(stats, Buildings, LocalEvents);
         //monitors end
 
         Director = new CivilizationDirector(LocalEvents, resourceCollectionExecutor, constructionOrchestrator);
         Director.AddMonitor(resourceMonitor);
         Director.AddMonitor(resourceStorageMonitor);
+        Director.AddMonitor(expansionMonitor);
     }
 
     public void UpdateCivilization()

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public interface IGridEntity : IExecutable
+public interface IGridEntity : IExecutableEntity
 {
     public bool IsWalkable { get; }
     public int Width { get; }
@@ -14,6 +14,7 @@ public interface IGridEntity : IExecutable
 public interface ITerritory
 {
     public int TerritoryRadius { get; }
+    public bool IsTerritoryExpander { get; }
     public byte OwnerID { get; }
 }
 
@@ -22,7 +23,7 @@ public interface ILockGrid
     public int LockRadius { get; } //the radius around the entity that should be locked from building on it
 }
 
-public interface IExecutable
+public interface IExecutableEntity
 {
     public void Execute(CitizenEntity citizen);
 }

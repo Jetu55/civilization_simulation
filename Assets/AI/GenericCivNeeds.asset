@@ -12,5 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1a990f42f8c753646b5d1acb2460a5b2, type: 3}
   m_Name: GenericCivNeeds
   m_EditorClassIdentifier: 
-  storageCapacityPerCitizen: 10
+  citizenPerTerritoryExpansion: 4
+  storageCapacityPerCitizen: 1
   healingCapacityPerCitizen: 1

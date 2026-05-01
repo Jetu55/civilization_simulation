@@ -21,6 +21,7 @@ public class BuildingManager
     private readonly Dictionary<BuildingDataSO, BuildingCounts> buildingsLimits = new Dictionary<BuildingDataSO, BuildingCounts>();
     private readonly Dictionary<ICitizenTask, BlueprintEntity> activeConstructions = new Dictionary<ICitizenTask, BlueprintEntity>();
 
+    const int TERRITORY_EXPANDER_EXTRA_RANGE = 10;
     private struct BuildingCounts
     {
         public int Count;
@@ -143,13 +144,14 @@ public class BuildingManager
 
     public bool TryGetPlace(BuildingDataSO building, out Vector2Int pos)
     {
-        foreach (BuildingEntity expander in buildings.Where(b => b.TerritoryRadius > 0))
+        foreach (BuildingEntity expander in buildings.Where(b => b.IsTerritoryExpander))
         {
-            int minX = Mathf.Max(expander.Position.x - expander.TerritoryRadius, 0);
-            int minZ = Mathf.Max(expander.Position.y - expander.TerritoryRadius, 0);
+            int extraRange = building.IsTerritoryExpander ? TERRITORY_EXPANDER_EXTRA_RANGE : 0;
+            int minX = Mathf.Max(expander.Position.x - expander.TerritoryRadius - extraRange, 0);
+            int minZ = Mathf.Max(expander.Position.y - expander.TerritoryRadius - extraRange, 0);
 
-            int offsetWidth = expander.TerritoryRadius + expander.Width - building.Width;
-            int offsetHeight = expander.TerritoryRadius + expander.Height - building.Height;
+            int offsetWidth = expander.TerritoryRadius + expander.Width - building.Width + extraRange;
+            int offsetHeight = expander.TerritoryRadius + expander.Height - building.Height + extraRange;
 
             int maxX = Mathf.Min(expander.Position.x + offsetWidth, gridSystem.Width);
             int maxZ = Mathf.Min(expander.Position.y + offsetHeight, gridSystem.Height);
@@ -223,7 +225,7 @@ public class BuildingManager
 
     private bool CanPlaceBuilding(BuildingDataSO buildingData, Vector2Int startPos)
     {
-        return gridSystem.CanPlaceEntity(startPos.x, startPos.y, buildingData.Width, buildingData.Height, buildingData.LockRadius, civID);
+        return CanPlaceBuilding(buildingData, startPos.x, startPos.y);
     }
 
     private bool CanPlaceBuilding(BuildingDataSO buildingData, int x, int z)
@@ -250,6 +252,16 @@ public class BuildingManager
     {
         gridSystem.RemoveBlueprint(blueprintEntity);
         FinalizeBuilding(blueprintEntity.buildingDataSO, blueprintEntity.Position);
+    }
+
+    public int CurrentTerritoryExpanders()
+    {
+        //Megépített összes épület ami növeli a territoryt
+        int count = buildings.Where(b => b.IsTerritoryExpander).Count();
+        //A jelenleg építés alatt lévő terület növelők
+        count += activeConstructions.Where(kvp => kvp.Value.IsTerritoryExpander).Count();
+        //kivonjuk a főépületet
+        return count - 1;
     }
 
     public void TestRemoveBuilding()

@@ -13,6 +13,8 @@ public class BlueprintEntity : IGridEntity, ILockGrid
 
     public bool IsValid => !IsCompleted;
     public bool IsCompleted => currentWork >= requiredWork;
+    public int TerritoryRadius => buildingDataSO.TerritoryRadius;
+    public bool IsTerritoryExpander => buildingDataSO.IsTerritoryExpander;
 
     private float requiredWork;
     private float currentWork;
