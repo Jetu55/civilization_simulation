@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using System;
@@ -24,18 +23,20 @@ public class CivilizationManager : MonoBehaviour
     private float gridSize;
     private SpatialEntityRegistry entityRegistry;
     private IPathFinding pathFinding;
+    private ILogger logger;
     private Transform civParentHolder;
 
     public List<Civilization> Civilizations => civilizations;
 
     public void Init(GridSystem gridSystem, GridEvents gridEvents, float gridSize,
-        SpatialEntityRegistry entityRegistry, IPathFinding pathFinding, Transform civParentHolder)
+        SpatialEntityRegistry entityRegistry, IPathFinding pathFinding, Transform civParentHolder, ILogger logger)
     {
         if (gridSystem == null) throw new ArgumentNullException(nameof(gridSystem));
         if (gridEvents == null) throw new ArgumentNullException(nameof(gridEvents));
         if (entityRegistry == null) throw new ArgumentNullException(nameof(entityRegistry));
         if (pathFinding == null) throw new ArgumentNullException(nameof(pathFinding));
         if (civParentHolder == null) throw new ArgumentNullException(nameof(civParentHolder));
+        if (logger == null) throw new ArgumentNullException(nameof(logger));
 
         this.gridSystem = gridSystem;
         this.gridEvents = gridEvents;
@@ -43,6 +44,7 @@ public class CivilizationManager : MonoBehaviour
         this.entityRegistry = entityRegistry;
         this.pathFinding = pathFinding;
         this.civParentHolder = civParentHolder;
+        this.logger = logger;
 
         territoryVisualizer.Init(gridSystem, gridSize);
         //civEvents.OnSettlementFounded += OnSettlementFounded;
@@ -57,12 +59,14 @@ public class CivilizationManager : MonoBehaviour
         for (int i = 0; i < civilizationCount; i++)
         {
             CreateCivilization();
-            /*
-            civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(25, 75));
-            civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(75, 75));
-            civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(90, 110));
-            civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(100, 110));
-            */
+        }
+
+        for (int i = 0; i < civilizationCount; i++)
+        {
+            
+            //civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(25, 75));
+            //civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(90, 110));
+            //civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(100, 110));
         }
     }
 
@@ -82,7 +86,7 @@ public class CivilizationManager : MonoBehaviour
         {
             //call faction.Update
             civilization.Citizens.UpdateCitizens();
-            //civilization.ResourceManager.UpdateManager();
+            civilization.UpdateCivilization();
             //if (Time.frameCount % 1000 == 0) civilization.Buildings.TestRemoveBuilding();
         }
     }
@@ -97,7 +101,7 @@ public class CivilizationManager : MonoBehaviour
         }
         LocalCivilizationEvents localCivEvents = new LocalCivilizationEvents();
         BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, localCivEvents);
-        Civilization civ = new Civilization(ID, race, gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry, territoryVisualizer, initialPopulation, localCivEvents);
+        Civilization civ = new Civilization(ID, race, gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry, territoryVisualizer, initialPopulation, localCivEvents, logger);
         civilizations.Add(civ);
     }
 }

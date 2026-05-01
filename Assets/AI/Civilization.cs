@@ -11,14 +11,17 @@ public class Civilization : IDisposable
     public BuildingManager Buildings { get; set; }
     public ResourceManager ResourceManager { get; set; }
     public LocalCivilizationEvents LocalEvents { get; private set; }
+    public CivilizationDirector Director { get; private set; }
 
     public Civilization(byte id, CitizenRaceSO citizenRaceSO, GridSystem gridSystem,
         SpatialEntityRegistry entityRegistry, float gridSize, GridEvents gridEvents,
         IPathFinding pathFinding, BuildingRegistry buildingRegistry, TerritoryVisualizer territoryVisualizer, float initialPopulation,
-        LocalCivilizationEvents localCivEvents)
+        LocalCivilizationEvents localCivEvents, ILogger logger)
     {
+        ConstructionOrchestrator constructionOrchestrator = new ConstructionOrchestrator();
         TaskManager = new TaskManager();
-        ResourceManager = new ResourceManager(localCivEvents, TaskManager, id);
+        ResourceManager = new ResourceManager(localCivEvents, id);
+
         //TaskManager.AddCitizenTask(new GatherResourceTask(ResourceGroup.Wood, 0));
         //TESTGatherSequentialResource();
         //TESTGatherSequentialResource();
@@ -29,19 +32,18 @@ public class Civilization : IDisposable
         //TESTGatherSequentialResource();
         //TESTGatherSequentialResource();
 
-        BuildingService buildingService = new BuildingService();
 
-        CivilizationContext civContext = new CivilizationContext(Color.red, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager, ResourceManager, buildingService);
+        CivilizationContext civContext = new CivilizationContext(Color.red, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager, ResourceManager, logger);
         
         Data = new CivilizationData(Color.red, id, citizenRaceSO);
         Citizens = new CitizenManager(civContext);
         Buildings = new BuildingManager(civContext, buildingRegistry, territoryVisualizer);
 
-        buildingService.Init(ResourceManager, buildingRegistry, Buildings);
+        constructionOrchestrator.Init(ResourceManager, buildingRegistry, Buildings);
 
         LocalEvents = localCivEvents;
 
-        Vector2Int startPos = new Vector2Int(50, 50);
+        Vector2Int startPos = new Vector2Int(50 + (id-1) * 45, 50 + (id-1) * 45);
         //Vector2Int startPos = new Vector2Int(Random.Range(50, gridSystem.Width - 50), Random.Range(50, gridSystem.Height - 50));
         //Buildings.PlaceBuilding(BuildingType.MainBuilding, startPos);
         
@@ -51,12 +53,35 @@ public class Civilization : IDisposable
         }
 
         SpawnInitialPopulation(startPos, this, initialPopulation);
+
+        //TEST
+        //constructionOrchestrator.TryConstruct(BuildingType.SettlementBuilding, out var rask);
+
+        //executors
+        ResourceCollectionExecutor resourceCollectionExecutor = new ResourceCollectionExecutor(ResourceManager, TaskManager);
+
+        //executors end
+
+        //monitors
+        ResourceMonitor resourceMonitor = new ResourceMonitor(ResourceManager, LocalEvents);
+
+        //monitors end
+
+        Director = new CivilizationDirector(LocalEvents, resourceCollectionExecutor);
+        Director.AddMonitor(resourceMonitor);
+    }
+
+    public void UpdateCivilization()
+    {
+        Director.RunMonitors();
+        //resourceCollectionService.RunService();
     }
 
     public void Dispose()
     {
         Buildings.Destroy();
         ResourceManager.Dispose();
+        Director.Dispose();
     }
 
     private void SpawnInitialPopulation(Vector2Int position, Civilization civilization, float initialPopulation)

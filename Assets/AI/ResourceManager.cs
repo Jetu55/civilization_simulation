@@ -5,92 +5,29 @@ using UnityEngine;
 public class ResourceManager : IDisposable, IResourceManager
 {
     public Dictionary<ResourceGroup, ResourceStats> GlobalResources { get; private set; } = new Dictionary<ResourceGroup, ResourceStats>();
-    private readonly Dictionary<ICitizenTask, TaskData> pendingRequests = new Dictionary<ICitizenTask, TaskData>();
 
     public class ResourceStats
     {
-        public float Stored;
-        public float Income;
-        public float Consumption;
-        public float Max;
-        public float Pending;
-    }
-
-    private struct TaskData
-    {
-        public ResourceGroup ResGroup;
-        public float Pending;
+        public float Stored; //currently in storage
+        public float Income; //how much is earned per second
+        public float Consumption; //how much is consumed per second
+        public float Max; //maximum capacity
+        public float Pending; //currently anticipated resources that are on the way to the storage
+        public float PendingMax; //anticipated maximum capacity with the storages currently under contruction
     }
 
     private LocalCivilizationEvents localCivEvents;
-    private ITaskSubmitter submitter;
     private byte id;
 
-    public ResourceManager(LocalCivilizationEvents civEvents, ITaskSubmitter submitter, byte Id)
+    public ResourceManager(LocalCivilizationEvents civEvents, byte Id)
     {
         localCivEvents = civEvents;
-        this.submitter = submitter;
         localCivEvents.ResourceChanged += OnResourceChanged;
         localCivEvents.ResourceStorageChanged += OnResourceStorageChanged;
         id = Id;
         foreach (ResourceGroup group in Enum.GetValues(typeof(ResourceGroup)))
         {
             GlobalResources[group] = new ResourceStats { Stored = 0, Income = 0, Consumption = 0, Max = 0, Pending = 0 };
-        }
-    }
-
-    public void UpdateManager()
-    {
-        foreach (var kvp in GlobalResources)
-        {
-            float max = kvp.Value.Max;
-            float emptySpace = max - (kvp.Value.Pending + kvp.Value.Stored);
-            while(emptySpace > 0)
-            {
-                int priority = 1;
-                if (emptySpace > max * 0.95f)
-                {
-                    priority = 34;
-                }
-                else if (emptySpace > max * 0.75f)
-                {
-                    priority = 21;
-                }
-                else if (emptySpace > max * 0.5f)
-                {
-                    priority = 8;
-                }
-                else if (emptySpace > max * 0.25f)
-                {
-                    priority = 3;
-                }
-                GatherResourceTask task = new GatherResourceTask(kvp.Key, priority);
-
-                float pendingAmount = 10; //ide később majd a citizenek átlagából számított szám kell
-
-                SubmitNewRequest(task, kvp.Key, pendingAmount);
-                kvp.Value.Pending += pendingAmount;
-                emptySpace -= pendingAmount;
-            }
-        }
-    }
-
-    private void SubmitNewRequest(ICitizenTask task, ResourceGroup resGroup, float pendingAmount)
-    {
-        task.OnTaskEnded += OnRequestEnded;
-        TaskData newTaskData = new TaskData { ResGroup = resGroup, Pending = pendingAmount };
-        pendingRequests[task] = newTaskData;
-        task.Start(submitter);
-    }
-    
-    private void OnRequestEnded(ICitizenTask task, TaskResult result)
-    {
-        task.OnTaskEnded -= OnRequestEnded;
-        if(pendingRequests.TryGetValue(task, out TaskData value))
-        {
-            //Akárhogy ér véget a task, a pendinget ki kell szedni
-            GlobalResources[value.ResGroup].Pending -= value.Pending;
-            pendingRequests.Remove(task);
         }
     }
 
@@ -141,6 +78,21 @@ public class ResourceManager : IDisposable, IResourceManager
         }
     }
 
+    public void AddResourceToPending(ResourceGroup resGroup, float amount)
+    {
+        if (GlobalResources.TryGetValue(resGroup, out ResourceStats stats))
+        {
+            stats.Pending += amount;
+        }
+    }
+    public void RemoveResourceFromPending(ResourceGroup resGroup, float amount)
+    {
+        if (GlobalResources.TryGetValue(resGroup, out ResourceStats stats))
+        {
+            stats.Pending -= amount;
+        }
+    }
+
     public bool HaveEnoughResourceFor(BuildingDataSO building)
     {
         foreach (ResourceCost cost in building.ResourceCosts)
@@ -183,7 +135,7 @@ public class ResourceManager : IDisposable, IResourceManager
         string log = $"Id: {id} ";
         foreach (var kvp in GlobalResources)
         {
-            log += $"{kvp.Key}: {kvp.Value.Stored} / {kvp.Value.Max}, ";
+            log += $"{kvp.Key}: {kvp.Value.Stored} (P:{kvp.Value.Pending}) / {kvp.Value.Max}, ";
         }
         Debug.Log(log);
     }

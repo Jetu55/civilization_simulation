@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-public class BuildingService
+public class ConstructionOrchestrator
 {
     private ResourceManager resourceManager;
     private BuildingRegistry registry;

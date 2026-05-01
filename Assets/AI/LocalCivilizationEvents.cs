@@ -49,10 +49,22 @@ public class LocalCivilizationEvents
         }
     }
 
-    //Civilization Requests and control events
-    public RequestsAndControlEvents Requests = new RequestsAndControlEvents();
+    //Internal civilization signals
+    public SignalEvents Signals = new SignalEvents();
 
-    public class RequestsAndControlEvents
+    public class SignalEvents
     {
+        public event Action StorageCapacityInsufficient;
+        public void InvokeStorageCapacityInsufficient()
+        {
+            StorageCapacityInsufficient?.Invoke();
+        }
+
+        public event Action<ResourceGroup> InsufficientResource;
+
+        public void InvokeInsufficientResource(ResourceGroup resGroup)
+        {
+            InsufficientResource?.Invoke(resGroup);
+        }
     }
 }

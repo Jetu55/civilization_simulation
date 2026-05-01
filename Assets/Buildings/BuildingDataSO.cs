@@ -9,8 +9,9 @@ public class BuildingDataSO : ScriptableObject
     [SerializeField] private GameObject prefab;
 
     [SerializeField] private List<BuildingServiceDataSO> services = new List<BuildingServiceDataSO>();
-    
-    public List<ResourceCost> ResourceCosts { get; private set; }
+    [SerializeField] private List<ResourceCost> resourceCosts = new List<ResourceCost>();
+
+    public List<ResourceCost> ResourceCosts => resourceCosts;
 
     [Header("Grid Dimensions")]
     [SerializeField] private int width;

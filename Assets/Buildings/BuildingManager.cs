@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using System;
+using System.Linq;
 
 public class BuildingManager
 {
@@ -125,9 +126,32 @@ public class BuildingManager
 
     public bool TryGetPlace(BuildingDataSO building, out Vector2Int pos)
     {
-        //TODO
-        pos = Vector2Int.zero;
-        return true;
+        foreach (BuildingEntity expander in buildings.Where(b => b.TerritoryRadius > 0))
+        {
+            int minX = Mathf.Max(expander.Position.x - expander.TerritoryRadius, 0);
+            int minZ = Mathf.Max(expander.Position.y - expander.TerritoryRadius, 0);
+
+            int offsetWidth = expander.TerritoryRadius + expander.Width - building.Width;
+            int offsetHeight = expander.TerritoryRadius + expander.Height - building.Height;
+
+            int maxX = Mathf.Min(expander.Position.x + offsetWidth, gridSystem.Width);
+            int maxZ = Mathf.Min(expander.Position.y + offsetHeight, gridSystem.Height);
+
+            for (int x = minX; x < maxX; x++)
+            {
+                for (int z = minZ; z < maxZ; z++)
+                {
+                    if (CanPlaceBuilding(building, x, z))
+                    {
+                        pos = new Vector2Int(x, z);
+                        return true;
+                    }
+                }
+            }
+        }
+
+        pos = new Vector2Int(-10,-10);
+        return false;
     }
 
     private void OnConstructionTaskEnded(ICitizenTask task, TaskResult result)
@@ -181,6 +205,11 @@ public class BuildingManager
     private bool CanPlaceBuilding(BuildingDataSO buildingData, Vector2Int startPos)
     {
         return gridSystem.CanPlaceEntity(startPos.x, startPos.y, buildingData.Width, buildingData.Height, buildingData.LockRadius, civID);
+    }
+
+    private bool CanPlaceBuilding(BuildingDataSO buildingData, int x, int z)
+    {
+        return gridSystem.CanPlaceEntity(x, z, buildingData.Width, buildingData.Height, buildingData.LockRadius, civID);
     }
 
     public void Destroy()

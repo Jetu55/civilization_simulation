@@ -26,7 +26,7 @@ public class GameManager : MonoBehaviour
         IPathFinding pathFinding = new GreedyPathFinding(worldController.GridSystem);
 
         buildingVisualizer.Init(gridEvents, worldController.GridSize);
-        civilizationManager.Init(worldController.GridSystem, gridEvents, worldController.GridSize, registry, pathFinding, civParentHolder);
+        civilizationManager.Init(worldController.GridSystem, gridEvents, worldController.GridSize, registry, pathFinding, civParentHolder, logger);
 
         citizenVisualizer.Init(civilizationManager);
     }

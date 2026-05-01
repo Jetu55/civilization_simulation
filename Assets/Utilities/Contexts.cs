@@ -32,9 +32,9 @@ public class CivilizationContext
     public ITaskSubmitter TaskSubmitter { get; private set; }
     public ITaskProvider TaskProvider { get; private set; }
     public IResourceManager ResourceManager { get; private set; }
-    public BuildingService BuildingService { get; private set; }
+    public ILogger Logger { get; private set; }
 
-    public CivilizationContext(Color color, byte id, CitizenRaceSO raceSO, GridSystem gridSystem, SpatialEntityRegistry spatialEntityRegistry, GridEvents gridEvents, IPathFinding pathFinding, LocalCivilizationEvents localCivilizationEvents, ITaskSubmitter taskSubmitter, ITaskProvider taskProvider, IResourceManager resourceManager, BuildingService buildingService)
+    public CivilizationContext(Color color, byte id, CitizenRaceSO raceSO, GridSystem gridSystem, SpatialEntityRegistry spatialEntityRegistry, GridEvents gridEvents, IPathFinding pathFinding, LocalCivilizationEvents localCivilizationEvents, ITaskSubmitter taskSubmitter, ITaskProvider taskProvider, IResourceManager resourceManager, ILogger logger)
     {
         Color = color;
         ID = id;
@@ -47,7 +47,7 @@ public class CivilizationContext
         TaskSubmitter = taskSubmitter;
         TaskProvider = taskProvider;
         ResourceManager = resourceManager;
-        BuildingService = buildingService;
+        Logger = logger;
     }
 }
 
