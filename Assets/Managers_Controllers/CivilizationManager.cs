@@ -13,6 +13,7 @@ public class CivilizationManager : MonoBehaviour
     [SerializeField] private List<BuildingDataSO> defaultBuildingsList;
 
     [SerializeField] private int civilizationCount;
+    [SerializeField] private CivilizationBaseNeedsSO civBaseNeedsSO;
 
     private List<Civilization> civilizations = new List<Civilization>();
     private GlobalCivilizationEvents civEvents = new GlobalCivilizationEvents();
@@ -101,7 +102,7 @@ public class CivilizationManager : MonoBehaviour
         }
         LocalCivilizationEvents localCivEvents = new LocalCivilizationEvents();
         BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, localCivEvents);
-        Civilization civ = new Civilization(ID, race, gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry, territoryVisualizer, initialPopulation, localCivEvents, logger);
+        Civilization civ = new Civilization(ID, race, gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry, territoryVisualizer, initialPopulation, localCivEvents, logger, civBaseNeedsSO);
         civilizations.Add(civ);
     }
 }

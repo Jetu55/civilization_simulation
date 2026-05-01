@@ -49,4 +49,30 @@ public class BuildingDataSO : ScriptableObject
         score = 0;
         return false;
     }
+
+    public bool TryGetService<T>(out T service) where T : BuildingServiceDataSO
+    {
+        foreach (BuildingServiceDataSO bsd in services)
+        {
+            if(bsd is T matchedService)
+            {
+                service = matchedService;
+                return true;
+            }
+        }
+        service = null;
+        return false;
+    }
+
+    public bool HasBuildingType(BuildingType type)
+    {
+        foreach (BuildingServiceDataSO bsd in services)
+        {
+            if (bsd.ServiceType == type)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 }

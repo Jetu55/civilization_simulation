@@ -1,31 +1,39 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+using System;
 
-public class CivilizationStats
+public class CivilizationStats : IDisposable
 {
     public int CitizenCount { get; private set; }
 
-    private CivilizationBaseNeedsSO baseNeeds;
+    private readonly CivilizationBaseNeedsSO baseNeeds;
+    private readonly LocalCivilizationEvents localEvents;
 
-
-    public CivilizationStats(CivilizationBaseNeedsSO baseNeeds)
+    public CivilizationStats(CivilizationBaseNeedsSO baseNeeds, LocalCivilizationEvents localEvents)
     {
+        if (baseNeeds == null) throw new ArgumentNullException(nameof(baseNeeds));
+        if (localEvents == null) throw new ArgumentNullException(nameof(localEvents));
+
+        this.localEvents = localEvents;
         this.baseNeeds = baseNeeds;
+
+        localEvents.Citizen.CitizenRemoved += OnCitizenRemoved;
+        localEvents.Citizen.CitizenAdded += OnCitizenAdded;
     }
 
-    public float GetRequiredStorageCapacity()
+    public void Dispose()
     {
-        return CitizenCount * baseNeeds.StorageCapacityPerCitizen;
+        localEvents.Citizen.CitizenRemoved -= OnCitizenRemoved;
+        localEvents.Citizen.CitizenAdded -= OnCitizenAdded;
     }
 
-    public void AddCitizen(int i)
+    public float RequiredStorageCapacity => CitizenCount * baseNeeds.StorageCapacityPerCitizen;
+
+    private void OnCitizenAdded(CitizenEntity entity)
     {
-        CitizenCount += i;
+        CitizenCount += 1;
     }
 
-    public void RemoveCitizen(int i)
+    private void OnCitizenRemoved(CitizenEntity entity)
     {
-        CitizenCount -= i;
+        CitizenCount -= 1;
     }
 }

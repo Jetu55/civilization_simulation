@@ -6,21 +6,24 @@ using Random = UnityEngine.Random;
 public class Civilization : IDisposable
 {
     public CivilizationData Data { get; private set; }
-    public CitizenManager Citizens { get; set; }
+    public CitizenManager Citizens { get; private set; }
     public TaskManager TaskManager { get; private set; }
-    public BuildingManager Buildings { get; set; }
-    public ResourceManager ResourceManager { get; set; }
+    public BuildingManager Buildings { get; private set; }
+    public ResourceManager ResourceManager { get; private set; }
     public LocalCivilizationEvents LocalEvents { get; private set; }
     public CivilizationDirector Director { get; private set; }
+    private CivilizationStats stats;
 
     public Civilization(byte id, CitizenRaceSO citizenRaceSO, GridSystem gridSystem,
         SpatialEntityRegistry entityRegistry, float gridSize, GridEvents gridEvents,
         IPathFinding pathFinding, BuildingRegistry buildingRegistry, TerritoryVisualizer territoryVisualizer, float initialPopulation,
-        LocalCivilizationEvents localCivEvents, ILogger logger)
+        LocalCivilizationEvents localCivEvents, ILogger logger, CivilizationBaseNeedsSO baseNeedsSO)
     {
         ConstructionOrchestrator constructionOrchestrator = new ConstructionOrchestrator();
         TaskManager = new TaskManager();
         ResourceManager = new ResourceManager(localCivEvents, id);
+
+        stats = new CivilizationStats(baseNeedsSO, localCivEvents);
 
         //TaskManager.AddCitizenTask(new GatherResourceTask(ResourceGroup.Wood, 0));
         //TESTGatherSequentialResource();
@@ -64,11 +67,12 @@ public class Civilization : IDisposable
 
         //monitors
         ResourceMonitor resourceMonitor = new ResourceMonitor(ResourceManager, LocalEvents);
-
+        ResourceStorageMonitor resourceStorageMonitor = new ResourceStorageMonitor(ResourceManager, LocalEvents, stats);
         //monitors end
 
-        Director = new CivilizationDirector(LocalEvents, resourceCollectionExecutor);
+        Director = new CivilizationDirector(LocalEvents, resourceCollectionExecutor, constructionOrchestrator);
         Director.AddMonitor(resourceMonitor);
+        Director.AddMonitor(resourceStorageMonitor);
     }
 
     public void UpdateCivilization()
@@ -100,7 +104,9 @@ public class Civilization : IDisposable
         {
             Vector3 spawnPos = new Vector3(position.x + Random.Range(-25f, 25f), 0f, position.y + Random.Range(-25f, 25f));
             CitizenEntity newCitizen = new CitizenEntity(civilization.Data.RaceSO, spawnPos, 0);
+            //ezt is lecserélni majd eventesre
             civilization.Citizens.AddCitizen(newCitizen);
+            LocalEvents.Citizen.InvokeCitizenAdded(newCitizen);
         }
     }
 

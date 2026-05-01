@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class ResourceManager : IDisposable, IResourceManager
@@ -24,10 +25,12 @@ public class ResourceManager : IDisposable, IResourceManager
         localCivEvents = civEvents;
         localCivEvents.ResourceChanged += OnResourceChanged;
         localCivEvents.ResourceStorageChanged += OnResourceStorageChanged;
+        localCivEvents.BlueprintPlaced += OnBlueprintPlaced;
+        localCivEvents.BlueprintDestroyed += OnBlueprintDestroyed;
         id = Id;
         foreach (ResourceGroup group in Enum.GetValues(typeof(ResourceGroup)))
         {
-            GlobalResources[group] = new ResourceStats { Stored = 0, Income = 0, Consumption = 0, Max = 0, Pending = 0 };
+            GlobalResources[group] = new ResourceStats { Stored = 0, Income = 0, Consumption = 0, Max = 0, Pending = 0, PendingMax = 0 };
         }
     }
 
@@ -35,6 +38,8 @@ public class ResourceManager : IDisposable, IResourceManager
     {
         localCivEvents.ResourceChanged -= OnResourceChanged;
         localCivEvents.ResourceStorageChanged -= OnResourceStorageChanged;
+        localCivEvents.BlueprintPlaced -= OnBlueprintPlaced;
+        localCivEvents.BlueprintDestroyed -= OnBlueprintDestroyed;
     }
 
     public float AddResource(ResourceGroup resGroup, float amount)
@@ -97,7 +102,7 @@ public class ResourceManager : IDisposable, IResourceManager
     {
         foreach (ResourceCost cost in building.ResourceCosts)
         {
-            if(GlobalResources.TryGetValue(cost.Type, out ResourceStats value))
+            if (GlobalResources.TryGetValue(cost.Type, out ResourceStats value))
             {
                 if(value.Stored < cost.Cost)
                 {
@@ -127,7 +132,30 @@ public class ResourceManager : IDisposable, IResourceManager
             return;
         }
         stats.Max += amount;
+        Debug.LogError(amount);
         Log();
+    }
+
+    private void OnBlueprintPlaced(BlueprintEntity blueprint)
+    {
+        HandleBlueprintPending(blueprint, true);
+    }
+
+    private void OnBlueprintDestroyed(BlueprintEntity blueprint)
+    {
+        HandleBlueprintPending(blueprint, false);
+    }
+
+    private void HandleBlueprintPending(BlueprintEntity blueprint, bool isAdding)
+    {
+        int multiplier = isAdding ? 1 : -1;
+        if (blueprint.buildingDataSO.TryGetService(out StorageServiceDataSO storageService))
+        {
+            for (int i = 0; i < GlobalResources.Count; i++)
+            {
+                GlobalResources.ElementAt(i).Value.PendingMax += (storageService.MaxCapacity * multiplier);
+            }
+        }
     }
 
     private void Log()
@@ -135,7 +163,7 @@ public class ResourceManager : IDisposable, IResourceManager
         string log = $"Id: {id} ";
         foreach (var kvp in GlobalResources)
         {
-            log += $"{kvp.Key}: {kvp.Value.Stored} (P:{kvp.Value.Pending}) / {kvp.Value.Max}, ";
+            log += $"{kvp.Key}: {kvp.Value.Stored} (P:{kvp.Value.Pending}) / {kvp.Value.Max} (P:{kvp.Value.PendingMax}), ";
         }
         Debug.Log(log);
     }

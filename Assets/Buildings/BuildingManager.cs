@@ -6,27 +6,28 @@ using System.Linq;
 public class BuildingManager
 {
     private byte civID;
-    private GridSystem gridSystem;
-    private SpatialEntityRegistry entityRegistry;
-    private BuildingRegistry buildingRegistry;
-    private LocalCivilizationEvents LocalEvents;
+    private readonly GridSystem gridSystem;
+    private readonly BuildingRegistry buildingRegistry;
+    private readonly LocalCivilizationEvents LocalEvents;
 
-    private List<BuildingEntity> buildings = new List<BuildingEntity>();
-    private TerritoryVisualizer territoryVisualizer;
-    private Color civColor;
+    private readonly List<BuildingEntity> buildings = new List<BuildingEntity>();
+    private readonly TerritoryVisualizer territoryVisualizer;
+    private readonly Color civColor;
 
-    private BuildingContext buildingContext;
-    private ITaskSubmitter taskSubmitter;
+    private readonly BuildingContext buildingContext;
+    private readonly ITaskSubmitter taskSubmitter;
 
     public IReadOnlyList<BuildingEntity> Buildings => buildings.AsReadOnly();
-    private Dictionary<BuildingDataSO, BuildingCounts> buildingsLimits = new Dictionary<BuildingDataSO, BuildingCounts>();
-    private Dictionary<ICitizenTask, BlueprintEntity> activeConstructions = new Dictionary<ICitizenTask, BlueprintEntity>();
+    private readonly Dictionary<BuildingDataSO, BuildingCounts> buildingsLimits = new Dictionary<BuildingDataSO, BuildingCounts>();
+    private readonly Dictionary<ICitizenTask, BlueprintEntity> activeConstructions = new Dictionary<ICitizenTask, BlueprintEntity>();
 
     private struct BuildingCounts
     {
         public int Count;
         public int Pending;
         public int Max;
+
+        public readonly bool CanBuild => Max > Count + Pending;
     }
 
     public BuildingManager(CivilizationContext civilizationContext, BuildingRegistry buildingRegistry, TerritoryVisualizer territoryVisualizer)
@@ -38,7 +39,6 @@ public class BuildingManager
 
         civID = civilizationContext.ID;
         gridSystem = civilizationContext.GridSystem;
-        entityRegistry = civilizationContext.SpatialEntityRegistry;
         this.buildingRegistry = buildingRegistry;
         this.territoryVisualizer = territoryVisualizer;
         civColor = civilizationContext.Color;
@@ -54,9 +54,26 @@ public class BuildingManager
         buildingRegistry.InitWithBuildingManager();
     }
 
+    public bool TryGetBuilding(BuildingType type, out BuildingDataSO buildingData)
+    {
+        foreach (BuildingDataSO buildingDataSO in buildingRegistry.GetBuildingsByTypeSortedBestScore(type))
+        {
+            if(buildingsLimits.TryGetValue(buildingDataSO, out BuildingCounts value))
+            {
+                if(value.CanBuild)
+                {
+                    buildingData = buildingDataSO;
+                    return true;
+                }
+            }
+        }
+        buildingData = null;
+        return false;
+    }
+
     public bool ForcePlaceBuilding(BuildingType service, Vector2Int startPos)
     {
-        if (!buildingRegistry.TryGetBuilding(service, out BuildingDataSO buildingData)) return false;
+        if (!TryGetBuilding(service, out BuildingDataSO buildingData)) return false;
 
         if (!CanPlaceBuilding(buildingData, startPos)) return false;
 
@@ -167,6 +184,7 @@ public class BuildingManager
                 gridSystem.RemoveBlueprint(blueprint);
             }
             activeConstructions.Remove(task);
+            LocalEvents.InvokeBlueprintDestroyed(blueprint);
         }
     }
 
@@ -175,6 +193,7 @@ public class BuildingManager
         task.OnTaskEnded += OnConstructionTaskEnded;
         task.Start(taskSubmitter);
         activeConstructions[task] = blueprint;
+        LocalEvents.InvokeBlueprintPlaced(blueprint);
     }
 
     private void BuildingLimitChanged(BuildingDataSO buildingData, int amount)

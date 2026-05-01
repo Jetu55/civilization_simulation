@@ -4,7 +4,7 @@ using UnityEngine;
 public class ResourceMonitor : IMonitor
 {
     private readonly ResourceManager rm;
-    private readonly LocalCivilizationEvents localCivilizationEvents;
+    private readonly LocalCivilizationEvents localEvents;
 
     public ResourceMonitor(ResourceManager rm, LocalCivilizationEvents localCivilizationEvents)
     {
@@ -12,7 +12,7 @@ public class ResourceMonitor : IMonitor
         if (localCivilizationEvents == null) throw new ArgumentNullException(nameof(localCivilizationEvents));
 
         this.rm = rm;
-        this.localCivilizationEvents = localCivilizationEvents;
+        this.localEvents = localCivilizationEvents;
     }
 
     public void Monitor()
@@ -23,7 +23,7 @@ public class ResourceMonitor : IMonitor
             float emptySpace = EmptySpace(max, kvp.Value.Pending, kvp.Value.Stored);
             if(emptySpace > 0)
             {
-                localCivilizationEvents.Signals.InvokeInsufficientResource(kvp.Key);
+                localEvents.Signals.InvokeInsufficientResource(kvp.Key);
             }
         }
     }

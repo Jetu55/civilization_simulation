@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System;
+using System.Linq;
 
 public class BuildingRegistry : IDisposable
 {
@@ -34,6 +35,7 @@ public class BuildingRegistry : IDisposable
         }
     }
 
+    [Obsolete]
     public bool TryGetBuilding(BuildingType type, out BuildingDataSO building)
     {
         building = null;
@@ -50,6 +52,20 @@ public class BuildingRegistry : IDisposable
             }
         }
         return building != null;
+    }
+
+    public List<BuildingDataSO> GetBuildingsByTypeSortedBestScore(BuildingType type)
+    {
+        return unlockedBuildings
+            .Where(b => b.HasBuildingType(type))
+            .Select(b => new
+            {
+                Building = b,
+                Score = b.TryGetServiceScore(type, out float score) ? score : 0f
+            })
+            .OrderByDescending(x => x.Score)
+            .Select(x => x.Building)
+            .ToList();
     }
 
     public void Dispose()
