@@ -61,7 +61,7 @@ public class Civilization : IDisposable
         //constructionOrchestrator.TryConstruct(BuildingType.SettlementBuilding, out var rask);
 
         //executors
-        ResourceCollectionExecutor resourceCollectionExecutor = new ResourceCollectionExecutor(ResourceManager, TaskManager, civStats);
+        ResourceCollectionExecutor resourceCollectionExecutor = new ResourceCollectionExecutor(ResourceManager, TaskManager, civStats, id, entityRegistry, Buildings, gridSystem);
 
         //executors end
 

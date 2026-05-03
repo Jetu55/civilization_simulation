@@ -1,7 +1,8 @@
-using System.Collections.Generic;
-using UnityEngine;
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
+using UnityEngine;
 
 public class BuildingManager
 {
@@ -254,6 +255,10 @@ public class BuildingManager
         FinalizeBuilding(blueprintEntity.buildingDataSO, blueprintEntity.Position);
     }
 
+    /// <summary>
+    /// Returns the number of buildings that expand the territory, included the currently under construction ones
+    /// </summary>
+    /// <returns></returns>
     public int CurrentTerritoryExpanders()
     {
         //Megépített összes épület ami növeli a territoryt
@@ -262,6 +267,15 @@ public class BuildingManager
         count += activeConstructions.Where(kvp => kvp.Value.IsTerritoryExpander).Count();
         //kivonjuk a főépületet
         return count - 1;
+    }
+
+    /// <summary>
+    /// Returns the current buildings that expands the territory, excluded the currently under construction ones
+    /// </summary>
+    /// <returns>Territory expanders list</returns>
+    public List<BuildingEntity> GetTerritoryExpanders()
+    {
+        return buildings.Where(b => b.IsTerritoryExpander).ToList();
     }
 
     public void TestRemoveBuilding()

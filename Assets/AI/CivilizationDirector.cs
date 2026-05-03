@@ -52,7 +52,8 @@ public class CivilizationDirector : IDisposable
 
     private void OnInsufficientResource(ResourceGroup resGroup)
     {
-        resourceCollectionExecutor.Execute(resGroup);
+        if (resourceCollectionExecutor.TryExecute(resGroup)) return;
+        // itt kell majd a tradinget hívni
     }
 
     private void OnResourceStorageCapacityInsufficient()

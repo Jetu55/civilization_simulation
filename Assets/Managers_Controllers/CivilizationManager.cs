@@ -105,4 +105,10 @@ public class CivilizationManager : MonoBehaviour
         Civilization civ = new Civilization(ID, race, gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry, territoryVisualizer, initialPopulation, localCivEvents, logger, civBaseNeedsSO);
         civilizations.Add(civ);
     }
+
+    [ContextMenu("Print 1. Civs RM Log")]
+    private void TESTPrintRMLog()
+    {
+        civilizations[0].ResourceManager.TESTLog();
+    }
 }

@@ -166,4 +166,9 @@ public class ResourceManager : IDisposable, IResourceManager
         }
         Debug.Log(log);
     }
+
+    public void TESTLog()
+    {
+        Log();
+    }
 }
