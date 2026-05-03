@@ -12,7 +12,7 @@ public class Civilization : IDisposable
     public ResourceManager ResourceManager { get; private set; }
     public LocalCivilizationEvents LocalEvents { get; private set; }
     public CivilizationDirector Director { get; private set; }
-    private CivilizationStats stats;
+    private CivilizationStats civStats;
 
     public Civilization(byte id, CitizenRaceSO citizenRaceSO, GridSystem gridSystem,
         SpatialEntityRegistry entityRegistry, float gridSize, GridEvents gridEvents,
@@ -23,7 +23,7 @@ public class Civilization : IDisposable
         TaskManager = new TaskManager();
         ResourceManager = new ResourceManager(localCivEvents, id);
 
-        stats = new CivilizationStats(baseNeedsSO, localCivEvents);
+        civStats = new CivilizationStats(baseNeedsSO, localCivEvents);
 
         //TaskManager.AddCitizenTask(new GatherResourceTask(ResourceGroup.Wood, 0));
         //TESTGatherSequentialResource();
@@ -61,14 +61,14 @@ public class Civilization : IDisposable
         //constructionOrchestrator.TryConstruct(BuildingType.SettlementBuilding, out var rask);
 
         //executors
-        ResourceCollectionExecutor resourceCollectionExecutor = new ResourceCollectionExecutor(ResourceManager, TaskManager);
+        ResourceCollectionExecutor resourceCollectionExecutor = new ResourceCollectionExecutor(ResourceManager, TaskManager, civStats);
 
         //executors end
 
         //monitors
         ResourceMonitor resourceMonitor = new ResourceMonitor(ResourceManager, LocalEvents);
-        ResourceStorageMonitor resourceStorageMonitor = new ResourceStorageMonitor(ResourceManager, LocalEvents, stats);
-        ExpansionMonitor expansionMonitor = new ExpansionMonitor(stats, Buildings, LocalEvents);
+        ResourceStorageMonitor resourceStorageMonitor = new ResourceStorageMonitor(ResourceManager, LocalEvents, civStats);
+        ExpansionMonitor expansionMonitor = new ExpansionMonitor(civStats, Buildings, LocalEvents);
         //monitors end
 
         Director = new CivilizationDirector(LocalEvents, resourceCollectionExecutor, constructionOrchestrator);
@@ -117,7 +117,7 @@ public class Civilization : IDisposable
         List<ICitizenTask> tasks = new List<ICitizenTask>();
         tasks.Add(new GatherResourceTask(ResourceGroup.Wood, 0));
 
-        SequentialCitizenTask seq = new SequentialCitizenTask(0, tasks);
+        SequentialSharedTask seq = new SequentialSharedTask(0, tasks);
         seq.Start(TaskManager);
     }
 }

@@ -133,7 +133,7 @@ public class BuildingManager
         //Task az épület megépítésére
         constructionTasks.Add(new ConstructTask(1, blueprintEntity));
 
-        SequentialCitizenTask constructionQueue = new SequentialCitizenTask(1, constructionTasks);
+        SequentialSharedTask constructionQueue = new SequentialSharedTask(1, constructionTasks);
 
         FinalizeConstructionTask(constructionQueue, blueprintEntity);
 

@@ -7,7 +7,8 @@ public class CivilizationDirector : IDisposable
     private readonly LocalCivilizationEvents localEvents;
     private readonly ResourceCollectionExecutor resourceCollectionExecutor;
     private readonly ConstructionOrchestrator constructionOrchestrator;
-    private readonly List<IMonitor> monitors = new List<IMonitor>();
+    //private readonly List<IMonitor> monitors = new List<IMonitor>();
+    private readonly List<TimedAction> monitorActions = new List<TimedAction>();
 
     public CivilizationDirector(LocalCivilizationEvents localEvents, ResourceCollectionExecutor resourceCollectionExecutor, ConstructionOrchestrator constructionOrchestrator)
     {
@@ -33,14 +34,19 @@ public class CivilizationDirector : IDisposable
 
     public void AddMonitor(IMonitor monitor)
     {
-        monitors.Add(monitor);
+        //monitors.Add(monitor);
+        monitorActions.Add(new TimedAction(monitor.Monitor, 5f));
     }
 
     public void RunMonitors()
     {
-        foreach (var monitor in monitors)
+        //foreach (var monitor in monitors)
+        //{
+        //    monitor.Monitor();
+        //}
+        foreach (TimedAction action in monitorActions)
         {
-            monitor.Monitor();
+            action.Run();
         }
     }
 
@@ -56,7 +62,7 @@ public class CivilizationDirector : IDisposable
 
     private void OnExpanderRequired()
     {
-        Debug.LogError("sdfsdf");
+        //Debug.LogError("sdfsdf");
         constructionOrchestrator.TryConstruct(BuildingType.SettlementBuilding, out ICitizenTask task);
     }
 }

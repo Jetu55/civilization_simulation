@@ -2,38 +2,25 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class SequentialCitizenTask : ICitizenTask
+public class SequentialSharedTask : SequentialTaskParent
 {
-    public int Priority { get; private set; }
-    public bool IsCompleted { get; private set; }
-    public event Action<ICitizenTask, TaskResult> OnTaskEnded;
-
-    private Queue<ICitizenTask> subTasks = new Queue<ICitizenTask>();
-    private ICitizenTask currentSubTask;
     private ITaskSubmitter taskSubmitter;
 
-    public SequentialCitizenTask(int priority, IEnumerable<ICitizenTask> tasks)
+    public SequentialSharedTask(int priority, IEnumerable<ICitizenTask> tasks) : base(priority, tasks)
+    { }
+
+    public override ICitizenTask CloneTask()
     {
-        Priority = priority;
-        foreach (ICitizenTask task in tasks)
-        {
-            subTasks.Enqueue(task);
-        }
-        IsCompleted = false;
+        return new SequentialSharedTask(Priority, subTasks);
     }
 
-    public ICitizenTask CloneTask()
-    {
-        return new SequentialCitizenTask(Priority, subTasks);
-    }
-
-    public void Start(ITaskSubmitter submitter)
+    public override void Start(ITaskSubmitter submitter)
     {
         taskSubmitter = submitter;
         ProcessNextTask();
     }
     
-    private void ProcessNextTask()
+    protected override void ProcessNextTask()
     {
         if(subTasks.Count == 0)
         {
@@ -47,7 +34,7 @@ public class SequentialCitizenTask : ICitizenTask
         currentSubTask.Start(taskSubmitter);
     }
 
-    private void OnSubTaskEnded(ICitizenTask task, TaskResult result)
+    protected override void OnSubTaskEnded(ICitizenTask task, TaskResult result)
     {
         task.OnTaskEnded -= OnSubTaskEnded;
         //Valami hiba van, akkor az egészet eldobjuk
@@ -71,29 +58,8 @@ public class SequentialCitizenTask : ICitizenTask
         }
     }
 
-    public void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
+    public override void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
     {
         Debug.LogError("Ez nem kerület be a TaskManagerbe, Start-al kell indítani.");
-    }
-
-    public bool CanBeDoneByCitizen(CitizenEntity citizen)
-    {
-        return false;
-    }
-
-    public void Cancel()
-    {
-        if (currentSubTask != null)
-        {
-            currentSubTask.Cancel();
-            EndTask(TaskResult.Failure);
-        }
-        subTasks.Clear();
-    }
-
-    private void EndTask(TaskResult result)
-    {
-        IsCompleted = true;
-        OnTaskEnded?.Invoke(this, result);
     }
 }

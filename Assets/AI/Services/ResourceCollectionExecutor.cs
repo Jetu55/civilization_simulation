@@ -16,15 +16,15 @@ public class ResourceCollectionExecutor
         public float Pending;
     }
 
-    public ResourceCollectionExecutor(ResourceManager rm, ITaskSubmitter submitter/*, CivilizationStats stats*/)
+    public ResourceCollectionExecutor(ResourceManager rm, ITaskSubmitter submitter, CivilizationStats stats)
     {
         if (rm == null) throw new ArgumentNullException(nameof(rm));
         if (submitter == null) throw new ArgumentNullException(nameof(submitter));
-        //if (stats == null) throw new ArgumentNullException(nameof(stats));
+        if (stats == null) throw new ArgumentNullException(nameof(stats));
 
         this.rm = rm;
         this.submitter = submitter;
-        //this.stats = stats;
+        this.stats = stats;
     }
 
     public void Execute(ResourceGroup resGroup)
@@ -52,11 +52,14 @@ public class ResourceCollectionExecutor
                 {
                     priority = 3;
                 }
-                GatherResourceTask task = new GatherResourceTask(resGroup, priority);
+
+                GatherResourceTask gatherTask = new GatherResourceTask(resGroup, priority);
+                StoreResourcesTask storeTask = new StoreResourcesTask();
+                SequentialSoloTask seqTask = new SequentialSoloTask(priority, new List<ICitizenTask> { gatherTask, storeTask }, false);
 
                 float pendingAmount = 10; //ide később majd a citizenek átlagából számított szám kell
 
-                SubmitNewRequest(task, resGroup, pendingAmount);
+                SubmitNewRequest(seqTask, resGroup, pendingAmount);
                 emptySpace = EmptySpace(max, stat.Pending, stat.Stored);
             }
         }
