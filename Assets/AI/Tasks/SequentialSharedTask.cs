@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class SequentialSharedTask : SequentialTaskParent
+public class SequentialSharedTask : SequentialTaskBase
 {
     private ITaskSubmitter taskSubmitter;
 

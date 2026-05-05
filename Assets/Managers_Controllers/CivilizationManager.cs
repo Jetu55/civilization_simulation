@@ -111,4 +111,10 @@ public class CivilizationManager : MonoBehaviour
     {
         civilizations[0].ResourceManager.TESTLog();
     }
+
+    [ContextMenu("Print 1. Civs 1. CitizenStats")]
+    private void TESTPrintCitizenStats()
+    {
+        civilizations[0].Citizens.Citizens[0].WriteCitizenStats();
+    }
 }

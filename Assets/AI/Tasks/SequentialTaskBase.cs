@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public abstract class SequentialTaskParent : ICitizenTask
+public abstract class SequentialTaskBase : ICitizenTask
 {
     public int Priority { get; protected set; }
     protected Queue<ICitizenTask> subTasks = new Queue<ICitizenTask>();
@@ -12,7 +12,7 @@ public abstract class SequentialTaskParent : ICitizenTask
     public bool IsCompleted { get; protected set; }
     public event Action<ICitizenTask, TaskResult> OnTaskEnded;
 
-    public SequentialTaskParent(int priority, IEnumerable<ICitizenTask> tasks)
+    public SequentialTaskBase(int priority, IEnumerable<ICitizenTask> tasks)
     {
         Priority = priority;
         foreach (ICitizenTask task in tasks)

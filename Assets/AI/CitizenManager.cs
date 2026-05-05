@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-public class CitizenManager
+public class CitizenManager : IDisposable
 {
     private List<CitizenEntity> citizens = new List<CitizenEntity>();
     private byte civilizationID;
@@ -9,9 +9,8 @@ public class CitizenManager
     private SpatialEntityRegistry entityRegistry;
     private GridSystem gridSystem;
     private IPathFinding pathFinding;
-    private float gridSize;
-    private GridEvents gridEvents;
     private ITaskProvider taskProvider;
+    private LocalCivilizationEvents localCivilizationEvents;
 
     private PerformanceDebug performanceDebug = new PerformanceDebug(20000);
 
@@ -24,41 +23,33 @@ public class CitizenManager
 
         gridSystem = civContext.GridSystem;
         entityRegistry = civContext.SpatialEntityRegistry;
-        gridSize = civContext.GridSystem.GridSize;
-        gridEvents = civContext.GridEvents;
         pathFinding = civContext.PathFinding;
         civilizationID = civContext.ID;
         taskProvider = civContext.TaskProvider;
+        localCivilizationEvents = civContext.LocalCivilizationEvents;
 
         taskContext = new CitizenTaskContext(gridSystem, entityRegistry, pathFinding, civilizationID, MAX_RESOURCE_SEARCH_ITERATIONS, civContext.TaskSubmitter);
+        
+        localCivilizationEvents.Citizen.CitizenAdded += OnCitizenAdded;
+        localCivilizationEvents.Citizen.CitizenRemoved += OnCitizenRemoved;
+    }
+
+    public void Dispose()
+    {
+        localCivilizationEvents.Citizen.CitizenAdded -= OnCitizenAdded;
+        localCivilizationEvents.Citizen.CitizenRemoved -= OnCitizenRemoved;
     }
 
     public IReadOnlyList<CitizenEntity> Citizens => citizens.AsReadOnly();
 
-    public void AddCitizen(CitizenEntity citizen)
+    public void OnCitizenAdded(CitizenEntity citizen)
     {
         AddNewCitizenToCivilization(citizen);
     }
 
-    public void AddCitizens(List<CitizenEntity> list)
-    {
-        foreach(CitizenEntity citizen in list)
-        {
-            AddNewCitizenToCivilization(citizen);
-        }
-    }
-
-    public void RemoveCitizen(CitizenEntity citizen)
+    public void OnCitizenRemoved(CitizenEntity citizen)
     {
         citizens.Remove(citizen);
-    }
-
-    public void RemoveCitizens(List<CitizenEntity> list)
-    {
-        foreach (CitizenEntity citizen in list)
-        {
-            citizens.Remove(citizen);
-        }
     }
 
     public void UpdateCitizens()
@@ -109,8 +100,6 @@ public class CitizenManager
 
     private void AddNewCitizenToCivilization(CitizenEntity citizen)
     {
-        citizen.OwnerID = civilizationID;
-        citizen.State = CitizenState.Idle;
         citizens.Add(citizen);
     }
 }

@@ -12,6 +12,7 @@ public class Civilization : IDisposable
     public ResourceManager ResourceManager { get; private set; }
     public LocalCivilizationEvents LocalEvents { get; private set; }
     public CivilizationDirector Director { get; private set; }
+    private CivilizationBonuses civBonuses;
     private CivilizationStats civStats;
 
     public Civilization(byte id, CitizenRaceSO citizenRaceSO, GridSystem gridSystem,
@@ -24,6 +25,7 @@ public class Civilization : IDisposable
         ResourceManager = new ResourceManager(localCivEvents, id);
 
         civStats = new CivilizationStats(baseNeedsSO, localCivEvents);
+        civBonuses = new CivilizationBonuses(localCivEvents);
 
         //TaskManager.AddCitizenTask(new GatherResourceTask(ResourceGroup.Wood, 0));
         //TESTGatherSequentialResource();
@@ -69,6 +71,7 @@ public class Civilization : IDisposable
         ResourceMonitor resourceMonitor = new ResourceMonitor(ResourceManager, LocalEvents);
         ResourceStorageMonitor resourceStorageMonitor = new ResourceStorageMonitor(ResourceManager, LocalEvents, civStats);
         ExpansionMonitor expansionMonitor = new ExpansionMonitor(civStats, Buildings, LocalEvents);
+        
         //monitors end
 
         Director = new CivilizationDirector(LocalEvents, resourceCollectionExecutor, constructionOrchestrator);
@@ -88,6 +91,7 @@ public class Civilization : IDisposable
         Buildings.Destroy();
         ResourceManager.Dispose();
         Director.Dispose();
+        civBonuses.Dispose();
     }
 
     private void SpawnInitialPopulation(Vector2Int position, Civilization civilization, float initialPopulation)
@@ -105,10 +109,9 @@ public class Civilization : IDisposable
         for (int i = 0; i < initialPopulation; i++)
         {
             Vector3 spawnPos = new Vector3(position.x + Random.Range(-25f, 25f), 0f, position.y + Random.Range(-25f, 25f));
-            CitizenEntity newCitizen = new CitizenEntity(civilization.Data.RaceSO, spawnPos, 0);
+            CitizenEntity newCitizen = new CitizenEntity(civilization.Data.RaceSO, civBonuses, LocalEvents, spawnPos, 0);
             //ezt is lecserélni majd eventesre
-            civilization.Citizens.AddCitizen(newCitizen);
-            LocalEvents.Citizen.InvokeCitizenAdded(newCitizen);
+            civilization.Citizens.OnCitizenAdded(newCitizen);
         }
     }
 

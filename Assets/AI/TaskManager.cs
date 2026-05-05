@@ -7,7 +7,6 @@ public class TaskManager :ITaskSubmitter, ITaskProvider
 
     public void AddCitizenTask(ICitizenTask task)
     {
-        //Debug.LogError("sdfsdf");
         citizenTasks.Add(task);
         citizenTasks.Sort((a, b) => b.Priority.CompareTo(a.Priority));
     }

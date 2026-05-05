@@ -37,7 +37,7 @@ public class BlueprintEntity : IGridEntity, ILockGrid
     {
         if (IsCompleted) return;
 
-        float buildPower = 150f * Time.deltaTime;
+        float buildPower = citizen.ConstructionSpeed;
         currentWork += buildPower;
 
         if (currentWork >= requiredWork)

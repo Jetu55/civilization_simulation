@@ -29,7 +29,7 @@ public class ResourceEntity : IGridEntity
     public void Execute(CitizenEntity citizen)
     {
         float citizenCapacity = citizen.RemainingCarryCapacity;
-        float gathered = Mathf.Min(ResourceData.AmountPerGather, CurrentAmount, citizenCapacity);
+        float gathered = Mathf.Min(ResourceData.AmountPerGather * citizen.ResourceGatherSpeed, CurrentAmount, citizenCapacity);
         CurrentAmount -= gathered;
         citizen.AddResource(ResourceData.ResourceGroup, gathered);
 

@@ -5,6 +5,9 @@ using System.Linq;
 
 public class CitizenEntity : IStoreMerged
 {
+    private readonly CitizenStats stats;
+    private readonly CivilizationBonuses civBonuses;
+    private readonly LocalCivilizationEvents civEvents;
     public CitizenRaceSO Race { get; private set; }
 
     public GameObject VisualPrefab { get; private set; }
@@ -21,7 +24,7 @@ public class CitizenEntity : IStoreMerged
 
     public ICitizenTask CurrentTask { get; set; }
 
-    public List<Vector3> Path { get; private set; } = new List<Vector3>(50);
+    public List<Vector3> Path { get; private set; } = new List<Vector3>(64);
 
     public int CurrentPathIndex { get; set; } = 0;
 
@@ -37,7 +40,11 @@ public class CitizenEntity : IStoreMerged
 
     public float CurrentCapacity => StoredResources.Values.Sum();
 
-    public float MaximumCarriedResourceAmount { get; private set; } = 10;
+    public float MaximumCarriedResourceAmount => stats.ResourceCapacity * civBonuses.bonus.BonusCarryCapacityMultiplier;
+
+    public float ResourceGatherSpeed => stats.ResourceGatherSpeedMultiplier * civBonuses.bonus.GatherSpeedMultiplier * Time.deltaTime;
+
+    public float ConstructionSpeed => stats.ConstructionSpeed * civBonuses.bonus.ConstructionSpeedMultiplier * Time.deltaTime;
 
     public byte OwnerID { get; set; }
 
@@ -46,7 +53,7 @@ public class CitizenEntity : IStoreMerged
         WorldPosition = Vector3.MoveTowards(
             WorldPosition,
             TargetWorldPosition,
-            Race.BaseMovementSpeed * Time.deltaTime
+            stats.MovementSpeed * Time.deltaTime
         );
 
         if ((WorldPosition - TargetWorldPosition).sqrMagnitude < 0.01f)
@@ -73,16 +80,27 @@ public class CitizenEntity : IStoreMerged
         CurrentPathIndex = 0;
     }
 
-    public CitizenEntity(CitizenRaceSO race, Vector3 startPos, byte ownerID)
+    public CitizenEntity(CitizenRaceSO race, CivilizationBonuses civBonuses, LocalCivilizationEvents civEvents, Vector3 startPos, byte ownerID)
     {
         if (race == null) throw new ArgumentNullException(nameof(race));
+        if (civBonuses == null) throw new ArgumentNullException(nameof(civBonuses));
+        if (civEvents == null) throw new ArgumentNullException(nameof(civEvents));
 
         Race = race;
         VisualPrefab = race.GetPrefab();
         WorldPosition = startPos;
         TargetWorldPosition = startPos;
         OwnerID = ownerID;
+        this.civBonuses = civBonuses;
+        this.civEvents = civEvents;
+
+        State = CitizenState.Idle;
+
+        stats = new CitizenStats();
+        stats.InitizalizeStats(race.stats);
+        civEvents.Citizen.InvokeCitizenAdded(this);
     }
+
     public float AddResource(ResourceGroup group, float amount)
     {
         if (StoredResources.ContainsKey(group))
@@ -95,6 +113,7 @@ public class CitizenEntity : IStoreMerged
         }
         return amount;
     }
+
     public float RemoveResource(ResourceGroup group, float amount)
     {
         float removedAmount = 0;
@@ -109,5 +128,16 @@ public class CitizenEntity : IStoreMerged
             }
         }
         return removedAmount;
+    }
+
+    private void CitizenDied()
+    {
+        if (CurrentTask != null) CurrentTask.Cancel();
+        civEvents.Citizen.InvokeCitizenRemoved(this);
+    }
+
+    public void WriteCitizenStats()
+    {
+        Debug.Log(stats.WriteStats());
     }
 }

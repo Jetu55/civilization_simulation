@@ -36,6 +36,10 @@ public class LocalCivilizationEvents
 
         public event Action<BuildingDataSO> BuildingUnlocked;
         public void InvokeBuildingUnlocked(BuildingDataSO building) => BuildingUnlocked?.Invoke(building);
+
+
+        public event Action<CivBonusData> CivilizationBonusResearchCompleted;
+        public void InvokeCivilizationBonusResearchCompleted(CivBonusData bonus) => CivilizationBonusResearchCompleted?.Invoke(bonus);
     }
 
     //Internal civilization signals
