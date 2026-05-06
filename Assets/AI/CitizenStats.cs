@@ -27,6 +27,12 @@ public struct CitizenBaseStats
 
     [SerializeField] float constructionSpeed;
     public float ConstructionSpeed => constructionSpeed;
+
+    [SerializeField] float maxHunger;
+    public float MaxHunger => maxHunger;
+
+    [SerializeField] float hungerRatePerMinute;
+    public float HungerRatePerMinute => hungerRatePerMinute;
 }
 
 
@@ -39,6 +45,8 @@ public struct CitizenStats
     const float RESOURCE_GATHER_SPEED_AGILITY_ADDITIVE_BONUS = 0.075f;
     const float RESOURCE_CAPACITY_STRENGTH_BONUS = 0.5f;
     const float CONSTRUCTION_SPEED_INTELLIGENCE_BONUS = 0.4f;
+    const float MAX_HUNGER_STRENGTH_MULTIPLICATIVE_BONUS = 0.5f;
+    const float HUNGER_RATE_STRENGTH_ADDITIVE_NEGATIVE_BONUS = 0.25f;
 
     //HP
     private float hp;
@@ -75,15 +83,24 @@ public struct CitizenStats
 
     //DMG
     private float dmg;
-    private float dmgStrengthBonus;
+    private float dmgStrengthMultiplicativeBonus;
 
-    public float DMG => dmg * dmgStrengthBonus;
+    public float DMG => dmg * dmgStrengthMultiplicativeBonus;
 
     //Speed
     private float movementSpeed;
     private float movementSpeedAgilityBonus;
 
     public float MovementSpeed => movementSpeed + movementSpeedAgilityBonus;
+
+    //Hunger
+    private float maxHunger;
+    private float maxHungerStrengthMultiplicativeBonus;
+    public float MaximumHunger => maxHunger * maxHungerStrengthMultiplicativeBonus;
+
+    private float hungerRatePerMinute;
+    private float hungerRatePerMinuteStrengthNegativeBonus;
+    public float HungerRatePerMinute => hungerRatePerMinute + hungerRatePerMinuteStrengthNegativeBonus;
 
     //Other bonuses
     private float resourceCapacity;
@@ -107,7 +124,7 @@ public struct CitizenStats
         {
             strength = value;
             MaxHP = baseMaxHP + strength * MAXHP_STRENGTH_BONUS_ADDITIVE_BONUS;
-            dmgStrengthBonus = 1 + strength * DMG_STRENGTH_BONUS_MULTIPLICATIVE_BONUS;
+            dmgStrengthMultiplicativeBonus = 1 + strength * DMG_STRENGTH_BONUS_MULTIPLICATIVE_BONUS;
             resourceCapacityStrengthBonus = strength * RESOURCE_CAPACITY_STRENGTH_BONUS;
         }
     }
