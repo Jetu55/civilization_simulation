@@ -9,12 +9,14 @@ public class WorldController : MonoBehaviour
     [SerializeField] List<BiomeDataSO> biomeList;
     [SerializeField] Transform chunkHolder;
     [SerializeField] ResourceVisualizer resourceVisualizer;
+    [SerializeField] Texture2D heightMap;
 
     [Header("World Parameters")]
     [SerializeField] int worldWidth;
     [SerializeField] int worldHeight;
     [SerializeField] int chunkSize;
     [SerializeField] int gridSize;
+    [SerializeField] bool useHeightMap;
     public int GridSize => gridSize;
 
     GridEvents gridEvents;
@@ -52,6 +54,12 @@ public class WorldController : MonoBehaviour
     {
         int width = worldWidth / chunkSize;
         int height = worldHeight / chunkSize;
+        float[] heightArray = null;
+        if(useHeightMap)
+        {
+            HeightMapConverter converter = new HeightMapConverter(heightMap, worldWidth, worldHeight);
+            heightArray = converter.GetHeightArray();
+        }
 
         for (int x = 0; x < width; x++)
         {
@@ -59,7 +67,7 @@ public class WorldController : MonoBehaviour
             {
                 GameObject chunk = Instantiate(chunkPrefab);
                 ChunkVisualizer chunkVisualizer = chunk.GetComponent<ChunkVisualizer>();
-                chunkVisualizer.Init(GridSystem, gridEvents, chunkSize, chunkSize, GridSize, x * chunkSize, z * chunkSize);
+                chunkVisualizer.Init(GridSystem, gridEvents, chunkSize, chunkSize, GridSize, x * chunkSize, z * chunkSize, heightArray);
                 chunk.transform.position = new Vector3(x * chunkSize * gridSize, 0, z * chunkSize * gridSize);
                 chunk.transform.SetParent(chunkHolder);
                 chunkVisualizers.Add(chunkVisualizer);
