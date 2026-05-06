@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: Humans
   m_EditorClassIdentifier: 
   raceName: Human
-  baseMovementSpeed: 15
   baseNeedsSO: {fileID: 11400000, guid: 94e07cf78326dce4998d6d292039520e, type: 2}
   prefabVariations:
   - {fileID: 7312721926943274743, guid: 174aedade3a91e74e9c85b3ce33390c3, type: 3}
@@ -24,5 +23,5 @@ MonoBehaviour:
     agility: 2
     intelligence: 2
     resourceCapacity: 5
-    resourceGatherSpeed: 1
+    resourceGatherSpeedMultiplier: 1
     constructionSpeed: 5
