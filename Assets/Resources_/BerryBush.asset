@@ -12,9 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23ad8a4865a249c43babdd8345672834, type: 3}
   m_Name: BerryBush
   m_EditorClassIdentifier: 
-  prefabVariations: []
-  resourceName: 
-  resourceGroup: 0
-  amountPerGather: 0
-  minAmount: 0
-  maxAmount: 0
+  prefabVariations:
+  - {fileID: 2214689328164063780, guid: 7313f12500407044895da48eccccfeed, type: 3}
+  resourceName: Berry Bush
+  resourceGroup: 3
+  amountPerGather: 2
+  minAmount: 20
+  maxAmount: 50

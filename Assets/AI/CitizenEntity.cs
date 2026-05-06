@@ -46,7 +46,34 @@ public class CitizenEntity : IStoreMerged
 
     public float ConstructionSpeed => stats.ConstructionSpeed * civBonuses.bonus.ConstructionSpeedMultiplier * Time.deltaTime;
 
+    public float Hunger => stats.Hunger;
+
+    public float HungerRate => stats.HungerRatePerSec * Time.deltaTime;
+    public float DMGRateForStarving => stats.DMGPerSecForStarving * Time.deltaTime;
     public byte OwnerID { get; set; }
+    private bool isDead = false;
+
+    //ebbe majd bele kéne valahogy gyömöszölni a MoveAlongoPatht
+    public void UpdateCitizen(CitizenTaskContext context)
+    {
+        if (stats.HP <= 0) return;
+        if(CurrentTask != null)
+        {
+            CurrentTask.UpdateTask(this, context);
+            if (CurrentTask.IsCompleted)
+            {
+                CurrentTask = null;
+                State = CitizenState.Idle;
+            }
+        }
+
+        if (stats.DoHunger(HungerRate))
+        {
+            TakeDMG(DMGRateForStarving);
+        }
+
+        //WriteCitizenStats();
+    }
 
     public void MoveAlongPath()
     {
@@ -96,8 +123,7 @@ public class CitizenEntity : IStoreMerged
 
         State = CitizenState.Idle;
 
-        stats = new CitizenStats();
-        stats.InitizalizeStats(race.stats);
+        stats = new CitizenStats(race.stats);
         civEvents.Citizen.InvokeCitizenAdded(this);
     }
 
@@ -134,6 +160,15 @@ public class CitizenEntity : IStoreMerged
     {
         if (CurrentTask != null) CurrentTask.Cancel();
         civEvents.Citizen.InvokeCitizenRemoved(this);
+        isDead = true;
+    }
+
+    private void TakeDMG(float amount)
+    {
+        if (stats.RemoveHP(amount))
+        {
+            CitizenDied();
+        }
     }
 
     public void WriteCitizenStats()

@@ -4,6 +4,7 @@ using UnityEngine;
 public class CitizenManager : IDisposable
 {
     private List<CitizenEntity> citizens = new List<CitizenEntity>();
+    private List<CitizenEntity> citizensToRemove = new List<CitizenEntity>();
     private byte civilizationID;
 
     private SpatialEntityRegistry entityRegistry;
@@ -14,7 +15,7 @@ public class CitizenManager : IDisposable
 
     private PerformanceDebug performanceDebug = new PerformanceDebug(20000);
 
-    private const int MAX_RESOURCE_SEARCH_ITERATIONS = 5;
+    private const int MAX_RESOURCE_SEARCH_ITERATIONS = 2;
     private readonly CitizenTaskContext taskContext;
 
     public CitizenManager(CivilizationContext civContext)
@@ -49,13 +50,14 @@ public class CitizenManager : IDisposable
 
     public void OnCitizenRemoved(CitizenEntity citizen)
     {
-        citizens.Remove(citizen);
+        citizensToRemove.Add(citizen);
     }
 
     public void UpdateCitizens()
     {
         foreach(CitizenEntity citizen in citizens)
         {
+            citizen.UpdateCitizen(taskContext);
             switch (citizen.State)
             {
                 case CitizenState.Idle:
@@ -66,6 +68,16 @@ public class CitizenManager : IDisposable
                     break;
             }
         }
+        RemoveCitizens();
+    }
+
+    private void RemoveCitizens()
+    {
+        for (int i = 0; i < citizensToRemove.Count; i++)
+        {
+            citizens.Remove(citizensToRemove[i]);
+        }
+        citizensToRemove.Clear();
     }
 
     private void HandleIdleState(CitizenEntity citizen)
@@ -90,12 +102,7 @@ public class CitizenManager : IDisposable
 
     private void HandlePerformingTask(CitizenEntity citizen)
     {
-        citizen.CurrentTask.UpdateTask(citizen, taskContext);
-        if (citizen.CurrentTask.IsCompleted)
-        {
-            citizen.CurrentTask = null;
-            citizen.State = CitizenState.Idle;
-        }
+        
     }
 
     private void AddNewCitizenToCivilization(CitizenEntity citizen)

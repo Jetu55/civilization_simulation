@@ -5,39 +5,44 @@ using System;
 public struct CitizenBaseStats
 {
     [SerializeField] float maxHP;
-    public float MaxHP => maxHP;
+    public readonly float MaxHP => maxHP;
 
     [SerializeField] float moveSpeed;
-    public float MoveSpeed => moveSpeed;
+    public readonly float MoveSpeed => moveSpeed;
 
     [SerializeField] int strength;
-    public int Strength => strength;
+    public readonly int Strength => strength;
 
     [SerializeField] int agility;
-    public int Agility => agility;
+    public readonly int Agility => agility;
 
     [SerializeField] int intelligence;
-    public int Intelligence => intelligence;
+    public readonly int Intelligence => intelligence;
 
     [SerializeField] float resourceCapacity;
-    public float ResourceCapacity => resourceCapacity;
+    public readonly float ResourceCapacity => resourceCapacity;
 
     [SerializeField] float resourceGatherSpeedMultiplier;
-    public float ResourceGatherSpeedMutliplier => resourceGatherSpeedMultiplier;
+    public readonly float ResourceGatherSpeedMultiplier => resourceGatherSpeedMultiplier;
 
     [SerializeField] float constructionSpeed;
-    public float ConstructionSpeed => constructionSpeed;
+    public readonly float ConstructionSpeed => constructionSpeed;
 
     [SerializeField] float maxHunger;
-    public float MaxHunger => maxHunger;
+    public readonly float MaxHunger => maxHunger;
 
     [SerializeField] float hungerRatePerMinute;
-    public float HungerRatePerMinute => hungerRatePerMinute;
+    public readonly float HungerRatePerMinute => hungerRatePerMinute;
+
+    [SerializeField] float dmgPerMinForStarving;
+    public readonly float DMGPerMinForStarving => dmgPerMinForStarving;
 }
 
 
-public struct CitizenStats
+public class CitizenStats
 {
+    const float MIN_TO_SEC = 1f / 60f;
+
     const float BASE_DMG = 10;
     const float MOVEMENT_SPEED_AGILITY_ADDITIVE_BONUS = 0.15f;
     const float DMG_STRENGTH_BONUS_MULTIPLICATIVE_BONUS = 0.03f;
@@ -52,6 +57,28 @@ public struct CitizenStats
     private float hp;
     private float baseMaxHP;
     private float maxHP;
+
+    public CitizenStats(CitizenBaseStats baseStats)
+    {
+        baseMaxHP = baseStats.MaxHP;
+        MaxHP = baseStats.MaxHP;
+        HP = MaxHP;
+        dmg = BASE_DMG;
+        movementSpeed = baseStats.MoveSpeed;
+
+        Strength = baseStats.Strength;
+        Agility = baseStats.Agility;
+        Intelligence = baseStats.Intelligence;
+
+        constructionSpeed = baseStats.ConstructionSpeed;
+        resourceGatherSpeedMultiplier = baseStats.ResourceGatherSpeedMultiplier;
+        resourceCapacity = baseStats.ResourceCapacity;
+
+        maxHunger = baseStats.MaxHunger;
+        currentHunger = MaximumHunger;
+        hungerRatePerSec = baseStats.HungerRatePerMinute * MIN_TO_SEC;
+        dmgPerSecForStarving = baseStats.DMGPerMinForStarving * MIN_TO_SEC;
+    }
 
     public float MaxHP
     {
@@ -94,13 +121,26 @@ public struct CitizenStats
     public float MovementSpeed => movementSpeed + movementSpeedAgilityBonus;
 
     //Hunger
+    private float dmgPerSecForStarving;
+    public float DMGPerSecForStarving => dmgPerSecForStarving;
+
     private float maxHunger;
     private float maxHungerStrengthMultiplicativeBonus;
     public float MaximumHunger => maxHunger * maxHungerStrengthMultiplicativeBonus;
 
-    private float hungerRatePerMinute;
-    private float hungerRatePerMinuteStrengthNegativeBonus;
-    public float HungerRatePerMinute => hungerRatePerMinute + hungerRatePerMinuteStrengthNegativeBonus;
+    private float hungerRatePerSec;
+    private float hungerRatePerSecStrengthNegativeBonus;
+    public float HungerRatePerSec => hungerRatePerSec + hungerRatePerSecStrengthNegativeBonus;
+
+    private float currentHunger;
+    public float Hunger
+    {
+        get => currentHunger;
+        private set
+        {
+            currentHunger = Mathf.Clamp(value, 0, MaximumHunger);
+        }
+    }
 
     //Other bonuses
     private float resourceCapacity;
@@ -126,6 +166,9 @@ public struct CitizenStats
             MaxHP = baseMaxHP + strength * MAXHP_STRENGTH_BONUS_ADDITIVE_BONUS;
             dmgStrengthMultiplicativeBonus = 1 + strength * DMG_STRENGTH_BONUS_MULTIPLICATIVE_BONUS;
             resourceCapacityStrengthBonus = strength * RESOURCE_CAPACITY_STRENGTH_BONUS;
+
+            maxHungerStrengthMultiplicativeBonus = 1 + strength * MAX_HUNGER_STRENGTH_MULTIPLICATIVE_BONUS;
+            hungerRatePerSecStrengthNegativeBonus = strength * HUNGER_RATE_STRENGTH_ADDITIVE_NEGATIVE_BONUS * MIN_TO_SEC;
         }
     }
 
@@ -151,21 +194,21 @@ public struct CitizenStats
         }
     }
 
-    public void InitizalizeStats(CitizenBaseStats baseStats)
+    public void Eat(int amount)
     {
-        baseMaxHP = baseStats.MaxHP;
-        MaxHP = baseStats.MaxHP;
-        HP = MaxHP;
-        dmg = BASE_DMG;
-        movementSpeed = baseStats.MoveSpeed;
+        Hunger += amount;
+    }
 
-        Strength = baseStats.Strength;
-        Agility = baseStats.Agility;
-        Intelligence = baseStats.Intelligence;
-
-        constructionSpeed = baseStats.ConstructionSpeed;
-        resourceGatherSpeedMultiplier = baseStats.ResourceGatherSpeedMutliplier;
-        resourceCapacity = baseStats.ResourceCapacity;
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="amount"></param>
+    /// <returns>True if starving</returns>
+    public bool DoHunger(float amount)
+    {
+        Hunger -= amount;
+        if (Hunger <= 0) return true;
+        else return false;
     }
 
     public void AddHP(float amount)
@@ -173,6 +216,11 @@ public struct CitizenStats
         HP += amount;
     }
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="amount"></param>
+    /// <returns>True if died</returns>
     public bool RemoveHP(float amount)
     {
         HP -= amount;
@@ -216,6 +264,9 @@ public struct CitizenStats
             $"Intelligence: {Intelligence}\n" +
             $"Resource Capacity: {ResourceCapacity}\n" +
             $"Resource Gather Speed: {ResourceGatherSpeedMultiplier}\n" +
-            $"Construction Speed: {ConstructionSpeed}\n";
+            $"Construction Speed: {ConstructionSpeed}\n" +
+            $"Hunger: {Hunger} / {MaximumHunger}\n" +
+            $"Hunger Rate (per sec): {HungerRatePerSec}\n" +
+            $"Starving DMG (per sec): {DMGPerSecForStarving}\n";
     }
 }
