@@ -53,10 +53,9 @@ public class CitizenEntity : IStoreMerged
     public byte OwnerID { get; set; }
     private bool isDead = false;
 
-    //ebbe majd bele kéne valahogy gyömöszölni a MoveAlongoPatht
     public void UpdateCitizen(CitizenTaskContext context)
     {
-        if (stats.HP <= 0) return;
+        if (isDead) return;
         if(CurrentTask != null)
         {
             CurrentTask.UpdateTask(this, context);
@@ -71,8 +70,6 @@ public class CitizenEntity : IStoreMerged
         {
             TakeDMG(DMGRateForStarving);
         }
-
-        //WriteCitizenStats();
     }
 
     public void MoveAlongPath()

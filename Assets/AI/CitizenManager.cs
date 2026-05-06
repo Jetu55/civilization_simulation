@@ -82,16 +82,15 @@ public class CitizenManager : IDisposable
 
     private void HandleIdleState(CitizenEntity citizen)
     {
+        //Ez sem kell már
         if (citizen.CurrentCapacity > 0)
         {
-            //Debug.Log("asdasdasdasdasdasd");
             citizen.CurrentTask = new StoreResourcesTask();
             citizen.State = CitizenState.PerformingTask;
         }
         else
         {
             ICitizenTask nextTask;
-            //citizen.CurrentTask = new GatherResourceTask(ResourceGroup.Wood, 0);
             if(taskProvider.TryGetNextCitizenTask(citizen, out nextTask))
             {
                 citizen.CurrentTask = nextTask;

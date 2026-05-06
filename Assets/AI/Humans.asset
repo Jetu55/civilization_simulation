@@ -21,12 +21,12 @@ MonoBehaviour:
   stats:
     maxHP: 100
     moveSpeed: 12
-    strength: 2
+    strength: 0
     agility: 2
     intelligence: 2
     resourceCapacity: 5
     resourceGatherSpeedMultiplier: 1
     constructionSpeed: 5
-    maxHunger: 10
+    maxHunger: 20
     hungerRatePerMinute: 10
-    dmgPerMinForStarving: 20
+    dmgPerMinForStarving: 33

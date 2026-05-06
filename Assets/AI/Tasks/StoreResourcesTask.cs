@@ -43,7 +43,6 @@ public class StoreResourcesTask : ICitizenTask
             Vector3 targetPos = new Vector3(targetStorage.Position.x-0.5f, 0, targetStorage.Position.y-0.5f);
             context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetPos);
             isPathGenerated= true;
-            citizen.CurrentPathIndex = 0;
         }
         
         if(!citizen.HasReachedTarget)

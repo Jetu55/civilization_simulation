@@ -110,8 +110,6 @@ public class Civilization : IDisposable
         {
             Vector3 spawnPos = new Vector3(position.x + Random.Range(-25f, 25f), 0f, position.y + Random.Range(-25f, 25f));
             CitizenEntity newCitizen = new CitizenEntity(civilization.Data.RaceSO, civBonuses, LocalEvents, spawnPos, 0);
-            //ezt is lecserélni majd eventesre
-            civilization.Citizens.OnCitizenAdded(newCitizen);
         }
     }
 
