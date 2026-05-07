@@ -23,6 +23,8 @@ public class CivilizationDirector : IDisposable
         localEvents.Signals.InsufficientResource += OnInsufficientResource;
         localEvents.Signals.StorageCapacityInsufficient += OnResourceStorageCapacityInsufficient;
         localEvents.Signals.ExpanderRequired += OnExpanderRequired;
+        localEvents.Signals.WorkerNeededForWorkplace += OnWorkerNeededForWorkplace;
+        
     }
 
     public void Dispose()
@@ -30,6 +32,7 @@ public class CivilizationDirector : IDisposable
         localEvents.Signals.InsufficientResource -= OnInsufficientResource;
         localEvents.Signals.StorageCapacityInsufficient -= OnResourceStorageCapacityInsufficient;
         localEvents.Signals.ExpanderRequired -= OnExpanderRequired;
+        localEvents.Signals.WorkerNeededForWorkplace -= OnWorkerNeededForWorkplace;
     }
 
     public void AddMonitor(IMonitor monitor)
@@ -65,5 +68,12 @@ public class CivilizationDirector : IDisposable
     {
         //Debug.LogError("sdfsdf");
         constructionOrchestrator.TryConstruct(BuildingType.SettlementBuilding, out ICitizenTask task);
+    }
+
+    private void OnWorkerNeededForWorkplace(BuildingType type)
+    {
+        //TODO
+        //call WorkplaceAssignerExecutor
+        //amiben új task, WorkAtBuildingTask()
     }
 }

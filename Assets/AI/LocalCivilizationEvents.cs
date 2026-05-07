@@ -14,14 +14,31 @@ public class LocalCivilizationEvents
     public void InvokeResourceStorageChanged(ResourceGroup resGroup, float amount) => ResourceStorageChanged?.Invoke(resGroup, amount);
 
 
+    /// <summary>
+    /// When the Building is finished construction and after it has been placed in the GridSystem
+    /// Similar to BlueprintCreated, but has BuildingEntity parameter for easier use
+    /// </summary>
+    public event Action<BuildingEntity> BuildingCreated;
+    public void InvokeBuildingCreated(BuildingEntity building) => BuildingCreated?.Invoke(building);
+
+
+    /// <summary>
+    /// When the Blueprint is completed construction
+    /// </summary>
     public event Action<BlueprintEntity> BlueprintCreated;
     public void InvokeBlueprintCreated(BlueprintEntity blueprint) => BlueprintCreated?.Invoke(blueprint);
 
 
+    /// <summary>
+    /// When the blueprint gets placed down
+    /// </summary>
     public event Action<BlueprintEntity> BlueprintPlaced;
     public void InvokeBlueprintPlaced(BlueprintEntity blueprint) => BlueprintPlaced?.Invoke(blueprint);
 
 
+    /// <summary>
+    /// When the Blueprint gets destroyed
+    /// </summary>
     public event Action<BlueprintEntity> BlueprintDestroyed;
     public void InvokeBlueprintDestroyed(BlueprintEntity blueprint) => BlueprintDestroyed?.Invoke(blueprint);
 
@@ -57,6 +74,10 @@ public class LocalCivilizationEvents
 
         public event Action ExpanderRequired;
         public void InvokeExpanderRequired() => ExpanderRequired?.Invoke();
+
+
+        public event Action<BuildingType> WorkerNeededForWorkplace;
+        public void InvokeWorkerNeededForWorkplace(BuildingType type) => WorkerNeededForWorkplace?.Invoke(type); 
     }
 
     //Citizen events

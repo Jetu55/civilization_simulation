@@ -92,6 +92,7 @@ public class Civilization : IDisposable
         ResourceManager.Dispose();
         Director.Dispose();
         civBonuses.Dispose();
+        //workplaceManager
     }
 
     private void SpawnInitialPopulation(Vector2Int position, Civilization civilization, float initialPopulation)

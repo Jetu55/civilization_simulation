@@ -5,8 +5,10 @@ using UnityEngine;
 public abstract class BuildingServiceDataSO : ScriptableObject
 {
     [SerializeField] private BuildingType serviceType;
+    [SerializeField] private int maxWorkplace;
 
     public BuildingType ServiceType => serviceType;
+    public int MaxWorkplace => maxWorkplace;
 
     public abstract IBuildingModule CreateModule(BuildingContext buildingContext);
 

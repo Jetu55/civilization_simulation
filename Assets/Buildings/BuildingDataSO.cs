@@ -9,9 +9,9 @@ public class BuildingDataSO : ScriptableObject
     [SerializeField] private GameObject prefab;
 
     [SerializeField] private List<BuildingServiceDataSO> services = new List<BuildingServiceDataSO>();
-    [SerializeField] private List<ResourceCost> resourceCosts = new List<ResourceCost>();
+    [SerializeField] private List<ResourceGroupValuePair> resourceCosts = new List<ResourceGroupValuePair>();
 
-    public List<ResourceCost> ResourceCosts => resourceCosts;
+    public List<ResourceGroupValuePair> ResourceCosts => resourceCosts;
 
     [Header("Grid Dimensions")]
     [SerializeField] private int width;
@@ -31,7 +31,7 @@ public class BuildingDataSO : ScriptableObject
     public int LockRadius => lockRadius;
     public int TerritoryRadius => territoryRadius;
     public bool IsTerritoryExpander => territoryRadius > 0;
-    public float ResourceCostSum => ResourceCosts.Sum(rc => rc.Cost);
+    public float ResourceCostSum => ResourceCosts.Sum(rc => rc.Value);
     public int MaxBuildingNumber => baseMaxBuilding;
 
     public IReadOnlyList<BuildingServiceDataSO> Services => services.AsReadOnly();

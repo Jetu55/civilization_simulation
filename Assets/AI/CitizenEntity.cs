@@ -5,6 +5,10 @@ using System.Linq;
 
 public class CitizenEntity : IStoreMerged
 {
+    const float STRENGTH_ACCUMULATION_TO_LEVEL_UP = 10f;
+    const float AGILITY_ACCUMULATION_TO_LEVEL_UP = 10f;
+    const float INTELLIGENCE_ACCUMULATION_TO_LEVEL_UP = 10f;
+
     private readonly CitizenStats stats;
     private readonly CivilizationBonuses civBonuses;
     private readonly LocalCivilizationEvents civEvents;
@@ -52,6 +56,10 @@ public class CitizenEntity : IStoreMerged
     public float DMGRateForStarving => stats.DMGPerSecForStarving * Time.deltaTime;
     public byte OwnerID { get; set; }
     private bool isDead = false;
+
+    private float strengthAccumulation;
+    private float agilityAccumulation;
+    private float intelligenceAccumulation;
 
     public void UpdateCitizen(CitizenTaskContext context)
     {
@@ -152,6 +160,43 @@ public class CitizenEntity : IStoreMerged
         }
         return removedAmount;
     }
+
+    public void AddStrengthAccumulation(float amount)
+    {
+        strengthAccumulation += amount;
+        int level = Mathf.FloorToInt(strengthAccumulation / STRENGTH_ACCUMULATION_TO_LEVEL_UP);
+        if(level > 0)
+        {
+            strengthAccumulation -= level * STRENGTH_ACCUMULATION_TO_LEVEL_UP;
+            stats.AddStrength(level);
+        }
+    }
+
+    public void AddAgilityAccumulation(float amount)
+    {
+        agilityAccumulation += amount;
+        int level = Mathf.FloorToInt(agilityAccumulation / AGILITY_ACCUMULATION_TO_LEVEL_UP);
+        if (level > 0)
+        {
+            agilityAccumulation -= level * AGILITY_ACCUMULATION_TO_LEVEL_UP;
+            stats.AddAgility(level);
+        }
+    }
+
+    public void AddIntelligenceAccumulation(float amount)
+    {
+        intelligenceAccumulation += amount;
+        int level = Mathf.FloorToInt(intelligenceAccumulation / INTELLIGENCE_ACCUMULATION_TO_LEVEL_UP);
+        if (level > 0)
+        {
+            intelligenceAccumulation -= level * INTELLIGENCE_ACCUMULATION_TO_LEVEL_UP;
+            stats.AddIntelligence(level);
+        }
+    }
+
+    public int GetStrength => stats.Strength;
+    public int GetAgility => stats.Agility;
+    public int GetIntelligence => stats.Intelligence;
 
     private void CitizenDied()
     {

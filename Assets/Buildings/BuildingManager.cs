@@ -222,6 +222,7 @@ public class BuildingManager
         territoryVisualizer.UpdateTerritory(civID, startPos, buildingData.TerritoryRadius, civColor, newBuilding.Width, newBuilding.Height);
 
         UpdateBuildingLimits(buildingData, 0, 1, -1);
+        LocalEvents.InvokeBuildingCreated(newBuilding);
     }
 
     private bool CanPlaceBuilding(BuildingDataSO buildingData, Vector2Int startPos)

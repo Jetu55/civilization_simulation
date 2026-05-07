@@ -67,19 +67,19 @@ public class ResourceManager : IDisposable, IResourceManager
         return removed;
     }
 
-    public void RemoveResources(List<ResourceCost> costs)
+    public void RemoveResources(List<ResourceGroupValuePair> costs)
     {
-        foreach (ResourceCost cost in costs)
+        foreach (ResourceGroupValuePair cost in costs)
         {
-            RemoveResource(cost.Type, cost.Cost);
+            RemoveResource(cost.Type, cost.Value);
         }
     }
 
-    public void AddResources(List<ResourceCost> costs)
+    public void AddResources(List<ResourceGroupValuePair> costs)
     {
-        foreach (ResourceCost cost in costs)
+        foreach (ResourceGroupValuePair cost in costs)
         {
-            AddResource(cost.Type, cost.Cost);
+            AddResource(cost.Type, cost.Value);
         }
     }
 
@@ -100,11 +100,11 @@ public class ResourceManager : IDisposable, IResourceManager
 
     public bool HaveEnoughResourceFor(BuildingDataSO building)
     {
-        foreach (ResourceCost cost in building.ResourceCosts)
+        foreach (ResourceGroupValuePair cost in building.ResourceCosts)
         {
             if (GlobalResources.TryGetValue(cost.Type, out ResourceStats value))
             {
-                if(value.Stored < cost.Cost)
+                if(value.Stored < cost.Value)
                 {
                     return false;
                 }

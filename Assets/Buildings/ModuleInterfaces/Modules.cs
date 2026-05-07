@@ -1,5 +1,6 @@
+using System.Collections.Generic;
 using System.Linq;
-
+using UnityEngine;
 public class StorageModule : IStorageModule
 {
     public BuildingType BuildingType => BuildingType.Storage;
@@ -56,6 +57,60 @@ public class StorageModule : IStorageModule
         {
             localCivEvents.InvokeResourceStorageChanged(group, -maxStorage);
         }
+    }
+}
+
+public class FarmModule : IFarmModule
+{
+    const float AGILITY_ACCUMULATION_POINT = 0.5f;
+
+    public BuildingType BuildingType => BuildingType.Farm;
+    private LocalCivilizationEvents localCivEvents;
+    private IResourceManager resourceManager;
+
+    private float neededWork;
+    private float currentWork;
+    private IReadOnlyList<ResourceGroupValuePair> resourceYields;
+    private float minimumTimeBetween;
+
+    private float timeUntilLocked;
+
+    public FarmModule(BuildingContext context, float neededWork, IReadOnlyList<ResourceGroupValuePair> resourceYields, float minimumTimeBetween
+        )
+    {
+        this.localCivEvents = context.LocalEvents;
+        this.resourceManager = context.ResourceManager;
+
+        this.neededWork = neededWork;
+        this.resourceYields = resourceYields;
+        this.minimumTimeBetween = minimumTimeBetween;
+    }
+
+    public void Execute(CitizenEntity citizen)
+    {
+        if (timeUntilLocked > Time.realtimeSinceStartup) return;
+        float deltaTime = Time.deltaTime;
+        currentWork += (citizen.GetAgility + citizen.GetIntelligence * 0.1f) * deltaTime;
+        citizen.AddAgilityAccumulation(AGILITY_ACCUMULATION_POINT * deltaTime);
+        if (currentWork > neededWork)
+        {
+            currentWork = 0;
+            timeUntilLocked = Time.realtimeSinceStartup + minimumTimeBetween;
+            foreach (ResourceGroupValuePair resource in resourceYields)
+            {
+                resourceManager.AddResource(resource.Type, resource.Value);
+            }
+        }
+    }
+
+    public void OnDestroy()
+    {
+
+    }
+
+    public override string ToString()
+    {
+        return $"FarmModule -> ResourceYields: {resourceYields.Sum(kvp => kvp.Value)},  NeededWork: {neededWork}, MinimumTimeBetween: {minimumTimeBetween} ";
     }
 }
 

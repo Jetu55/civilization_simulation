@@ -21,7 +21,7 @@ MonoBehaviour:
   stats:
     maxHP: 100
     moveSpeed: 12
-    strength: 0
+    strength: 2
     agility: 2
     intelligence: 2
     resourceCapacity: 5

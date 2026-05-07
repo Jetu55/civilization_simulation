@@ -18,9 +18,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6a824fdd1b2ef874a86d3a81dca8a1d3, type: 2}
   resourceCosts:
   - Type: 0
-    Cost: 30
+    Value: 30
   - Type: 2
-    Cost: 10
+    Value: 15
   width: 2
   height: 2
   lockRadius: 1
