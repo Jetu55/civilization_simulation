@@ -20,7 +20,7 @@ public class ResourceManager : IDisposable, IResourceManager
     private LocalCivilizationEvents localCivEvents;
     private byte id;
 
-    public ResourceManager(LocalCivilizationEvents civEvents, byte Id)
+    public ResourceManager(LocalCivilizationEvents civEvents, byte Id, bool startWithMaxResources)
     {
         localCivEvents = civEvents;
         localCivEvents.ResourceChanged += OnResourceChanged;
@@ -30,7 +30,9 @@ public class ResourceManager : IDisposable, IResourceManager
         id = Id;
         foreach (ResourceGroup group in Enum.GetValues(typeof(ResourceGroup)))
         {
-            GlobalResources[group] = new ResourceStats { Stored = 0, Income = 0, Consumption = 0, Max = 0, Pending = 0, PendingMax = 0 };
+            int stored = 0;
+            if (startWithMaxResources) stored = 100;
+            GlobalResources[group] = new ResourceStats { Stored = stored, Income = 0, Consumption = 0, Max = 0, Pending = 0, PendingMax = 0 };
         }
     }
 
@@ -164,7 +166,7 @@ public class ResourceManager : IDisposable, IResourceManager
         {
             log += $"{kvp.Key}: {kvp.Value.Stored} (P:{kvp.Value.Pending}) / {kvp.Value.Max} (P:{kvp.Value.PendingMax}), ";
         }
-        Debug.Log(log);
+        //Debug.Log(log);
     }
 
     public void TESTLog()

@@ -26,6 +26,29 @@ public class WorkplaceManager : IDisposable
         localEvents.BuildingDestroyed -= OnBuildingDestroyed;
     }
 
+    public void AddWorker(BuildingType type)
+    {
+        UpdateWorkerCount(type, 1);
+    }
+
+    public void RemoveWorker(BuildingType type)
+    {
+        UpdateWorkerCount(type, -1);
+    }
+
+    private void UpdateWorkerCount(BuildingType type, int amount)
+    {
+        if (Workplaces.TryGetValue(type, out WorkplaceData value))
+        {
+            WorkplaceData newValue = new WorkplaceData
+            {
+                Current = value.Current + amount,
+                Max = value.Max
+            };
+            Workplaces[type] = newValue;
+        }
+    }
+
     private void OnBuildingCreated(BuildingEntity building)
     {
         foreach (BuildingServiceDataSO service in building.BuildingData.Services)
@@ -38,6 +61,7 @@ public class WorkplaceManager : IDisposable
                         Current = value.Current,
                         Max = value.Max + service.MaxWorkplace
                     };
+                Workplaces[service.ServiceType] = newValue;
 
             }
             else

@@ -11,6 +11,7 @@ public class ResourceEntity : IGridEntity
     public int Width => 1;
     public int Height => 1;
     public Vector2Int Position { get; private set; }
+    public Vector3 InteractPosition { get; private set; }
     public bool IsValid { get; private set; }
 
     private GridEvents gridEvents;
@@ -24,6 +25,7 @@ public class ResourceEntity : IGridEntity
         CurrentAmount = Random.Range(resourceData.MinAmount, resourceData.MaxAmount + 1);
         this.gridEvents = gridEvents;
         IsValid = true;
+        InteractPosition = new Vector3(position.x + 0.5f, 0, position.y + 0.5f);
     }
 
     public void Execute(CitizenEntity citizen)

@@ -85,6 +85,7 @@ public class GatherResourceTask : ICitizenTask
     {
         IsCompleted = true;
         targetResource = null;
+        EndTask(TaskResult.Interrupted);
     }
 
     public void EndTask(TaskResult result)

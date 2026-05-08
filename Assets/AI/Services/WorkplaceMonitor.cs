@@ -19,12 +19,20 @@ public class WorkplaceMonitor : IMonitor
 
     public void Monitor()
     {
+        List<BuildingType> actionNeeded = new List<BuildingType>();
+
         foreach(var kvp in wm.Workplaces)
         {
-            if(kvp.Value.Current < kvp.Value.Max)
+            int remainingPlaces = kvp.Value.Max - kvp.Value.Current;
+            for (int i = 0; i < remainingPlaces; i++)
             {
-                localEvents.Signals.InvokeWorkerNeededForWorkplace(kvp.Key);
+                actionNeeded.Add(kvp.Key);
             }
+        }
+
+        foreach(BuildingType type in actionNeeded)
+        {
+            localEvents.Signals.InvokeWorkerNeededForWorkplace(type);
         }
     }
 }

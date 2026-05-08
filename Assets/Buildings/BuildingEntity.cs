@@ -14,6 +14,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
     public int Height => BuildingData.Height;
     public int LockRadius => BuildingData.LockRadius;
     public Vector2Int Position { get; private set; }
+    public Vector3 InteractPosition { get; private set; }
     public byte OwnerID { get; private set; }
     public IEnumerable<BuildingType> ModuleTypes => modules.Keys;
     public int TerritoryRadius => BuildingData.TerritoryRadius;
@@ -27,6 +28,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
         localEvents = buildingContext.LocalEvents;
         BuildingData = data;
         Position = position;
+        InteractPosition = new Vector3(position.x + 0.5f, 0, position.y-0.5f);
         OwnerID = ownerID;
 
         foreach (BuildingServiceDataSO serviceData in data.Services)

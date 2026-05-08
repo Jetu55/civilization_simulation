@@ -36,7 +36,7 @@ public class CitizenEntity : IStoreMerged
 
     private bool HasActivePath => Path.Count != 0 && CurrentPathIndex < Path.Count;
 
-    public bool HasReachedTarget => CurrentPathIndex == Path.Count-1;
+    public bool HasReachedTarget => CurrentPathIndex == Path.Count;
 
     public Dictionary<ResourceGroup, float> StoredResources { get; private set; } = new Dictionary<ResourceGroup, float>();
 
@@ -94,10 +94,11 @@ public class CitizenEntity : IStoreMerged
 
             CurrentPathIndex++;
 
+            Debug.LogWarning(TargetWorldPosition + "   " + WorldPosition);
             if (HasActivePath)
             {
                 Vector3 v = Path[CurrentPathIndex];
-                TargetWorldPosition = new Vector3(v.x+0.5f, 0, v.z+0.5f);
+                TargetWorldPosition = new Vector3(v.x + 0.5f, 0, v.z + 0.5f);
             }
             else
             {

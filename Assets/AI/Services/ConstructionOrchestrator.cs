@@ -31,7 +31,7 @@ public class ConstructionOrchestrator
             return false;
         }
 
-        if(!resourceManager.HaveEnoughResourceFor(building))
+        if (!resourceManager.HaveEnoughResourceFor(building))
         {
             task = null;
             return false;
@@ -43,7 +43,7 @@ public class ConstructionOrchestrator
             return false;
         }
 
-        if(!buildingManager.PlaceBuilding(building, position, out task))
+        if (!buildingManager.PlaceBuilding(building, position, out task))
         {
             task = null;
             return false;

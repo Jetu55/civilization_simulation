@@ -6,7 +6,7 @@ public interface IGridEntity : IExecutableEntity
     public int Width { get; }
     public int Height { get; }
     public Vector2Int Position { get; } //bottom left coordinate
-
+    public Vector3 InteractPosition { get; }
     public bool IsValid { get; }
     public string ToString();
 }

@@ -6,25 +6,28 @@ public class CivilizationDirector : IDisposable
 {
     private readonly LocalCivilizationEvents localEvents;
     private readonly ResourceCollectionExecutor resourceCollectionExecutor;
+    private readonly WorkplaceAssignerExecutor workplaceAssignerExecutor;
     private readonly ConstructionOrchestrator constructionOrchestrator;
     //private readonly List<IMonitor> monitors = new List<IMonitor>();
     private readonly List<TimedAction> monitorActions = new List<TimedAction>();
 
-    public CivilizationDirector(LocalCivilizationEvents localEvents, ResourceCollectionExecutor resourceCollectionExecutor, ConstructionOrchestrator constructionOrchestrator)
+    public CivilizationDirector(LocalCivilizationEvents localEvents, ResourceCollectionExecutor resourceCollectionExecutor,
+        ConstructionOrchestrator constructionOrchestrator, WorkplaceAssignerExecutor workplaceAssignerExecutor)
     {
         if (localEvents == null) throw new ArgumentNullException(nameof(localEvents));
         if (resourceCollectionExecutor == null) throw new ArgumentNullException(nameof(resourceCollectionExecutor));
         if (constructionOrchestrator == null) throw new ArgumentNullException(nameof(constructionOrchestrator));
+        if (workplaceAssignerExecutor == null) throw new ArgumentNullException(nameof(workplaceAssignerExecutor));
 
         this.localEvents = localEvents;
         this.resourceCollectionExecutor = resourceCollectionExecutor;
         this.constructionOrchestrator = constructionOrchestrator;
+        this.workplaceAssignerExecutor = workplaceAssignerExecutor;
 
         localEvents.Signals.InsufficientResource += OnInsufficientResource;
         localEvents.Signals.StorageCapacityInsufficient += OnResourceStorageCapacityInsufficient;
         localEvents.Signals.ExpanderRequired += OnExpanderRequired;
         localEvents.Signals.WorkerNeededForWorkplace += OnWorkerNeededForWorkplace;
-        
     }
 
     public void Dispose()
@@ -43,10 +46,6 @@ public class CivilizationDirector : IDisposable
 
     public void RunMonitors()
     {
-        //foreach (var monitor in monitors)
-        //{
-        //    monitor.Monitor();
-        //}
         foreach (TimedAction action in monitorActions)
         {
             action.Run();
@@ -72,8 +71,6 @@ public class CivilizationDirector : IDisposable
 
     private void OnWorkerNeededForWorkplace(BuildingType type)
     {
-        //TODO
-        //call WorkplaceAssignerExecutor
-        //amiben új task, WorkAtBuildingTask()
+        workplaceAssignerExecutor.CreateWorkplaceTask(type);
     }
 }

@@ -40,8 +40,7 @@ public class ConstructTask : ICitizenTask
 
         if (!isPathGenerated)
         {
-            Vector3 targetPos = new Vector3(targetBlueprint.Position.x + 0.5f, 0, targetBlueprint.Position.y - 0.5f);
-            context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetPos);
+            context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetBlueprint.InteractPosition);
             isPathGenerated = true;
         }
 

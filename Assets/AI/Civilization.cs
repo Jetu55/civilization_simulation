@@ -12,17 +12,23 @@ public class Civilization : IDisposable
     public ResourceManager ResourceManager { get; private set; }
     public LocalCivilizationEvents LocalEvents { get; private set; }
     public CivilizationDirector Director { get; private set; }
+    public WorkplaceManager WorkplaceManager { get; private set; }
+
     private CivilizationBonuses civBonuses;
     private CivilizationStats civStats;
+    private bool startWithMaxResources;
 
     public Civilization(byte id, CitizenRaceSO citizenRaceSO, GridSystem gridSystem,
         SpatialEntityRegistry entityRegistry, float gridSize, GridEvents gridEvents,
         IPathFinding pathFinding, BuildingRegistry buildingRegistry, TerritoryVisualizer territoryVisualizer, float initialPopulation,
-        LocalCivilizationEvents localCivEvents, ILogger logger, CivilizationBaseNeedsSO baseNeedsSO)
+        LocalCivilizationEvents localCivEvents, ILogger logger, CivilizationBaseNeedsSO baseNeedsSO, bool startWithMaxResources)
     {
+        // TEST SETTINGS
+        this.startWithMaxResources = startWithMaxResources;
+        //
         ConstructionOrchestrator constructionOrchestrator = new ConstructionOrchestrator();
         TaskManager = new TaskManager();
-        ResourceManager = new ResourceManager(localCivEvents, id);
+        ResourceManager = new ResourceManager(localCivEvents, id, startWithMaxResources);
 
         civStats = new CivilizationStats(baseNeedsSO, localCivEvents);
         civBonuses = new CivilizationBonuses(localCivEvents);
@@ -43,6 +49,7 @@ public class Civilization : IDisposable
         Data = new CivilizationData(Color.red, id, citizenRaceSO);
         Citizens = new CitizenManager(civContext);
         Buildings = new BuildingManager(civContext, buildingRegistry, territoryVisualizer);
+        WorkplaceManager = new WorkplaceManager(localCivEvents);
 
         constructionOrchestrator.Init(ResourceManager, Buildings);
 
@@ -60,24 +67,25 @@ public class Civilization : IDisposable
         SpawnInitialPopulation(startPos, this, initialPopulation);
 
         //TEST
-        //constructionOrchestrator.TryConstruct(BuildingType.SettlementBuilding, out var rask);
+        constructionOrchestrator.TryConstruct(BuildingType.Farm, out var rask);
 
         //executors
         ResourceCollectionExecutor resourceCollectionExecutor = new ResourceCollectionExecutor(ResourceManager, TaskManager, civStats, id, entityRegistry, Buildings, gridSystem);
-
+        WorkplaceAssignerExecutor workplaceAssignerExecutor = new WorkplaceAssignerExecutor(WorkplaceManager, TaskManager);
         //executors end
 
         //monitors
         ResourceMonitor resourceMonitor = new ResourceMonitor(ResourceManager, LocalEvents);
         ResourceStorageMonitor resourceStorageMonitor = new ResourceStorageMonitor(ResourceManager, LocalEvents, civStats);
         ExpansionMonitor expansionMonitor = new ExpansionMonitor(civStats, Buildings, LocalEvents);
-        
+        WorkplaceMonitor workplaceMonitor = new WorkplaceMonitor(WorkplaceManager, LocalEvents);
         //monitors end
 
-        Director = new CivilizationDirector(LocalEvents, resourceCollectionExecutor, constructionOrchestrator);
+        Director = new CivilizationDirector(LocalEvents, resourceCollectionExecutor, constructionOrchestrator, workplaceAssignerExecutor);
         Director.AddMonitor(resourceMonitor);
         Director.AddMonitor(resourceStorageMonitor);
         Director.AddMonitor(expansionMonitor);
+        Director.AddMonitor(workplaceMonitor);
     }
 
     public void UpdateCivilization()

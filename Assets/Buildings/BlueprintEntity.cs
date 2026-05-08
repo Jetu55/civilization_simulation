@@ -10,6 +10,7 @@ public class BlueprintEntity : IGridEntity, ILockGrid
     public int Height { get; private set; }
     public int LockRadius { get; private set; }
     public Vector2Int Position { get; private set; }
+    public Vector3 InteractPosition { get; private set; }
 
     public bool IsValid => !IsCompleted;
     public bool IsCompleted => currentWork >= requiredWork;
@@ -31,6 +32,7 @@ public class BlueprintEntity : IGridEntity, ILockGrid
         requiredWork = buildingDataSO.ResourceCostSum;
         this.InvokeBlueprintCompleted = InvokeBlueprintCompleted;
         currentWork = 0;
+        InteractPosition = new Vector3(position.x + 0.5f, 0, position.y - 0.5f);
     }
 
     public void Execute(CitizenEntity citizen)
