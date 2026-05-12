@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 public class CitizenManager : IDisposable
 {
-    private List<CitizenEntity> citizens = new List<CitizenEntity>();
+    private List<CitizenEntity> citizens;
     private List<CitizenEntity> citizensToRemove = new List<CitizenEntity>();
     private byte civilizationID;
 
@@ -18,9 +18,10 @@ public class CitizenManager : IDisposable
     private const int MAX_RESOURCE_SEARCH_ITERATIONS = 2;
     private readonly CitizenTaskContext taskContext;
 
-    public CitizenManager(CivilizationContext civContext)
+    public CitizenManager(CivilizationContext civContext, List<CitizenEntity> citizens)
     {
         if(civContext == null) throw new ArgumentNullException(nameof(civContext));
+        if (citizens == null) throw new ArgumentNullException(nameof(citizens));
 
         gridSystem = civContext.GridSystem;
         entityRegistry = civContext.SpatialEntityRegistry;
@@ -28,6 +29,7 @@ public class CitizenManager : IDisposable
         civilizationID = civContext.ID;
         taskProvider = civContext.TaskProvider;
         localCivilizationEvents = civContext.LocalCivilizationEvents;
+        this.citizens = citizens;
 
         taskContext = new CitizenTaskContext(gridSystem, entityRegistry, pathFinding, civilizationID, MAX_RESOURCE_SEARCH_ITERATIONS, civContext.TaskSubmitter);
         

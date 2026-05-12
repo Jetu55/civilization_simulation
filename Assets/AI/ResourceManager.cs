@@ -9,22 +9,35 @@ public class ResourceManager : IDisposable, IResourceManager
 
     public class ResourceStats
     {
+        private CivilizationCombinedBonus bonus;
+
         public float Stored; //currently in storage
-        public float Income; //how much is earned per second
-        public float Consumption; //how much is consumed per second
-        public float Max; //maximum capacity
-        public float Pending; //currently anticipated resources that are on the way to the storage
-        public float PendingMax; //anticipated maximum capacity with the storages currently under contruction
+        public float DefProduction; //the default amount earned per minute without bonuses
+        public float Production => DefProduction * bonus.CivBonusData.ResourceGenerationMultiplier; //how much is earned per minute with bonuses
+        public float DefConsumption; //the default amount consumed per minute without bonuses
+        public float Consumption => DefConsumption; //how much is consumed per minute with bonuses
+        public float DefMaxStorage; //maximum capacity without bonuses
+        public float MaxStorage => DefMaxStorage * bonus.CivBonusData.StorageCapacityMultiplier; //maximum capacity with bonuses
+        public float PendingResources; //currently anticipated resources that are on the way to the storage
+        public float DefPendingMaxStorage; //anticipated maximum capacity with the storages currently under contruction without bonuses
+        public float PendingMaxStorage => DefPendingMaxStorage * bonus.CivBonusData.StorageCapacityMultiplier; //anticipated maximum capacity with the storages currently under contruction with bonuses
+    
+        public ResourceStats(CivilizationCombinedBonus bonus)
+        {
+            this.bonus = bonus;
+        }
     }
 
     private LocalCivilizationEvents localCivEvents;
     private byte id;
 
-    public ResourceManager(LocalCivilizationEvents civEvents, byte Id, bool startWithMaxResources)
+    public ResourceManager(LocalCivilizationEvents civEvents, byte Id, bool startWithMaxResources, CivilizationCombinedBonus bonus)
     {
         localCivEvents = civEvents;
-        localCivEvents.ResourceChanged += OnResourceChanged;
-        localCivEvents.ResourceStorageChanged += OnResourceStorageChanged;
+        localCivEvents.Resource.ResourceChanged += OnResourceChanged;
+        localCivEvents.Resource.ResourceStorageChanged += OnResourceStorageChanged;
+        localCivEvents.Resource.ResourceConsumptionChanged += OnResourceConsumptionChanged;
+        localCivEvents.Resource.ResourceProductionChanged += OnResourceProductionChanged;
         localCivEvents.BlueprintPlaced += OnBlueprintPlaced;
         localCivEvents.BlueprintDestroyed += OnBlueprintDestroyed;
         id = Id;
@@ -32,14 +45,16 @@ public class ResourceManager : IDisposable, IResourceManager
         {
             int stored = 0;
             if (startWithMaxResources) stored = 100;
-            GlobalResources[group] = new ResourceStats { Stored = stored, Income = 0, Consumption = 0, Max = 0, Pending = 0, PendingMax = 0 };
+            GlobalResources[group] = new ResourceStats(bonus) { Stored = stored, DefProduction = 0, DefConsumption = 0, DefMaxStorage = 0, PendingResources = 0, DefPendingMaxStorage = 0 };
         }
     }
 
     public void Dispose()
     {
-        localCivEvents.ResourceChanged -= OnResourceChanged;
-        localCivEvents.ResourceStorageChanged -= OnResourceStorageChanged;
+        localCivEvents.Resource.ResourceChanged -= OnResourceChanged;
+        localCivEvents.Resource.ResourceStorageChanged -= OnResourceStorageChanged;
+        localCivEvents.Resource.ResourceConsumptionChanged -= OnResourceConsumptionChanged;
+        localCivEvents.Resource.ResourceProductionChanged -= OnResourceProductionChanged;
         localCivEvents.BlueprintPlaced -= OnBlueprintPlaced;
         localCivEvents.BlueprintDestroyed -= OnBlueprintDestroyed;
     }
@@ -89,14 +104,14 @@ public class ResourceManager : IDisposable, IResourceManager
     {
         if (GlobalResources.TryGetValue(resGroup, out ResourceStats stats))
         {
-            stats.Pending += amount;
+            stats.PendingResources += amount;
         }
     }
     public void RemoveResourceFromPending(ResourceGroup resGroup, float amount)
     {
         if (GlobalResources.TryGetValue(resGroup, out ResourceStats stats))
         {
-            stats.Pending -= amount;
+            stats.PendingResources -= amount;
         }
     }
 
@@ -133,7 +148,29 @@ public class ResourceManager : IDisposable, IResourceManager
             Debug.LogError($"Nincs inicializálva egy Resource: {resGroup}");
             return;
         }
-        stats.Max += amount;
+        stats.DefMaxStorage += amount;
+        Log();
+    }
+
+    private void OnResourceConsumptionChanged(ResourceGroup resGroup, float amount)
+    {
+        if (!GlobalResources.TryGetValue(resGroup, out ResourceStats stats))
+        {
+            Debug.LogError($"Nincs inicializálva egy Resource: {resGroup}");
+            return;
+        }
+        stats.DefConsumption += amount;
+        Log();
+    }
+
+    private void OnResourceProductionChanged(ResourceGroup resGroup, float amount)
+    {
+        if (!GlobalResources.TryGetValue(resGroup, out ResourceStats stats))
+        {
+            Debug.LogError($"Nincs inicializálva egy Resource: {resGroup}");
+            return;
+        }
+        stats.DefProduction += amount;
         Log();
     }
 
@@ -154,7 +191,7 @@ public class ResourceManager : IDisposable, IResourceManager
         {
             for (int i = 0; i < GlobalResources.Count; i++)
             {
-                GlobalResources.ElementAt(i).Value.PendingMax += (storageService.MaxCapacity * multiplier);
+                GlobalResources.ElementAt(i).Value.DefPendingMaxStorage += (storageService.MaxCapacity * multiplier);
             }
         }
     }
@@ -164,13 +201,37 @@ public class ResourceManager : IDisposable, IResourceManager
         string log = $"Id: {id} ";
         foreach (var kvp in GlobalResources)
         {
-            log += $"{kvp.Key}: {kvp.Value.Stored} (P:{kvp.Value.Pending}) / {kvp.Value.Max} (P:{kvp.Value.PendingMax}), ";
+            log += $"{kvp.Key}: {kvp.Value.Stored} (P:{kvp.Value.PendingResources}) / {kvp.Value.MaxStorage} (P:{kvp.Value.PendingMaxStorage}), ";
         }
-        //Debug.Log(log);
+        Debug.Log(log);
+    }
+
+    private void FancyLog()
+    {
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+
+        sb.AppendLine($"========== Resource Manager | Id: {id} ==========");
+
+        foreach (var kvp in GlobalResources)
+        {
+            ResourceGroup resource = kvp.Key;
+            ResourceStats stats = kvp.Value;
+
+            sb.AppendLine($"[{resource}]");
+            sb.AppendLine($"  Stored       : {stats.Stored}");
+            sb.AppendLine($"  Production   : {stats.Production}/min");
+            sb.AppendLine($"  Consumption  : {stats.Consumption}/min");
+            sb.AppendLine($"  Max Capacity : {stats.MaxStorage}");
+            sb.AppendLine($"  Pending      : {stats.PendingResources}");
+            sb.AppendLine($"  Pending Max  : {stats.PendingMaxStorage}");
+            sb.AppendLine("----------------------------------------");
+        }
+
+        Debug.Log(sb.ToString());
     }
 
     public void TESTLog()
     {
-        Log();
+        FancyLog();
     }
 }

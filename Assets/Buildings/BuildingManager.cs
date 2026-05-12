@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Unity.VisualScripting;
 using UnityEngine;
 
-public class BuildingManager
+public class BuildingManager : IDisposable
 {
     private byte civID;
     private readonly GridSystem gridSystem;
@@ -23,6 +22,8 @@ public class BuildingManager
     private readonly Dictionary<ICitizenTask, BlueprintEntity> activeConstructions = new Dictionary<ICitizenTask, BlueprintEntity>();
 
     const int TERRITORY_EXPANDER_EXTRA_RANGE = 10;
+
+    //TODO readonlyvá tenni
     private struct BuildingCounts
     {
         public int Count;
@@ -47,7 +48,7 @@ public class BuildingManager
         LocalEvents = civilizationContext.LocalCivilizationEvents;
         taskSubmitter = civilizationContext.TaskSubmitter;
 
-        buildingContext = new BuildingContext(LocalEvents, civilizationContext.ResourceManager);
+        buildingContext = new BuildingContext(LocalEvents, civilizationContext.ResourceManager, civilizationContext.CombinedBonus);
 
         LocalEvents.BuildingDestroyed += BuildingDestroyed;
         LocalEvents.BlueprintCreated += OnBlueprintCompleted;
@@ -58,7 +59,28 @@ public class BuildingManager
 
     public bool TryGetBuilding(BuildingType type, out BuildingDataSO buildingData)
     {
+        Debug.LogWarning(1);
         foreach (BuildingDataSO buildingDataSO in buildingRegistry.GetBuildingsByTypeSortedBestScore(type))
+        {
+            Debug.LogWarning(2);
+            if (buildingsLimits.TryGetValue(buildingDataSO, out BuildingCounts value))
+            {
+                Debug.LogWarning(3);
+                if (value.CanBuild)
+                {
+                    Debug.LogWarning(4);
+                    buildingData = buildingDataSO;
+                    return true;
+                }
+            }
+        }
+        buildingData = null;
+        return false;
+    }
+
+    public bool TryGetResourceGeneratorBuilding(ResourceGroup resGroup, out BuildingDataSO buildingData)
+    {
+        foreach (BuildingDataSO buildingDataSO in buildingRegistry.GetResourceGenerationBuildingsBySortedBestScore(resGroup))
         {
             if(buildingsLimits.TryGetValue(buildingDataSO, out BuildingCounts value))
             {
@@ -75,17 +97,19 @@ public class BuildingManager
 
     public bool ForcePlaceBuilding(BuildingType service, Vector2Int startPos)
     {
+        Debug.LogWarning(1);
         if (!TryGetBuilding(service, out BuildingDataSO buildingData)) return false;
-
+        Debug.LogWarning(2);
         if (!CanPlaceBuilding(buildingData, startPos)) return false;
-
+        Debug.LogWarning(3);
         if (!buildingsLimits.TryGetValue(buildingData, out BuildingCounts current))
         {
             Debug.LogError("Olyan épületet akar kiszedni a buildingsLimitből ami nincs is...");
             return false;
         }
+        Debug.LogWarning(4);
         if (current.Max <= current.Count + current.Pending) return false;
-
+        Debug.LogWarning(5);
         gridSystem.ForceRemoveEntitiesInArea(startPos.x, startPos.y, buildingData.Width, buildingData.Height);
         UpdateBuildingLimits(buildingData, 0, 0, 1);
 
@@ -235,7 +259,7 @@ public class BuildingManager
         return gridSystem.CanPlaceEntity(x, z, buildingData.Width, buildingData.Height, buildingData.LockRadius, civID);
     }
 
-    public void Destroy()
+    public void Dispose()
     {
         buildingRegistry.Dispose();
         LocalEvents.BuildingDestroyed -= BuildingDestroyed;

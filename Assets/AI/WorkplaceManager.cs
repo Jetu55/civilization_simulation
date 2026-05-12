@@ -3,7 +3,7 @@ using System;
 
 public class WorkplaceManager : IDisposable
 {
-    public Dictionary<BuildingType, WorkplaceData> Workplaces = new Dictionary<BuildingType, WorkplaceData>();
+    public Dictionary<(BuildingEntity, BuildingType), WorkplaceData> Workplaces = new Dictionary<(BuildingEntity, BuildingType), WorkplaceData>();
     private LocalCivilizationEvents localEvents;
 
     public struct WorkplaceData
@@ -26,26 +26,21 @@ public class WorkplaceManager : IDisposable
         localEvents.BuildingDestroyed -= OnBuildingDestroyed;
     }
 
-    public void AddWorker(BuildingType type)
+    public void AddWorker((BuildingEntity, BuildingType) key)
     {
-        UpdateWorkerCount(type, 1);
+        UpdateWorkerCount(key, 1);
     }
 
-    public void RemoveWorker(BuildingType type)
+    public void RemoveWorker((BuildingEntity, BuildingType) key)
     {
-        UpdateWorkerCount(type, -1);
+        UpdateWorkerCount(key, -1);
     }
 
-    private void UpdateWorkerCount(BuildingType type, int amount)
+    private void UpdateWorkerCount((BuildingEntity, BuildingType) key, int amount)
     {
-        if (Workplaces.TryGetValue(type, out WorkplaceData value))
+        if (Workplaces.TryGetValue(key, out WorkplaceData value))
         {
-            WorkplaceData newValue = new WorkplaceData
-            {
-                Current = value.Current + amount,
-                Max = value.Max
-            };
-            Workplaces[type] = newValue;
+            Workplaces[key] = new WorkplaceData { Current = value.Current + amount, Max = value.Max };
         }
     }
 
@@ -54,20 +49,9 @@ public class WorkplaceManager : IDisposable
         foreach (BuildingServiceDataSO service in building.BuildingData.Services)
         {
             if (service.MaxWorkplace <= 0) continue; //feleslegesen nem kell structot másolgatni meg keresni
-            if (Workplaces.TryGetValue(service.ServiceType, out WorkplaceData value))
-            {
-                WorkplaceData newValue = new WorkplaceData
-                    { 
-                        Current = value.Current,
-                        Max = value.Max + service.MaxWorkplace
-                    };
-                Workplaces[service.ServiceType] = newValue;
-
-            }
-            else
-            {
-                Workplaces[service.ServiceType] = new WorkplaceData { Current = 0, Max = service.MaxWorkplace };
-            }
+            
+            var key = (building, service.ServiceType);
+            Workplaces[key] = new WorkplaceData { Current = 0, Max = service.MaxWorkplace };
         }
     }
 
@@ -76,15 +60,9 @@ public class WorkplaceManager : IDisposable
         foreach (BuildingServiceDataSO service in building.BuildingData.Services)
         {
             if (service.MaxWorkplace <= 0) continue;
-            if (Workplaces.TryGetValue(service.ServiceType, out WorkplaceData value))
-            {
-                WorkplaceData newValue = new WorkplaceData
-                {
-                    Current = value.Current,
-                    Max = value.Max - service.MaxWorkplace
-                };
 
-            }
+            var key = (building, service.ServiceType);
+            Workplaces.Remove(key);
         }
     }
 }

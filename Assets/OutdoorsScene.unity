@@ -1371,7 +1371,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   race: {fileID: 11400000, guid: aaf1060b52dc8054db205eabe4dccb79, type: 2}
-  initialPopulation: 1
+  initialPopulation: 5
   buildingVisualizer: {fileID: 275857655}
   territoryVisualizer: {fileID: 275857656}
   defaultBuildingsList:
@@ -1381,6 +1381,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ae9ed3a721892764dbf921f690240bad, type: 2}
   civilizationCount: 1
   civBaseNeedsSO: {fileID: 11400000, guid: 94e07cf78326dce4998d6d292039520e, type: 2}
+  startWithMaxResources: 1
 --- !u!1 &1823688464
 GameObject:
   m_ObjectHideFlags: 0

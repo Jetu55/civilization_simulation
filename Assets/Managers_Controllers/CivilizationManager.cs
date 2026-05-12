@@ -88,7 +88,7 @@ public class CivilizationManager : MonoBehaviour
         foreach (Civilization civilization in civilizations)
         {
             //call faction.Update
-            civilization.Citizens.UpdateCitizens();
+            civilization.CitizenManager.UpdateCitizens();
             civilization.UpdateCivilization();
             //if (Time.frameCount % 1000 == 0) civilization.Buildings.TestRemoveBuilding();
         }
@@ -117,6 +117,6 @@ public class CivilizationManager : MonoBehaviour
     [ContextMenu("Print 1. Civs 1. CitizenStats")]
     private void TESTPrintCitizenStats()
     {
-        civilizations[0].Citizens.Citizens[0].WriteCitizenStats();
+        civilizations[0].CitizenManager.Citizens[0].WriteCitizenStats();
     }
 }

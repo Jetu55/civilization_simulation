@@ -10,7 +10,7 @@ public class CitizenEntity : IStoreMerged
     const float INTELLIGENCE_ACCUMULATION_TO_LEVEL_UP = 10f;
 
     private readonly CitizenStats stats;
-    private readonly CivilizationBonuses civBonuses;
+    private readonly CivilizationCombinedBonus civCombinedBonuses;
     private readonly LocalCivilizationEvents civEvents;
     public CitizenRaceSO Race { get; private set; }
 
@@ -44,11 +44,11 @@ public class CitizenEntity : IStoreMerged
 
     public float CurrentCapacity => StoredResources.Values.Sum();
 
-    public float MaximumCarriedResourceAmount => stats.ResourceCapacity * civBonuses.bonus.BonusCarryCapacityMultiplier;
+    public float MaximumCarriedResourceAmount => stats.ResourceCapacity * civCombinedBonuses.CitizenBonusData.CarryCapacityMultiplier;
 
-    public float ResourceGatherSpeed => stats.ResourceGatherSpeedMultiplier * civBonuses.bonus.GatherSpeedMultiplier * Time.deltaTime;
+    public float ResourceGatherSpeed => stats.ResourceGatherSpeedMultiplier * civCombinedBonuses.CitizenBonusData.GatherSpeedMultiplier * Time.deltaTime;
 
-    public float ConstructionSpeed => stats.ConstructionSpeed * civBonuses.bonus.ConstructionSpeedMultiplier * Time.deltaTime;
+    public float ConstructionSpeed => stats.ConstructionSpeed * civCombinedBonuses.CitizenBonusData.ConstructionSpeedMultiplier * Time.deltaTime;
 
     public float Hunger => stats.Hunger;
 
@@ -94,7 +94,6 @@ public class CitizenEntity : IStoreMerged
 
             CurrentPathIndex++;
 
-            Debug.LogWarning(TargetWorldPosition + "   " + WorldPosition);
             if (HasActivePath)
             {
                 Vector3 v = Path[CurrentPathIndex];
@@ -113,7 +112,7 @@ public class CitizenEntity : IStoreMerged
         CurrentPathIndex = 0;
     }
 
-    public CitizenEntity(CitizenRaceSO race, CivilizationBonuses civBonuses, LocalCivilizationEvents civEvents, Vector3 startPos, byte ownerID)
+    public CitizenEntity(CitizenRaceSO race, CivilizationCombinedBonus civBonuses, LocalCivilizationEvents civEvents, Vector3 startPos, byte ownerID)
     {
         if (race == null) throw new ArgumentNullException(nameof(race));
         if (civBonuses == null) throw new ArgumentNullException(nameof(civBonuses));
@@ -124,12 +123,12 @@ public class CitizenEntity : IStoreMerged
         WorldPosition = startPos;
         TargetWorldPosition = startPos;
         OwnerID = ownerID;
-        this.civBonuses = civBonuses;
+        this.civCombinedBonuses = civBonuses;
         this.civEvents = civEvents;
 
         State = CitizenState.Idle;
 
-        stats = new CitizenStats(race.stats);
+        stats = new CitizenStats(race.Stats, race.AttributeBonusesSO);
         civEvents.Citizen.InvokeCitizenAdded(this);
     }
 
@@ -169,7 +168,7 @@ public class CitizenEntity : IStoreMerged
         if(level > 0)
         {
             strengthAccumulation -= level * STRENGTH_ACCUMULATION_TO_LEVEL_UP;
-            stats.AddStrength(level);
+            AddStrength(level);
         }
     }
 
@@ -180,7 +179,7 @@ public class CitizenEntity : IStoreMerged
         if (level > 0)
         {
             agilityAccumulation -= level * AGILITY_ACCUMULATION_TO_LEVEL_UP;
-            stats.AddAgility(level);
+            AddAgility(level);
         }
     }
 
@@ -191,8 +190,28 @@ public class CitizenEntity : IStoreMerged
         if (level > 0)
         {
             intelligenceAccumulation -= level * INTELLIGENCE_ACCUMULATION_TO_LEVEL_UP;
-            stats.AddIntelligence(level);
+            AddIntelligence(level);
         }
+    }
+
+    public void AddStrength(int amount)
+    {
+        stats.AddStrength(amount);
+        CitizenStatsDelta delta = new CitizenStatsDelta { StrengthDelta = amount, AgilityDelta = 0, IntelligenceDelta = 0 };
+        civEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
+    }
+    public void AddAgility(int amount)
+    {
+        stats.AddAgility(amount);
+        CitizenStatsDelta delta = new CitizenStatsDelta { StrengthDelta = 0, AgilityDelta = amount, IntelligenceDelta = 0 };
+        civEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
+    }
+
+    public void AddIntelligence(int amount)
+    {
+        stats.AddIntelligence(amount);
+        CitizenStatsDelta delta = new CitizenStatsDelta { StrengthDelta = 0, AgilityDelta = 0, IntelligenceDelta = amount };
+        civEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
     }
 
     public int GetStrength => stats.Strength;

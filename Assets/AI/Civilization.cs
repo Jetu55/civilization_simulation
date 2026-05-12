@@ -6,16 +6,18 @@ using Random = UnityEngine.Random;
 public class Civilization : IDisposable
 {
     public CivilizationData Data { get; private set; }
-    public CitizenManager Citizens { get; private set; }
+    public CitizenManager CitizenManager { get; private set; }
     public TaskManager TaskManager { get; private set; }
-    public BuildingManager Buildings { get; private set; }
+    public BuildingManager BuildingManager { get; private set; }
     public ResourceManager ResourceManager { get; private set; }
     public LocalCivilizationEvents LocalEvents { get; private set; }
     public CivilizationDirector Director { get; private set; }
     public WorkplaceManager WorkplaceManager { get; private set; }
 
-    private CivilizationBonuses civBonuses;
-    private CivilizationStats civStats;
+    CivilizationCombinedBonus civCombinedBonus;
+    private CivilizationStatManager civStatManager;
+    private CitizenResearchBonusProvider citizenResearchBonuses;
+    private CivilizationResearchBonusProvider civResearchBonuses;
     private bool startWithMaxResources;
 
     public Civilization(byte id, CitizenRaceSO citizenRaceSO, GridSystem gridSystem,
@@ -27,31 +29,30 @@ public class Civilization : IDisposable
         this.startWithMaxResources = startWithMaxResources;
         //
         ConstructionOrchestrator constructionOrchestrator = new ConstructionOrchestrator();
+
+        //bonus providers
+        citizenResearchBonuses = new CitizenResearchBonusProvider(localCivEvents);
+        civResearchBonuses = new CivilizationResearchBonusProvider(localCivEvents);
+        //bonus providers end
+        civCombinedBonus = new CivilizationCombinedBonus();
+        civCombinedBonus.AddBonusProvider(citizenResearchBonuses);
+        civCombinedBonus.AddBonusProvider(civResearchBonuses);
+
         TaskManager = new TaskManager();
-        ResourceManager = new ResourceManager(localCivEvents, id, startWithMaxResources);
+        ResourceManager = new ResourceManager(localCivEvents, id, startWithMaxResources, civCombinedBonus);
 
-        civStats = new CivilizationStats(baseNeedsSO, localCivEvents);
-        civBonuses = new CivilizationBonuses(localCivEvents);
+        List<CitizenEntity> citizens = new List<CitizenEntity>();
 
-        //TaskManager.AddCitizenTask(new GatherResourceTask(ResourceGroup.Wood, 0));
-        //TESTGatherSequentialResource();
-        //TESTGatherSequentialResource();
-        //TESTGatherSequentialResource();
-        //TESTGatherSequentialResource();
-        //TESTGatherSequentialResource();
-        //TESTGatherSequentialResource();
-        //TESTGatherSequentialResource();
-        //TESTGatherSequentialResource();
+        civStatManager = new CivilizationStatManager(baseNeedsSO, localCivEvents, citizens, citizenRaceSO);
 
-
-        CivilizationContext civContext = new CivilizationContext(Color.red, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager, ResourceManager, logger);
+        CivilizationContext civContext = new CivilizationContext(Color.red, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager, ResourceManager, logger, civCombinedBonus);
         
         Data = new CivilizationData(Color.red, id, citizenRaceSO);
-        Citizens = new CitizenManager(civContext);
-        Buildings = new BuildingManager(civContext, buildingRegistry, territoryVisualizer);
+        CitizenManager = new CitizenManager(civContext, citizens);
+        BuildingManager = new BuildingManager(civContext, buildingRegistry, territoryVisualizer);
         WorkplaceManager = new WorkplaceManager(localCivEvents);
 
-        constructionOrchestrator.Init(ResourceManager, Buildings);
+        constructionOrchestrator.Init(ResourceManager, BuildingManager);
 
         LocalEvents = localCivEvents;
 
@@ -59,7 +60,7 @@ public class Civilization : IDisposable
         //Vector2Int startPos = new Vector2Int(Random.Range(50, gridSystem.Width - 50), Random.Range(50, gridSystem.Height - 50));
         //Buildings.PlaceBuilding(BuildingType.MainBuilding, startPos);
         
-        if(!Buildings.ForcePlaceBuilding(BuildingType.MainBuilding, startPos))
+        if(!BuildingManager.ForcePlaceBuilding(BuildingType.MainBuilding, startPos))
         {
             Debug.LogError("Couldnt place MainBuilding");
         }
@@ -67,25 +68,27 @@ public class Civilization : IDisposable
         SpawnInitialPopulation(startPos, this, initialPopulation);
 
         //TEST
-        constructionOrchestrator.TryConstruct(BuildingType.Farm, out var rask);
+        //constructionOrchestrator.TryConstruct(BuildingType.ResourceGenerator, out var rask);
 
         //executors
-        ResourceCollectionExecutor resourceCollectionExecutor = new ResourceCollectionExecutor(ResourceManager, TaskManager, civStats, id, entityRegistry, Buildings, gridSystem);
+        ResourceCollectionExecutor resourceCollectionExecutor = new ResourceCollectionExecutor(ResourceManager, TaskManager, civStatManager, id, entityRegistry, BuildingManager, gridSystem);
         WorkplaceAssignerExecutor workplaceAssignerExecutor = new WorkplaceAssignerExecutor(WorkplaceManager, TaskManager);
         //executors end
 
         //monitors
         ResourceMonitor resourceMonitor = new ResourceMonitor(ResourceManager, LocalEvents);
-        ResourceStorageMonitor resourceStorageMonitor = new ResourceStorageMonitor(ResourceManager, LocalEvents, civStats);
-        ExpansionMonitor expansionMonitor = new ExpansionMonitor(civStats, Buildings, LocalEvents);
+        ResourceStorageMonitor resourceStorageMonitor = new ResourceStorageMonitor(ResourceManager, LocalEvents, civStatManager);
+        ExpansionMonitor expansionMonitor = new ExpansionMonitor(civStatManager, BuildingManager, LocalEvents);
         WorkplaceMonitor workplaceMonitor = new WorkplaceMonitor(WorkplaceManager, LocalEvents);
+        ResourceGenerationWorkplaceMonitor resourceGenerationWorkplaceMonitor = new ResourceGenerationWorkplaceMonitor(ResourceManager, LocalEvents);
         //monitors end
 
-        Director = new CivilizationDirector(LocalEvents, resourceCollectionExecutor, constructionOrchestrator, workplaceAssignerExecutor);
+        Director = new CivilizationDirector(BuildingManager, LocalEvents, resourceCollectionExecutor, constructionOrchestrator, workplaceAssignerExecutor);
         Director.AddMonitor(resourceMonitor);
         Director.AddMonitor(resourceStorageMonitor);
         Director.AddMonitor(expansionMonitor);
         Director.AddMonitor(workplaceMonitor);
+        Director.AddMonitor(resourceGenerationWorkplaceMonitor);
     }
 
     public void UpdateCivilization()
@@ -96,10 +99,11 @@ public class Civilization : IDisposable
 
     public void Dispose()
     {
-        Buildings.Destroy();
+        BuildingManager.Dispose();
         ResourceManager.Dispose();
         Director.Dispose();
-        civBonuses.Dispose();
+        citizenResearchBonuses.Dispose();
+        civResearchBonuses.Dispose();
         //workplaceManager
     }
 
@@ -118,7 +122,7 @@ public class Civilization : IDisposable
         for (int i = 0; i < initialPopulation; i++)
         {
             Vector3 spawnPos = new Vector3(position.x + Random.Range(-25f, 25f), 0f, position.y + Random.Range(-25f, 25f));
-            CitizenEntity newCitizen = new CitizenEntity(civilization.Data.RaceSO, civBonuses, LocalEvents, spawnPos, 0);
+            CitizenEntity newCitizen = new CitizenEntity(civilization.Data.RaceSO, civCombinedBonus, LocalEvents, spawnPos, 0);
         }
     }
 

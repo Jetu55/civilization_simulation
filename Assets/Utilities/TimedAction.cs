@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-public class TimedAction
+public abstract class TimedAction
 {
     private Action action;
     private float startTime;
@@ -18,12 +18,7 @@ public class TimedAction
         this.secondsToWaitBetweenActions = secondsToWaitBetweenActions;
     }
 
-    public void Start()
-    {
-        SetTime();
-    }
-
-    public bool Run()
+    public virtual bool Run()
     {
         if (Time.realtimeSinceStartup < endTime) return false;
 
@@ -42,7 +37,7 @@ public class TimedAction
         maxRandomMultiplier = maxMultiplier;
     }
 
-    private void SetTime()
+    protected virtual void SetTime()
     {
         startTime = Time.realtimeSinceStartup;
         float randomizedTime = Random.Range(minRandomMultiplier, maxRandomMultiplier) * secondsToWaitBetweenActions;

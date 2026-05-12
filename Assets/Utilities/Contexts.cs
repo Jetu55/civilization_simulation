@@ -33,8 +33,13 @@ public class CivilizationContext
     public ITaskProvider TaskProvider { get; private set; }
     public IResourceManager ResourceManager { get; private set; }
     public ILogger Logger { get; private set; }
+    public CivilizationCombinedBonus CombinedBonus { get; private set; }
 
-    public CivilizationContext(Color color, byte id, CitizenRaceSO raceSO, GridSystem gridSystem, SpatialEntityRegistry spatialEntityRegistry, GridEvents gridEvents, IPathFinding pathFinding, LocalCivilizationEvents localCivilizationEvents, ITaskSubmitter taskSubmitter, ITaskProvider taskProvider, IResourceManager resourceManager, ILogger logger)
+    public CivilizationContext(Color color, byte id, CitizenRaceSO raceSO, GridSystem gridSystem,
+        SpatialEntityRegistry spatialEntityRegistry, GridEvents gridEvents, IPathFinding pathFinding,
+        LocalCivilizationEvents localCivilizationEvents, ITaskSubmitter taskSubmitter,
+        ITaskProvider taskProvider, IResourceManager resourceManager, ILogger logger,
+        CivilizationCombinedBonus combinedBonus)
     {
         Color = color;
         ID = id;
@@ -48,6 +53,7 @@ public class CivilizationContext
         TaskProvider = taskProvider;
         ResourceManager = resourceManager;
         Logger = logger;
+        CombinedBonus = combinedBonus;
     }
 }
 
@@ -55,10 +61,12 @@ public class BuildingContext
 {
     public LocalCivilizationEvents LocalEvents { get; private set; }
     public IResourceManager ResourceManager { get; private set; }
+    public CivilizationCombinedBonus CombinedBonus { get; private set; }
 
-    public BuildingContext(LocalCivilizationEvents localEvents, IResourceManager resourceManager)
+    public BuildingContext(LocalCivilizationEvents localEvents, IResourceManager resourceManager, CivilizationCombinedBonus combinedBonus)
     {
         ResourceManager = resourceManager;
         LocalEvents = localEvents;
+        CombinedBonus = combinedBonus;
     }
 }

@@ -54,6 +54,32 @@ public class BuildingRegistry : IDisposable
         return building != null;
     }
 
+    public List<BuildingDataSO> GetBuildingsByType(BuildingType type)
+    {
+        return unlockedBuildings
+            .Where(b => b.HasBuildingType(type))
+            .ToList();
+    }
+
+    public List<BuildingDataSO> GetResourceGenerationBuildingsBySortedBestScore(ResourceGroup resGroup)
+    {
+        return unlockedBuildings
+            .Where(b => b.HasBuildingType(BuildingType.ResourceGenerator))
+            .Select(b => new {
+                Building = b,
+                Service = b.TryGetService(out ResourceGenerationServiceDataSO service) ? service : null,
+            })
+            .Where(s => s.Service != null)
+            .Select(s => new { 
+                s.Building,
+                Score = s.Service.GetScore(resGroup)
+            })
+            .Where(s => s.Score > 0)
+            .OrderByDescending(s => s.Score)
+            .Select(s => s.Building)
+            .ToList();
+    }
+
     public List<BuildingDataSO> GetBuildingsByTypeSortedBestScore(BuildingType type)
     {
         return unlockedBuildings
@@ -63,6 +89,7 @@ public class BuildingRegistry : IDisposable
                 Building = b,
                 Score = b.TryGetServiceScore(type, out float score) ? score : 0f
             })
+            .Where(x => x.Score > 0)
             .OrderByDescending(x => x.Score)
             .Select(x => x.Building)
             .ToList();

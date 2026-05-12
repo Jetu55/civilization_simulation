@@ -5,11 +5,11 @@ using UnityEngine;
 
 public class ExpansionMonitor : IMonitor
 {
-    private CivilizationStats civStats;
+    private CivilizationStatManager civStats;
     private BuildingManager bm;
     private LocalCivilizationEvents localEvents;
 
-    public ExpansionMonitor(CivilizationStats civStats, BuildingManager bm, LocalCivilizationEvents localEvents)
+    public ExpansionMonitor(CivilizationStatManager civStats, BuildingManager bm, LocalCivilizationEvents localEvents)
     {
         if(civStats == null) throw new ArgumentNullException(nameof(civStats));
         if(bm == null) throw new ArgumentNullException(nameof(bm));

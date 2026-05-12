@@ -13,9 +13,17 @@ MonoBehaviour:
   m_Name: SmallWheatFieldService
   m_EditorClassIdentifier: 
   serviceType: 4
-  neededWork: 100
+  maxWorkplace: 3
+  neededWork: 10
   resourceYields:
   - Type: 3
     Value: 50
   minimumTimeBetween: 0
-  maxWorkplace: 3
+  accumulationData:
+    StrengthAccumulation: 0
+    AgilityAccumulation: 0
+    IntelligenceAccumulation: 0
+  workModifier:
+    StrengthMultiplier: 0
+    AgilityMultiplier: 1
+    IntelligenceMultiplier: 0.1

@@ -12,19 +12,18 @@ public class WorkAtBuildingTask : ICitizenTask
 
     private BuildingType type;
     private BuildingEntity building;
-    private IBuildingModule module;
 
     private float workTime;
     private float finishTime;
 
+    private IBuildingModule module;
     private bool isPathGenerated = false;
     private bool firstStart = true;
 
-    public WorkAtBuildingTask(BuildingType type, int priority, BuildingEntity building = null, IBuildingModule module = null, float workTime = 10f)
+    public WorkAtBuildingTask(BuildingType type, BuildingEntity building, int priority, float workTime = 10f)
     {
         this.type = type;
         this.building = building;
-        this.module = module;
         Priority = priority;
         this.workTime = workTime;
 
@@ -33,7 +32,7 @@ public class WorkAtBuildingTask : ICitizenTask
 
     public ICitizenTask CloneTask()
     {
-        return new WorkAtBuildingTask(type, Priority, building, module);
+        return new WorkAtBuildingTask(type, building, Priority);
     }
 
     public void Start(ITaskSubmitter submitter)
@@ -50,18 +49,6 @@ public class WorkAtBuildingTask : ICitizenTask
             if(building != null && !building.IsValid)
             {
                 EndTask(TaskResult.Interrupted);
-                return;
-            }
-
-            if(!TryGetBuilding(citizen.WorldPosition, type, out building, context))
-            {
-                EndTask(TaskResult.Failure);
-                return;
-            }
-
-            if(!building.TryGetModule(type, out module))
-            {
-                EndTask(TaskResult.Failure);
                 return;
             }
 
@@ -91,38 +78,15 @@ public class WorkAtBuildingTask : ICitizenTask
         }
     }
 
-    private bool TryGetBuilding(Vector3 pos, BuildingType buildingType, out BuildingEntity building, CitizenTaskContext context)
-    {
-        for (int i = 0; i < context.MaxSearchIterations; i++)
-        {
-            IEnumerable<BuildingEntity> enumer = context.SpatialEntityRegistry.GetBuildings(pos, buildingType, i);
-            if (enumer != null)
-            {
-                List<BuildingEntity> list = enumer.Where(x => x.OwnerID == context.CivID).ToList();
-
-                if (list.Count > 0)
-                {
-                    building = list[Random.Range(0, list.Count)];
-                    return true;
-                }
-            }
-        }
-        building = null;
-        return false;
-    }
-
     public void Cancel()
     {
-        IsCompleted = true;
-        building = null;
-        module = null;
-
         EndTask(TaskResult.Interrupted);
     }
 
-    public void EndTask(TaskResult result)
+    private void EndTask(TaskResult result)
     {
         IsCompleted = true;
+        building = null;
         OnTaskEnded?.Invoke(this, result);
     }
 
@@ -133,6 +97,12 @@ public class WorkAtBuildingTask : ICitizenTask
 
     private void InitFirstStart()
     {
+        //leszedjük a rajta lévő ilyen modult, ha valamiért nincs akkor ez hibás
+        if(!building.TryGetModule(type, out module))
+        {
+            Debug.LogError("Ilyen nem lehetne, nincs rajta a megfelelő modul");
+            EndTask(TaskResult.Failure);
+        }
         finishTime = Time.realtimeSinceStartup + workTime;
     }
 }

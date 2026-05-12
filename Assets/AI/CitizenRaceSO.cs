@@ -7,11 +7,12 @@ public class CitizenRaceSO : ScriptableObject
 {
     [SerializeField] private string raceName;
     [SerializeField] private CivilizationBaseNeedsSO baseNeedsSO;
+    [SerializeField] private CitizenAttributeBonusesSO attributeBonusesSO;
 
     [Header("Visuals")]
     [SerializeField] private GameObject[] prefabVariations;
 
-    public CitizenBaseStats stats;
+    [SerializeField] private CitizenBaseStats stats;
     public string RaceName => raceName;
     public GameObject GetPrefab()
     {
@@ -20,4 +21,6 @@ public class CitizenRaceSO : ScriptableObject
     }
 
     public CivilizationBaseNeedsSO BaseNeedsSO => baseNeedsSO;
+    public CitizenBaseStats Stats => stats;
+    public CitizenAttributeBonusesSO AttributeBonusesSO => attributeBonusesSO;
 }

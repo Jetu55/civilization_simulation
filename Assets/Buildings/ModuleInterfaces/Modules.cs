@@ -4,9 +4,9 @@ using UnityEngine;
 public class StorageModule : IStorageModule
 {
     public BuildingType BuildingType => BuildingType.Storage;
-    private LocalCivilizationEvents localCivEvents;
-    private IResourceManager resourceManager;
-    private float maxStorage;
+    private readonly LocalCivilizationEvents localCivEvents;
+    private readonly IResourceManager resourceManager;
+    private readonly float maxStorage;
 
     public StorageModule(float MaxCapacity, BuildingContext buildingContext)
     {
@@ -14,7 +14,7 @@ public class StorageModule : IStorageModule
         resourceManager = buildingContext.ResourceManager;
         foreach (ResourceGroup group in System.Enum.GetValues(typeof(ResourceGroup)))
         {
-            localCivEvents.InvokeResourceStorageChanged(group, MaxCapacity);
+            localCivEvents.Resource.InvokeResourceStorageChanged(group, MaxCapacity);
         }
         maxStorage = MaxCapacity;
     }
@@ -55,57 +55,91 @@ public class StorageModule : IStorageModule
     {
         foreach (ResourceGroup group in System.Enum.GetValues(typeof(ResourceGroup)))
         {
-            localCivEvents.InvokeResourceStorageChanged(group, -maxStorage);
+            localCivEvents.Resource.InvokeResourceStorageChanged(group, -maxStorage);
         }
     }
 }
 
-public class FarmModule : IFarmModule
+public class ResourceGeneratorModule : IResourceGeneratorModule
 {
-    const float AGILITY_ACCUMULATION_POINT = 0.5f;
+    public BuildingType BuildingType => BuildingType.ResourceGenerator;
+    private readonly LocalCivilizationEvents localCivEvents;
+    private readonly IResourceManager resourceManager;
+    private readonly CivilizationCombinedBonus civBonus;
 
-    public BuildingType BuildingType => BuildingType.Farm;
-    private LocalCivilizationEvents localCivEvents;
-    private IResourceManager resourceManager;
-
-    private float neededWork;
+    private readonly float neededWork;
     private float currentWork;
-    private IReadOnlyList<ResourceGroupValuePair> resourceYields;
+    private readonly IReadOnlyList<ResourceGroupValuePair> resourceYields;
+    private CitizenAttributeAccumulationData accumulationData;
+    private CitizenAttributeWorkModifier workModifier;
     private float minimumTimeBetween;
 
     private float timeUntilLocked;
+    private readonly float timeScale;
 
-    public FarmModule(BuildingContext context, float neededWork, IReadOnlyList<ResourceGroupValuePair> resourceYields, float minimumTimeBetween
-        )
+    public ResourceGeneratorModule(BuildingContext context, float neededWork, IReadOnlyList<ResourceGroupValuePair> resourceYields, float minimumTimeBetween,
+        CitizenAttributeAccumulationData accumulationData, CitizenAttributeWorkModifier workModifier)
     {
         this.localCivEvents = context.LocalEvents;
         this.resourceManager = context.ResourceManager;
+        this.civBonus = context.CombinedBonus;
 
         this.neededWork = neededWork;
         this.resourceYields = resourceYields;
         this.minimumTimeBetween = minimumTimeBetween;
+        this.accumulationData = accumulationData;
+        this.workModifier = workModifier;
+
+        timeScale = neededWork / 60f;
+
+        foreach(var resource in resourceYields)
+        {
+            localCivEvents.Resource.InvokeResourceProductionChanged(resource.Type, resource.Value / timeScale);
+        }
     }
 
     public void Execute(CitizenEntity citizen)
     {
         if (timeUntilLocked > Time.realtimeSinceStartup) return;
+
         float deltaTime = Time.deltaTime;
-        currentWork += (citizen.GetAgility + citizen.GetIntelligence * 0.1f) * deltaTime;
-        citizen.AddAgilityAccumulation(AGILITY_ACCUMULATION_POINT * deltaTime);
+        float workDone =
+            citizen.GetStrength * workModifier.StrengthMultiplier +
+            citizen.GetAgility * workModifier.AgilityMultiplier +
+            citizen.GetIntelligence * workModifier.IntelligenceMultiplier;
+        currentWork += workDone * deltaTime;
+
+        if(accumulationData.StrengthAccumulation >= 0)
+        {
+            citizen.AddStrengthAccumulation(accumulationData.StrengthAccumulation * deltaTime);
+        }
+        if (accumulationData.AgilityAccumulation >= 0)
+        {
+            citizen.AddAgilityAccumulation(accumulationData.AgilityAccumulation * deltaTime);
+        }
+        if (accumulationData.IntelligenceAccumulation >= 0)
+        {
+            citizen.AddIntelligenceAccumulation(accumulationData.IntelligenceAccumulation * deltaTime);
+        }
+
+
         if (currentWork > neededWork)
         {
             currentWork = 0;
             timeUntilLocked = Time.realtimeSinceStartup + minimumTimeBetween;
             foreach (ResourceGroupValuePair resource in resourceYields)
             {
-                resourceManager.AddResource(resource.Type, resource.Value);
+                resourceManager.AddResource(resource.Type, resource.Value * civBonus.CivBonusData.ResourceGenerationMultiplier);
             }
         }
     }
 
     public void OnDestroy()
     {
-
+        foreach (var resource in resourceYields)
+        {
+            localCivEvents.Resource.InvokeResourceProductionChanged(resource.Type, -resource.Value / timeScale);
+        }
     }
 
     public override string ToString()

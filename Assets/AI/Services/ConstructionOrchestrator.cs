@@ -55,6 +55,68 @@ public class ConstructionOrchestrator
         return true;
     }
 
+    public bool TryConstruct(BuildingType type, ResourceGroup resGroup, out ICitizenTask task)
+    {
+        if (!initialized) throw new Exception("BuildingService wasn't initialized!");
+
+        if (!buildingManager.TryGetBuilding(type, out BuildingDataSO building))
+        {
+            task = null;
+            return false;
+        }
+
+        if (!resourceManager.HaveEnoughResourceFor(building))
+        {
+            task = null;
+            return false;
+        }
+
+        if (!buildingManager.TryGetPlace(building, out Vector2Int position))
+        {
+            task = null;
+            return false;
+        }
+
+        if (!buildingManager.PlaceBuilding(building, position, out task))
+        {
+            task = null;
+            return false;
+        }
+
+        resourceManager.RemoveResources(building.ResourceCosts);
+        activeConstructions[task] = building;
+        task.OnTaskEnded += HandleOnTaskEnded;
+        return true;
+    }
+
+    public bool TryConstruct(BuildingDataSO building, out ICitizenTask task)
+    {
+        if (!initialized) throw new Exception("BuildingService wasn't initialized!");
+
+        if (!resourceManager.HaveEnoughResourceFor(building))
+        {
+            task = null;
+            return false;
+        }
+
+        if (!buildingManager.TryGetPlace(building, out Vector2Int position))
+        {
+            task = null;
+            return false;
+        }
+
+        if (!buildingManager.PlaceBuilding(building, position, out task))
+        {
+            task = null;
+            return false;
+        }
+
+        resourceManager.RemoveResources(building.ResourceCosts);
+        activeConstructions[task] = building;
+        task.OnTaskEnded += HandleOnTaskEnded;
+        return true;
+    }
+
     private void HandleOnTaskEnded(ICitizenTask task, TaskResult result)
     {
         task.OnTaskEnded -= HandleOnTaskEnded;

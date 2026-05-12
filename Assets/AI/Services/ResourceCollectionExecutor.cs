@@ -9,7 +9,7 @@ public class ResourceCollectionExecutor
     private readonly ResourceManager rm;
     private readonly BuildingManager bm;
     private readonly ITaskSubmitter submitter;
-    private readonly CivilizationStats stats;
+    private readonly CivilizationStatManager stats;
     private readonly byte CivID;
     private readonly SpatialEntityRegistry entityRegistry;
     private readonly GridSystem gridSystem;
@@ -23,7 +23,7 @@ public class ResourceCollectionExecutor
         public float Pending;
     }
 
-    public ResourceCollectionExecutor(ResourceManager rm, ITaskSubmitter submitter, CivilizationStats stats,
+    public ResourceCollectionExecutor(ResourceManager rm, ITaskSubmitter submitter, CivilizationStatManager stats,
         byte civID, SpatialEntityRegistry entityRegistry, BuildingManager bm, GridSystem gridSystem)
     {
         if (rm == null) throw new ArgumentNullException(nameof(rm));
@@ -46,8 +46,8 @@ public class ResourceCollectionExecutor
     {
         if (rm.GlobalResources.TryGetValue(resGroup, out ResourceManager.ResourceStats stat))
         {
-            float max = stat.Max;
-            float emptySpace = EmptySpace(max, stat.Pending, stat.Stored);
+            float max = stat.MaxStorage;
+            float emptySpace = EmptySpace(max, stat.PendingResources, stat.Stored);
 
             if (emptySpace <= 0) return true;
 
@@ -81,7 +81,7 @@ public class ResourceCollectionExecutor
                 float pendingAmount = 10; //ide később majd a citizenek átlagából számított szám kell
 
                 SubmitNewRequest(seqTask, resGroup, pendingAmount);
-                emptySpace = EmptySpace(max, stat.Pending, stat.Stored);
+                emptySpace = EmptySpace(max, stat.PendingResources, stat.Stored);
             }
             return true;
         }

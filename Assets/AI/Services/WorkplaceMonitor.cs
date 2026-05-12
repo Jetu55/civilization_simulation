@@ -19,7 +19,7 @@ public class WorkplaceMonitor : IMonitor
 
     public void Monitor()
     {
-        List<BuildingType> actionNeeded = new List<BuildingType>();
+        List<(BuildingEntity, BuildingType)> actionNeeded = new List<(BuildingEntity, BuildingType)>();
 
         foreach(var kvp in wm.Workplaces)
         {
@@ -30,9 +30,9 @@ public class WorkplaceMonitor : IMonitor
             }
         }
 
-        foreach(BuildingType type in actionNeeded)
+        foreach((BuildingEntity, BuildingType) key in actionNeeded)
         {
-            localEvents.Signals.InvokeWorkerNeededForWorkplace(type);
+            localEvents.Signals.InvokeWorkerNeededForWorkplace(key);
         }
     }
 }

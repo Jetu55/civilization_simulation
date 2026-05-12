@@ -84,7 +84,7 @@ public class CitizenVisualizer : MonoBehaviour
         // DUPLA CIKLUS: Minden civilizáció minden emberét begyűjtjük!
         foreach (Civilization civ in civilizationManager.Civilizations)
         {
-            foreach (CitizenEntity citizen in civ.Citizens.Citizens)
+            foreach (CitizenEntity citizen in civ.CitizenManager.Citizens)
             {
                 GameObject prefab = citizen.VisualPrefab;
                 if (prefab == null) continue;

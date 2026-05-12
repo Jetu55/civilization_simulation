@@ -11,7 +11,7 @@ public interface IStorageModule : IBuildingModule, IResourceProvider, IResourceR
 {
 }
 
-public interface IFarmModule : IBuildingModule
+public interface IResourceGeneratorModule : IBuildingModule
 {
 }
 

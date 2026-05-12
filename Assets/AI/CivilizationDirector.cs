@@ -8,12 +8,16 @@ public class CivilizationDirector : IDisposable
     private readonly ResourceCollectionExecutor resourceCollectionExecutor;
     private readonly WorkplaceAssignerExecutor workplaceAssignerExecutor;
     private readonly ConstructionOrchestrator constructionOrchestrator;
-    //private readonly List<IMonitor> monitors = new List<IMonitor>();
-    private readonly List<TimedAction> monitorActions = new List<TimedAction>();
 
-    public CivilizationDirector(LocalCivilizationEvents localEvents, ResourceCollectionExecutor resourceCollectionExecutor,
+    private readonly BuildingManager buildingManager;
+
+    //private readonly List<IMonitor> monitors = new List<IMonitor>();
+    private readonly List<AutoTimedAction> monitorActions = new List<AutoTimedAction>();
+
+    public CivilizationDirector(BuildingManager buildingManager, LocalCivilizationEvents localEvents, ResourceCollectionExecutor resourceCollectionExecutor,
         ConstructionOrchestrator constructionOrchestrator, WorkplaceAssignerExecutor workplaceAssignerExecutor)
     {
+        if (buildingManager == null) throw new ArgumentNullException(nameof(buildingManager));
         if (localEvents == null) throw new ArgumentNullException(nameof(localEvents));
         if (resourceCollectionExecutor == null) throw new ArgumentNullException(nameof(resourceCollectionExecutor));
         if (constructionOrchestrator == null) throw new ArgumentNullException(nameof(constructionOrchestrator));
@@ -23,11 +27,13 @@ public class CivilizationDirector : IDisposable
         this.resourceCollectionExecutor = resourceCollectionExecutor;
         this.constructionOrchestrator = constructionOrchestrator;
         this.workplaceAssignerExecutor = workplaceAssignerExecutor;
+        this.buildingManager = buildingManager;
 
         localEvents.Signals.InsufficientResource += OnInsufficientResource;
         localEvents.Signals.StorageCapacityInsufficient += OnResourceStorageCapacityInsufficient;
         localEvents.Signals.ExpanderRequired += OnExpanderRequired;
         localEvents.Signals.WorkerNeededForWorkplace += OnWorkerNeededForWorkplace;
+        localEvents.Signals.InsufficientProduction += OnInsufficientProduction;
     }
 
     public void Dispose()
@@ -36,12 +42,13 @@ public class CivilizationDirector : IDisposable
         localEvents.Signals.StorageCapacityInsufficient -= OnResourceStorageCapacityInsufficient;
         localEvents.Signals.ExpanderRequired -= OnExpanderRequired;
         localEvents.Signals.WorkerNeededForWorkplace -= OnWorkerNeededForWorkplace;
+        localEvents.Signals.InsufficientProduction -= OnInsufficientProduction;
     }
 
     public void AddMonitor(IMonitor monitor)
     {
         //monitors.Add(monitor);
-        monitorActions.Add(new TimedAction(monitor.Monitor, 5f));
+        monitorActions.Add(new AutoTimedAction(monitor.Monitor, 5f));
     }
 
     public void RunMonitors()
@@ -69,8 +76,17 @@ public class CivilizationDirector : IDisposable
         constructionOrchestrator.TryConstruct(BuildingType.SettlementBuilding, out ICitizenTask task);
     }
 
-    private void OnWorkerNeededForWorkplace(BuildingType type)
+    private void OnWorkerNeededForWorkplace((BuildingEntity, BuildingType) pair)
     {
-        workplaceAssignerExecutor.CreateWorkplaceTask(type);
+        workplaceAssignerExecutor.CreateWorkplaceTask(pair);
+    }
+
+    private void OnInsufficientProduction(ResourceGroup resGroup)
+    {
+        if(buildingManager.TryGetResourceGeneratorBuilding(resGroup, out BuildingDataSO buildingDataSO))
+        {
+            constructionOrchestrator.TryConstruct(buildingDataSO, out ICitizenTask task);
+        }
+        //ide majd a cooldown
     }
 }

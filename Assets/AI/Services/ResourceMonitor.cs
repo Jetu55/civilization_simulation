@@ -19,8 +19,8 @@ public class ResourceMonitor : IMonitor
     {
         foreach (var kvp in rm.GlobalResources)
         {
-            float max = kvp.Value.Max;
-            float emptySpace = EmptySpace(max, kvp.Value.Pending, kvp.Value.Stored);
+            float max = kvp.Value.MaxStorage;
+            float emptySpace = EmptySpace(max, kvp.Value.PendingResources, kvp.Value.Stored);
             if(emptySpace > 0)
             {
                 localEvents.Signals.InvokeInsufficientResource(kvp.Key);

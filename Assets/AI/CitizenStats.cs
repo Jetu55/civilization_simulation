@@ -43,27 +43,43 @@ public class CitizenStats
 {
     const float MIN_TO_SEC = 1f / 60f;
 
-    const float BASE_DMG = 10;
-    const float MOVEMENT_SPEED_AGILITY_ADDITIVE_BONUS = 0.15f;
-    const float DMG_STRENGTH_BONUS_MULTIPLICATIVE_BONUS = 0.03f;
-    const float MAXHP_STRENGTH_BONUS_ADDITIVE_BONUS = 8f;
-    const float RESOURCE_GATHER_SPEED_AGILITY_ADDITIVE_BONUS = 0.075f;
-    const float RESOURCE_CAPACITY_STRENGTH_BONUS = 0.5f;
-    const float CONSTRUCTION_SPEED_INTELLIGENCE_BONUS = 0.4f;
-    const float MAX_HUNGER_STRENGTH_MULTIPLICATIVE_BONUS = 0.2f;
-    const float HUNGER_RATE_STRENGTH_ADDITIVE_NEGATIVE_BONUS = 0.35f;
+    readonly float BaseDMG;
+    readonly float MovementSpeedAgilityAdditiveBonus;
+    readonly float DmgStrengthBonusMultiplicativeBonus;
+    readonly float MaxHpStrengthBonusAdditiveBonus;
+    readonly float ResourceGatherSpeedAgilityAdditiveBonus;
+    readonly float ResourceCapacityStrengthBonus;
+    readonly float ConstructionSpeedIntelligenceBonus;
+    readonly float MaxHungerStrengthMultiplicativeBonus;
+    readonly float HungerRateStrengthAdditiveNegativeBonus;
+
+    private readonly CitizenAttributeBonusesSO citizenAttributeBonusesSO;
 
     //HP
     private float hp;
     private float baseMaxHP;
     private float maxHP;
 
-    public CitizenStats(CitizenBaseStats baseStats)
+    public CitizenStats(CitizenBaseStats baseStats, CitizenAttributeBonusesSO citizenAttributeBonusesSO)
     {
+        if(citizenAttributeBonusesSO == null) throw new ArgumentNullException(nameof(citizenAttributeBonusesSO));
+
+        this.citizenAttributeBonusesSO = citizenAttributeBonusesSO;
+
+        BaseDMG = citizenAttributeBonusesSO.BaseDmg;
+        MovementSpeedAgilityAdditiveBonus = citizenAttributeBonusesSO.MovementSpeedAgilityAdditiveBonus;
+        DmgStrengthBonusMultiplicativeBonus = citizenAttributeBonusesSO.DmgStrengthBonusMultiplicativeBonus;
+        MaxHpStrengthBonusAdditiveBonus = citizenAttributeBonusesSO.MaxHpStrengthBonusAdditiveBonus;
+        ResourceGatherSpeedAgilityAdditiveBonus = citizenAttributeBonusesSO.ResourceGatherSpeedAgilityAdditiveBonus;
+        ResourceCapacityStrengthBonus = citizenAttributeBonusesSO.ResourceCapacityStrengthBonus;
+        ConstructionSpeedIntelligenceBonus = citizenAttributeBonusesSO.ConstructionSpeedIntelligenceBonus;
+        MaxHungerStrengthMultiplicativeBonus = citizenAttributeBonusesSO.MaxHungerStrengthMultiplicativeBonus;
+        HungerRateStrengthAdditiveNegativeBonus = citizenAttributeBonusesSO.HungerRateStrengthAdditiveNegativeBonus;
+
         baseMaxHP = baseStats.MaxHP;
         MaxHP = baseStats.MaxHP;
         HP = MaxHP;
-        dmg = BASE_DMG;
+        dmg = BaseDMG;
         movementSpeed = baseStats.MoveSpeed;
 
         Strength = baseStats.Strength;
@@ -163,12 +179,12 @@ public class CitizenStats
         private set
         {
             strength = value;
-            MaxHP = baseMaxHP + strength * MAXHP_STRENGTH_BONUS_ADDITIVE_BONUS;
-            dmgStrengthMultiplicativeBonus = 1 + strength * DMG_STRENGTH_BONUS_MULTIPLICATIVE_BONUS;
-            resourceCapacityStrengthBonus = strength * RESOURCE_CAPACITY_STRENGTH_BONUS;
+            MaxHP = baseMaxHP + strength * MaxHpStrengthBonusAdditiveBonus;
+            dmgStrengthMultiplicativeBonus = 1 + strength * DmgStrengthBonusMultiplicativeBonus;
+            resourceCapacityStrengthBonus = strength * ResourceCapacityStrengthBonus;
 
-            maxHungerStrengthMultiplicativeBonus = 1 + strength * MAX_HUNGER_STRENGTH_MULTIPLICATIVE_BONUS;
-            hungerRatePerSecStrengthNegativeBonus = strength * HUNGER_RATE_STRENGTH_ADDITIVE_NEGATIVE_BONUS * MIN_TO_SEC;
+            maxHungerStrengthMultiplicativeBonus = 1 + strength * MaxHungerStrengthMultiplicativeBonus;
+            hungerRatePerSecStrengthNegativeBonus = strength * HungerRateStrengthAdditiveNegativeBonus * MIN_TO_SEC;
         }
     }
 
@@ -179,8 +195,8 @@ public class CitizenStats
         private set
         {
             agility = value;
-            movementSpeedAgilityBonus = agility * MOVEMENT_SPEED_AGILITY_ADDITIVE_BONUS;
-            resourceGatherSpeedAgilityBonus = agility * RESOURCE_GATHER_SPEED_AGILITY_ADDITIVE_BONUS;
+            movementSpeedAgilityBonus = agility * MovementSpeedAgilityAdditiveBonus;
+            resourceGatherSpeedAgilityBonus = agility * ResourceGatherSpeedAgilityAdditiveBonus;
         }
     }
     private int intelligence;
@@ -190,7 +206,7 @@ public class CitizenStats
         private set
         {
             intelligence = value;
-            constructionSpeedIntelligenceBonus = intelligence * CONSTRUCTION_SPEED_INTELLIGENCE_BONUS;
+            constructionSpeedIntelligenceBonus = intelligence * ConstructionSpeedIntelligenceBonus;
         }
     }
 

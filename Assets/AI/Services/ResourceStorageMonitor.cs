@@ -7,9 +7,9 @@ public class ResourceStorageMonitor : IMonitor
 {
     private readonly ResourceManager rm;
     private readonly LocalCivilizationEvents localEvents;
-    private readonly CivilizationStats civStats;
+    private readonly CivilizationStatManager civStats;
 
-    public ResourceStorageMonitor(ResourceManager rm, LocalCivilizationEvents localCivilizationEvents, CivilizationStats civStats)
+    public ResourceStorageMonitor(ResourceManager rm, LocalCivilizationEvents localCivilizationEvents, CivilizationStatManager civStats)
     {
         if (rm == null) throw new ArgumentNullException(nameof(rm));
         if (localCivilizationEvents == null) throw new ArgumentNullException(nameof(localCivilizationEvents));
@@ -24,7 +24,7 @@ public class ResourceStorageMonitor : IMonitor
     {
         foreach (var kvp in rm.GlobalResources)
         {
-            if (civStats.RequiredStorageCapacity > kvp.Value.Max + kvp.Value.PendingMax)
+            if (civStats.RequiredStorageCapacity > kvp.Value.MaxStorage + kvp.Value.PendingMaxStorage)
                 localEvents.Signals.InvokeStorageCapacityInsufficient();
         }
 

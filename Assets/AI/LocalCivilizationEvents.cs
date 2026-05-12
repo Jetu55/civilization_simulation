@@ -6,14 +6,6 @@ public class LocalCivilizationEvents
     public void InvokeBuildingDestroyed(BuildingEntity building) => BuildingDestroyed?.Invoke(building);
 
 
-    public event Action<ResourceGroup, float> ResourceChanged;
-    public void InvokeResourceChanged(ResourceGroup resGroup, float amount) => ResourceChanged?.Invoke(resGroup, amount);
-
-
-    public event Action<ResourceGroup, float> ResourceStorageChanged;
-    public void InvokeResourceStorageChanged(ResourceGroup resGroup, float amount) => ResourceStorageChanged?.Invoke(resGroup, amount);
-
-
     /// <summary>
     /// When the Building is finished construction and after it has been placed in the GridSystem
     /// Similar to BlueprintCreated, but has BuildingEntity parameter for easier use
@@ -42,6 +34,28 @@ public class LocalCivilizationEvents
     public event Action<BlueprintEntity> BlueprintDestroyed;
     public void InvokeBlueprintDestroyed(BlueprintEntity blueprint) => BlueprintDestroyed?.Invoke(blueprint);
 
+
+    //Resource events
+    public ResourceEvents Resource = new ResourceEvents();
+
+    public class ResourceEvents
+    {
+        public event Action<ResourceGroup, float> ResourceChanged;
+        public void InvokeResourceChanged(ResourceGroup resGroup, float amount) => ResourceChanged?.Invoke(resGroup, amount);
+
+
+        public event Action<ResourceGroup, float> ResourceStorageChanged;
+        public void InvokeResourceStorageChanged(ResourceGroup resGroup, float amount) => ResourceStorageChanged?.Invoke(resGroup, amount);
+
+
+        public event Action<ResourceGroup, float> ResourceConsumptionChanged;
+        public void InvokeResourceConsumptionChanged(ResourceGroup resGroup, float amount) => ResourceConsumptionChanged?.Invoke(resGroup, amount);
+
+
+        public event Action<ResourceGroup, float> ResourceProductionChanged;
+        public void InvokeResourceProductionChanged(ResourceGroup resGroup, float amount) => ResourceProductionChanged?.Invoke(resGroup, amount);
+    }
+
     //Research events
     public ResearchEvents Research { get; } = new ResearchEvents();
 
@@ -55,8 +69,12 @@ public class LocalCivilizationEvents
         public void InvokeBuildingUnlocked(BuildingDataSO building) => BuildingUnlocked?.Invoke(building);
 
 
-        public event Action<CivBonusData> CivilizationBonusResearchCompleted;
-        public void InvokeCivilizationBonusResearchCompleted(CivBonusData bonus) => CivilizationBonusResearchCompleted?.Invoke(bonus);
+        public event Action<CivilizationBonusData> CivilizationBonusResearchCompleted;
+        public void InvokeCivilizationBonusResearchCompleted(CivilizationBonusData bonus) => CivilizationBonusResearchCompleted?.Invoke(bonus);
+        
+        
+        public event Action<CitizenBonusData> CitizenBonusResearchCompleted;
+        public void InvokeCitizenBonusResearchCompleted(CitizenBonusData bonus) => CitizenBonusResearchCompleted?.Invoke(bonus);
     }
 
     //Internal civilization signals
@@ -76,8 +94,12 @@ public class LocalCivilizationEvents
         public void InvokeExpanderRequired() => ExpanderRequired?.Invoke();
 
 
-        public event Action<BuildingType> WorkerNeededForWorkplace;
-        public void InvokeWorkerNeededForWorkplace(BuildingType type) => WorkerNeededForWorkplace?.Invoke(type); 
+        public event Action<(BuildingEntity, BuildingType)> WorkerNeededForWorkplace;
+        public void InvokeWorkerNeededForWorkplace((BuildingEntity, BuildingType) pair) => WorkerNeededForWorkplace?.Invoke(pair);
+
+
+        public event Action<ResourceGroup> InsufficientProduction;
+        public void InvokeInsufficeintProduction(ResourceGroup resGroup) => InsufficientProduction?.Invoke(resGroup);
     }
 
     //Citizen events
@@ -90,5 +112,9 @@ public class LocalCivilizationEvents
 
         public event Action<CitizenEntity> CitizenRemoved;
         public void InvokeCitizenRemoved(CitizenEntity citizen) => CitizenRemoved?.Invoke(citizen);
+
+
+        public event Action<CitizenEntity, CitizenStatsDelta> CitizenAttributesChanged;
+        public void InvokeCitizenAttributesChanged(CitizenEntity citizen, CitizenStatsDelta delta) => CitizenAttributesChanged?.Invoke(citizen, delta);
     }
 }

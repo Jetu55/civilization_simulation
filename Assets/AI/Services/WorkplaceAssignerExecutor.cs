@@ -5,7 +5,7 @@ using System;
 
 public class WorkplaceAssignerExecutor
 {
-    private Dictionary<ICitizenTask, BuildingType> TaskBuildingPair = new Dictionary<ICitizenTask, BuildingType>();
+    private Dictionary<ICitizenTask, (BuildingEntity, BuildingType)> TaskBuildingPair = new Dictionary<ICitizenTask, (BuildingEntity, BuildingType)>();
     WorkplaceManager wm;
     ITaskSubmitter submitter;
 
@@ -18,17 +18,17 @@ public class WorkplaceAssignerExecutor
         this.submitter = submitter;
     }
 
-    public void CreateWorkplaceTask(BuildingType type)
+    public void CreateWorkplaceTask((BuildingEntity, BuildingType) pair)
     {
-        WorkAtBuildingTask task = new WorkAtBuildingTask(type, 1);
-        SubmitTask(task, type);
+        WorkAtBuildingTask task = new WorkAtBuildingTask(pair.Item2, pair.Item1, 1);
+        SubmitTask(task, pair);
     }
 
-    private void SubmitTask(ICitizenTask task, BuildingType type)
+    private void SubmitTask(ICitizenTask task, (BuildingEntity, BuildingType) pair)
     {
         task.OnTaskEnded += OnTaskEnded;
-        TaskBuildingPair[task] = type;
-        wm.AddWorker(type);
+        TaskBuildingPair[task] = pair;
+        wm.AddWorker(pair);
         task.Start(submitter);
     }
 
@@ -36,12 +36,12 @@ public class WorkplaceAssignerExecutor
     {
         task.OnTaskEnded -= OnTaskEnded;
 
-        if(!TaskBuildingPair.TryGetValue(task, out BuildingType type))
+        if(!TaskBuildingPair.TryGetValue(task, out (BuildingEntity, BuildingType) pair))
         {
             Debug.LogError("Ilyen nem lehetne. Nincs benne a task a Dictionaryben WorkplaceAssignerExecutor");
         }
 
-        wm.RemoveWorker(type);
+        wm.RemoveWorker(pair);
         TaskBuildingPair.Remove(task);
     }
 }
