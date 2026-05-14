@@ -12,10 +12,17 @@ public class ResourceManager : IDisposable, IResourceManager
         private CivilizationCombinedBonus bonus;
 
         public float Stored; //currently in storage
+
         public float DefProduction; //the default amount earned per minute without bonuses
         public float Production => DefProduction * bonus.CivBonusData.ResourceGenerationMultiplier; //how much is earned per minute with bonuses
+        public float DefProductionPending;
+        public float ProductionPending => DefProductionPending * bonus.CivBonusData.ResourceGenerationMultiplier;
+
         public float DefConsumption; //the default amount consumed per minute without bonuses
         public float Consumption => DefConsumption; //how much is consumed per minute with bonuses
+        public float DefConsumptionPending;
+        public float ConsumptionPending => DefConsumptionPending * bonus.CivBonusData.ResourceGenerationMultiplier;
+
         public float DefMaxStorage; //maximum capacity without bonuses
         public float MaxStorage => DefMaxStorage * bonus.CivBonusData.StorageCapacityMultiplier; //maximum capacity with bonuses
         public float PendingResources; //currently anticipated resources that are on the way to the storage
@@ -45,7 +52,7 @@ public class ResourceManager : IDisposable, IResourceManager
         {
             int stored = 0;
             if (startWithMaxResources) stored = 100;
-            GlobalResources[group] = new ResourceStats(bonus) { Stored = stored, DefProduction = 0, DefConsumption = 0, DefMaxStorage = 0, PendingResources = 0, DefPendingMaxStorage = 0 };
+            GlobalResources[group] = new ResourceStats(bonus) { Stored = stored, DefProduction = 0, DefConsumption = 0, DefMaxStorage = 0, PendingResources = 0, DefPendingMaxStorage = 0, DefConsumptionPending = 0, DefProductionPending = 0 };
         }
     }
 
@@ -194,6 +201,13 @@ public class ResourceManager : IDisposable, IResourceManager
                 GlobalResources.ElementAt(i).Value.DefPendingMaxStorage += (storageService.MaxCapacity * multiplier);
             }
         }
+        if (blueprint.buildingDataSO.TryGetService(out ResourceGenerationServiceDataSO generator))
+        {
+            for (int i = 0; i < generator.ResourceYields.Count; i++)
+            {
+                GlobalResources[generator.ResourceYields.ElementAt(i).Type].DefProductionPending += (generator.GetEstimatedProduction(generator.ResourceYields.ElementAt(i).Type) * multiplier);
+            }
+        }
     }
 
     private void Log()
@@ -201,7 +215,7 @@ public class ResourceManager : IDisposable, IResourceManager
         string log = $"Id: {id} ";
         foreach (var kvp in GlobalResources)
         {
-            log += $"{kvp.Key}: {kvp.Value.Stored} (P:{kvp.Value.PendingResources}) / {kvp.Value.MaxStorage} (P:{kvp.Value.PendingMaxStorage}), ";
+            log += $"{kvp.Key}: <color=green><b>{kvp.Value.Stored}</b></color> (P:<b><i>{kvp.Value.PendingResources}</i></b>) / {kvp.Value.MaxStorage} (P:{kvp.Value.PendingMaxStorage}), ";
         }
         Debug.Log(log);
     }
@@ -218,12 +232,18 @@ public class ResourceManager : IDisposable, IResourceManager
             ResourceStats stats = kvp.Value;
 
             sb.AppendLine($"[{resource}]");
-            sb.AppendLine($"  Stored       : {stats.Stored}");
-            sb.AppendLine($"  Production   : {stats.Production}/min");
-            sb.AppendLine($"  Consumption  : {stats.Consumption}/min");
-            sb.AppendLine($"  Max Capacity : {stats.MaxStorage}");
-            sb.AppendLine($"  Pending      : {stats.PendingResources}");
-            sb.AppendLine($"  Pending Max  : {stats.PendingMaxStorage}");
+            sb.AppendLine($"  Stored             : {stats.Stored}");
+
+            sb.AppendLine($"  Production         : {stats.Production}/min");
+            sb.AppendLine($"  Production Pending : {stats.ProductionPending}/min");
+
+            sb.AppendLine($"  Consumption        : {stats.Consumption}/min");
+            sb.AppendLine($"  Consumption Pending: {stats.ConsumptionPending}/min");
+
+            sb.AppendLine($"  Max Capacity       : {stats.MaxStorage}");
+            sb.AppendLine($"  Pending Resources  : {stats.PendingResources}");
+            sb.AppendLine($"  Pending Max        : {stats.PendingMaxStorage}");
+
             sb.AppendLine("----------------------------------------");
         }
 

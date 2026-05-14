@@ -18,7 +18,9 @@ public class ResourceGenerationWorkplaceMonitor : IMonitor
     {
         foreach(var stats in rm.GlobalResources)
         {
-            if (stats.Value.Production <= stats.Value.Consumption) localEvents.Signals.InvokeInsufficeintProduction(stats.Key);
+            float productionValue = stats.Value.Production + stats.Value.ProductionPending;
+            float consumptionValue = stats.Value.Consumption + stats.Value.ConsumptionPending;
+            if (productionValue <= consumptionValue) localEvents.Signals.InvokeInsufficeintProduction(stats.Key);
         }
     }
 }

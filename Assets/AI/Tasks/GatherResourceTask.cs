@@ -9,6 +9,7 @@ public class GatherResourceTask : ICitizenTask
     public int Priority { get; private set; }
     public bool IsCompleted { get; private set; }
     public event Action<ICitizenTask, TaskResult> OnTaskEnded;
+    public string Name => "GatherResourceTask";
 
     private ResourceGroup targetGroup;
     private ResourceEntity targetResource;

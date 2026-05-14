@@ -6,6 +6,7 @@ using UnityEngine;
 public abstract class SequentialTaskBase : ICitizenTask
 {
     public int Priority { get; protected set; }
+    public abstract string Name { get; }
     protected Queue<ICitizenTask> subTasks = new Queue<ICitizenTask>();
     protected ICitizenTask currentSubTask;
 

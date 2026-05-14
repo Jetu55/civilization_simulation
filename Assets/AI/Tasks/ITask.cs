@@ -2,6 +2,7 @@ using System;
 
 public interface ITask
 {
+    string Name { get; }
     int Priority { get; }
     bool IsCompleted { get; }
     void Start(ITaskSubmitter submitter);

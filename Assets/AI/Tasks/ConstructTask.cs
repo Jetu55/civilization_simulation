@@ -6,6 +6,7 @@ public class ConstructTask : ICitizenTask
     public int Priority { get; private set; }
     public bool IsCompleted { get; private set; }
     public event Action<ICitizenTask, TaskResult> OnTaskEnded;
+    public string Name => "ConstructionTask";
 
     private BlueprintEntity targetBlueprint;
     private bool isPathGenerated = false;

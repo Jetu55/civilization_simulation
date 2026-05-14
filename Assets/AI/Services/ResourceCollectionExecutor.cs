@@ -52,6 +52,7 @@ public class ResourceCollectionExecutor
             if (emptySpace <= 0) return true;
 
             if (!TryGetResourcesInAroundTerritoryExpanders(resGroup, out List<ResourceEntity> resources)) return false;
+            if (!TryGetStorageInAroundTerritoryExpanders(out BuildingEntity building)) return false;
 
             while (emptySpace > 0)
             {
@@ -75,7 +76,7 @@ public class ResourceCollectionExecutor
 
                 ResourceEntity resource = resources[Random.Range(0, resources.Count)];
                 GatherResourceTask gatherTask = new GatherResourceTask(resGroup, priority, resource);
-                StoreResourcesTask storeTask = new StoreResourcesTask();
+                StoreResourcesTask storeTask = new StoreResourcesTask(building);
                 SequentialSoloTask seqTask = new SequentialSoloTask(priority, new List<ICitizenTask> { gatherTask, storeTask }, false);
 
                 float pendingAmount = 10; //ide később majd a citizenek átlagából számított szám kell
@@ -110,7 +111,7 @@ public class ResourceCollectionExecutor
 
     private bool TryGetResourcesInAroundTerritoryExpanders(ResourceGroup resGroup, out List<ResourceEntity> resources)
     {
-        foreach(BuildingEntity expander in bm.GetTerritoryExpanders())
+        foreach(BuildingEntity expander in bm.GetTerritoryExpandersShuffled())
         {
             Vector3 pos = new Vector3(expander.Position.x, 0, expander.Position.y);
             if(TryGetResource(resGroup, pos, out resources))
@@ -122,7 +123,19 @@ public class ResourceCollectionExecutor
         return false;
     }
 
-
+    private bool TryGetStorageInAroundTerritoryExpanders(out BuildingEntity building)
+    {
+        foreach (BuildingEntity expander in bm.GetTerritoryExpandersShuffled())
+        {
+            Vector3 pos = new Vector3(expander.Position.x, 0, expander.Position.y);
+            if (bm.TryGetBuilding(BuildingType.Storage, out building))
+            {
+                return true;
+            }
+        }
+        building = null;
+        return false;
+    }
 
     private bool TryGetResource(ResourceGroup targetGroup, Vector3 pos, out List<ResourceEntity> resources)
     {

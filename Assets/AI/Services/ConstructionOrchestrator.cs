@@ -25,7 +25,7 @@ public class ConstructionOrchestrator
     {
         if (!initialized) throw new Exception("BuildingService wasn't initialized!");
 
-        if (!buildingManager.TryGetBuilding(type, out BuildingDataSO building))
+        if (!buildingManager.TryGetBuildingForConstruction(type, out BuildingDataSO building))
         {
             task = null;
             return false;
@@ -59,7 +59,7 @@ public class ConstructionOrchestrator
     {
         if (!initialized) throw new Exception("BuildingService wasn't initialized!");
 
-        if (!buildingManager.TryGetBuilding(type, out BuildingDataSO building))
+        if (!buildingManager.TryGetBuildingForConstruction(type, out BuildingDataSO building))
         {
             task = null;
             return false;

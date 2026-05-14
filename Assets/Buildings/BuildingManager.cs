@@ -57,18 +57,14 @@ public class BuildingManager : IDisposable
         buildingRegistry.InitWithBuildingManager();
     }
 
-    public bool TryGetBuilding(BuildingType type, out BuildingDataSO buildingData)
+    public bool TryGetBuildingForConstruction(BuildingType type, out BuildingDataSO buildingData)
     {
-        Debug.LogWarning(1);
         foreach (BuildingDataSO buildingDataSO in buildingRegistry.GetBuildingsByTypeSortedBestScore(type))
         {
-            Debug.LogWarning(2);
             if (buildingsLimits.TryGetValue(buildingDataSO, out BuildingCounts value))
             {
-                Debug.LogWarning(3);
                 if (value.CanBuild)
                 {
-                    Debug.LogWarning(4);
                     buildingData = buildingDataSO;
                     return true;
                 }
@@ -78,7 +74,21 @@ public class BuildingManager : IDisposable
         return false;
     }
 
-    public bool TryGetResourceGeneratorBuilding(ResourceGroup resGroup, out BuildingDataSO buildingData)
+    public bool TryGetBuilding(BuildingType type, out BuildingEntity building)
+    {
+        foreach (BuildingEntity buildingEntity in buildings)
+        {
+            if (buildingEntity.TryGetModule(type, out IBuildingModule module))
+            {
+                building = buildingEntity;
+                return true;
+            }
+        }
+        building = null;
+        return false;
+    }
+
+    public bool TryGetResourceGeneratorBuildingForConstruction(ResourceGroup resGroup, out BuildingDataSO buildingData)
     {
         foreach (BuildingDataSO buildingDataSO in buildingRegistry.GetResourceGenerationBuildingsBySortedBestScore(resGroup))
         {
@@ -97,19 +107,17 @@ public class BuildingManager : IDisposable
 
     public bool ForcePlaceBuilding(BuildingType service, Vector2Int startPos)
     {
-        Debug.LogWarning(1);
-        if (!TryGetBuilding(service, out BuildingDataSO buildingData)) return false;
-        Debug.LogWarning(2);
+        if (!TryGetBuildingForConstruction(service, out BuildingDataSO buildingData)) return false;
         if (!CanPlaceBuilding(buildingData, startPos)) return false;
-        Debug.LogWarning(3);
+
         if (!buildingsLimits.TryGetValue(buildingData, out BuildingCounts current))
         {
             Debug.LogError("Olyan épületet akar kiszedni a buildingsLimitből ami nincs is...");
             return false;
         }
-        Debug.LogWarning(4);
-        if (current.Max <= current.Count + current.Pending) return false;
-        Debug.LogWarning(5);
+
+        if (!current.CanBuild) return false;
+
         gridSystem.ForceRemoveEntitiesInArea(startPos.x, startPos.y, buildingData.Width, buildingData.Height);
         UpdateBuildingLimits(buildingData, 0, 0, 1);
 
@@ -137,7 +145,7 @@ public class BuildingManager : IDisposable
             Debug.LogError("Olyan épületet akar kiszedni a buildingsLimitből ami nincs is...");
             return false;
         }
-        if (current.Max <= current.Count + current.Pending) return false;
+        if (!current.CanBuild) return false;
 
         //Blueprint létrehozása és elhelyezése a térképen
         BlueprintEntity blueprintEntity = new BlueprintEntity(buildingData, startPos, LocalEvents.InvokeBlueprintCreated);
@@ -300,7 +308,15 @@ public class BuildingManager : IDisposable
     /// <returns>Territory expanders list</returns>
     public List<BuildingEntity> GetTerritoryExpanders()
     {
-        return buildings.Where(b => b.IsTerritoryExpander).ToList();
+        return buildings.Where(b => b.IsTerritoryExpander)
+            .ToList();
+    }
+
+    public List<BuildingEntity> GetTerritoryExpandersShuffled()
+    {
+        return buildings.Where(b => b.IsTerritoryExpander)
+            .OrderBy(x => Guid.NewGuid())
+            .ToList();
     }
 
     public void TestRemoveBuilding()

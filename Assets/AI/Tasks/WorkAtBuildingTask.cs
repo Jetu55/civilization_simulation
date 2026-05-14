@@ -9,6 +9,7 @@ public class WorkAtBuildingTask : ICitizenTask
     public int Priority { get; private set; }
     public bool IsCompleted { get; private set; }
     public event Action<ICitizenTask, TaskResult> OnTaskEnded;
+    public string Name => "WorkAtBuildingTask";
 
     private BuildingType type;
     private BuildingEntity building;

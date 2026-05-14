@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class SequentialSharedTask : SequentialTaskBase
 {
+    public override string Name => "SequentialSharedTask";
     private ITaskSubmitter taskSubmitter;
 
     public SequentialSharedTask(int priority, IEnumerable<ICitizenTask> tasks) : base(priority, tasks)
@@ -40,7 +41,7 @@ public class SequentialSharedTask : SequentialTaskBase
         //Valami hiba van, akkor az egészet eldobjuk
         if (result == TaskResult.Failure)
         {
-            Debug.LogWarning("SubTask has failed");
+            Debug.LogWarning($"SubTask has failed: {task.Name}");
             EndTask(TaskResult.Failure);
             return;
         }

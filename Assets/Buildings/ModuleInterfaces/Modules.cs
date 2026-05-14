@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Rendering;
 public class StorageModule : IStorageModule
 {
     public BuildingType BuildingType => BuildingType.Storage;
@@ -75,10 +76,10 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
     private float minimumTimeBetween;
 
     private float timeUntilLocked;
-    private readonly float timeScale;
+    private readonly float productionScale;
 
     public ResourceGeneratorModule(BuildingContext context, float neededWork, IReadOnlyList<ResourceGroupValuePair> resourceYields, float minimumTimeBetween,
-        CitizenAttributeAccumulationData accumulationData, CitizenAttributeWorkModifier workModifier)
+        CitizenAttributeAccumulationData accumulationData, CitizenAttributeWorkModifier workModifier, float productionScale)
     {
         this.localCivEvents = context.LocalEvents;
         this.resourceManager = context.ResourceManager;
@@ -90,11 +91,11 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
         this.accumulationData = accumulationData;
         this.workModifier = workModifier;
 
-        timeScale = neededWork / 60f;
+        this.productionScale = productionScale;
 
         foreach(var resource in resourceYields)
         {
-            localCivEvents.Resource.InvokeResourceProductionChanged(resource.Type, resource.Value / timeScale);
+            localCivEvents.Resource.InvokeResourceProductionChanged(resource.Type, resource.Value / productionScale);
         }
     }
 
@@ -103,10 +104,10 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
         if (timeUntilLocked > Time.realtimeSinceStartup) return;
 
         float deltaTime = Time.deltaTime;
-        float workDone =
-            citizen.GetStrength * workModifier.StrengthMultiplier +
+        float workDone = 1 +
+            (citizen.GetStrength * workModifier.StrengthMultiplier +
             citizen.GetAgility * workModifier.AgilityMultiplier +
-            citizen.GetIntelligence * workModifier.IntelligenceMultiplier;
+            citizen.GetIntelligence * workModifier.IntelligenceMultiplier)/10;
         currentWork += workDone * deltaTime;
 
         if(accumulationData.StrengthAccumulation >= 0)
@@ -138,7 +139,7 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
     {
         foreach (var resource in resourceYields)
         {
-            localCivEvents.Resource.InvokeResourceProductionChanged(resource.Type, -resource.Value / timeScale);
+            localCivEvents.Resource.InvokeResourceProductionChanged(resource.Type, -resource.Value / productionScale);
         }
     }
 

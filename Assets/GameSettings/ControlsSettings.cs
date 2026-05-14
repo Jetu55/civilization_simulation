@@ -1,7 +1,7 @@
 using UnityEngine;
 
 
-[CreateAssetMenu(fileName = "Settings", menuName = "Settings/Settings")]
+[CreateAssetMenu(fileName = "ControlSettings", menuName = "Settings/ControlSettings")]
 public class ControlsSettings : ScriptableObject
 {
     [SerializeField] float cameraSpeed;

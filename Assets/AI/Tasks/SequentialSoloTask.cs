@@ -5,6 +5,7 @@ using UnityEngine;
 
 public class SequentialSoloTask : SequentialTaskBase
 {
+    public override string Name => "SequentialSoloTask";
     private bool isInterruptedTaskAFailure;
 
     public SequentialSoloTask(int priority, IEnumerable<ICitizenTask> tasks, bool isInterruptedTaskAFailure) : base(priority, tasks)
@@ -46,14 +47,14 @@ public class SequentialSoloTask : SequentialTaskBase
 
         if(result == TaskResult.Failure)
         {
-            Debug.LogWarning("SubTask has failed");
+            Debug.LogWarning($"SubTask has failed: {task.Name}");
             EndTask(TaskResult.Failure);
             return;
         }
 
         if(isInterruptedTaskAFailure && result == TaskResult.Interrupted)
         {
-            Debug.LogWarning("SubTask has been interrupted and so failed");
+            Debug.LogWarning($"SubTask has been interrupted and so failed: {task.Name}");
             EndTask(TaskResult.Failure);
             return;
         }

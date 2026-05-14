@@ -23,8 +23,11 @@ public class ResourceGenerationServiceDataSO : BuildingServiceDataSO
             .Where(kvp => kvp.Type == resGroup)
             .Sum(kvp => kvp.Value) / (neededWork + minimumTimeBetween);
 
+    public float GetEstimatedProduction(ResourceGroup resGroup) => resourceYields.Where(kvp => kvp.Type == resGroup).Sum(kvp => kvp.Value) / (neededWork / 60 / MaxWorkplace);
+
     public override IBuildingModule CreateModule(BuildingContext buildingContext)
     {
-        return new ResourceGeneratorModule(buildingContext, NeededWork, ResourceYields, MinimumTimeBetween, accumulationData, workModifier);
+        float productionScale = (neededWork / 60 / MaxWorkplace);
+        return new ResourceGeneratorModule(buildingContext, NeededWork, ResourceYields, MinimumTimeBetween, accumulationData, workModifier, productionScale);
     }
 }

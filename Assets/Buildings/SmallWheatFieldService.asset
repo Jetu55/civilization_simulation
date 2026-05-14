@@ -25,5 +25,5 @@ MonoBehaviour:
     IntelligenceAccumulation: 0
   workModifier:
     StrengthMultiplier: 0
-    AgilityMultiplier: 1
+    AgilityMultiplier: 0.9
     IntelligenceMultiplier: 0.1

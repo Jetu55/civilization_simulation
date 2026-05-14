@@ -9,9 +9,15 @@ public class StoreResourcesTask : ICitizenTask
     public int Priority => 99;
     public bool IsCompleted { get; private set; }
     public event Action<ICitizenTask, TaskResult> OnTaskEnded;
+    public string Name => "StoreResourceTask";
 
     private BuildingEntity targetStorage;
     private bool isPathGenerated = false;
+
+    public StoreResourcesTask(BuildingEntity targetStorage = null)
+    {
+        this.targetStorage = targetStorage;
+    }
 
     public void Start(ITaskSubmitter submitter)
     {
