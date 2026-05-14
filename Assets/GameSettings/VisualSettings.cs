@@ -10,4 +10,6 @@ public class VisualSettings : ScriptableObject
 
     [SerializeField] FPS sunShadowUpdateFrequency;
     public float SunShadowUpdateTime => 1.0f / (int)sunShadowUpdateFrequency;
+
+    //factory pattern
 }

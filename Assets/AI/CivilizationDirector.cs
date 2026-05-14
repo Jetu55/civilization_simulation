@@ -83,7 +83,7 @@ public class CivilizationDirector : IDisposable
 
     private void OnInsufficientProduction(ResourceGroup resGroup)
     {
-        if(buildingManager.TryGetResourceGeneratorBuildingForConstruction(resGroup, out BuildingDataSO buildingDataSO))
+        if(buildingManager.Queries.TryGetResourceGeneratorBuildingForConstruction(resGroup, out BuildingDataSO buildingDataSO))
         {
             constructionOrchestrator.TryConstruct(buildingDataSO, out ICitizenTask task);
         }

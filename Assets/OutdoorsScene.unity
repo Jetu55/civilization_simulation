@@ -918,11 +918,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6256b0edd67fafb46b439f459c85fbf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sun: {fileID: 0}
-  sunLight: {fileID: 0}
-  moon: {fileID: 0}
-  moonLight: {fileID: 0}
-  speed: 0
+  sun: {fileID: 157207114}
+  sunLight: {fileID: 157207113}
+  moon: {fileID: 1234777425}
+  moonLight: {fileID: 1234777427}
+  speed: 1
   daySpeed: 0.1666
   nightSpeed: 0.25
 --- !u!4 &1120112781
@@ -987,7 +987,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a68c43fe1f2a47cfa234b5eeaa98012, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Intensity: 10
+  m_Intensity: 5
   m_EnableSpotReflector: 1
   m_LuxAtDistance: 1
   m_InnerSpotPercent: 0
@@ -1109,7 +1109,7 @@ Light:
   m_Type: 1
   m_Shape: 0
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 10
+  m_Intensity: 5
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -1628,7 +1628,7 @@ MonoBehaviour:
   buildingVisualizer: {fileID: 275857655}
   gameSettings: {fileID: 11400000, guid: 37c171abc1c81f847afeacdb4ce01e99, type: 2}
   civParentHolder: {fileID: 700466559}
-  dayNightCycle: {fileID: 0}
+  dayNightCycle: {fileID: 1120112780}
 --- !u!114 &1498867082
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1642,7 +1642,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   race: {fileID: 11400000, guid: aaf1060b52dc8054db205eabe4dccb79, type: 2}
-  initialPopulation: 5
+  initialPopulation: 20
   buildingVisualizer: {fileID: 275857655}
   territoryVisualizer: {fileID: 275857656}
   defaultBuildingsList:
@@ -1650,7 +1650,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6d392fc25c5f9834f8c239ce2242a1e5, type: 2}
   - {fileID: 11400000, guid: 324b8994ef4e5d348b082b82c88c3e6a, type: 2}
   - {fileID: 11400000, guid: ae9ed3a721892764dbf921f690240bad, type: 2}
-  civilizationCount: 1
+  civilizationCount: 5
   civBaseNeedsSO: {fileID: 11400000, guid: 94e07cf78326dce4998d6d292039520e, type: 2}
   startWithMaxResources: 1
 --- !u!1 &1823688464

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   serviceType: 4
   maxWorkplace: 3
-  neededWork: 10
+  neededWork: 100
   resourceYields:
   - Type: 3
     Value: 50

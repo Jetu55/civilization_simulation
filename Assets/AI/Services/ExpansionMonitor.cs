@@ -6,22 +6,22 @@ using UnityEngine;
 public class ExpansionMonitor : IMonitor
 {
     private CivilizationStatManager civStats;
-    private BuildingManager bm;
+    private BuildingManagerQueries bmQueries;
     private LocalCivilizationEvents localEvents;
 
-    public ExpansionMonitor(CivilizationStatManager civStats, BuildingManager bm, LocalCivilizationEvents localEvents)
+    public ExpansionMonitor(CivilizationStatManager civStats, BuildingManagerQueries bmQueries, LocalCivilizationEvents localEvents)
     {
         if(civStats == null) throw new ArgumentNullException(nameof(civStats));
-        if(bm == null) throw new ArgumentNullException(nameof(bm));
+        if(bmQueries == null) throw new ArgumentNullException(nameof(bmQueries));
         if(localEvents == null) throw new ArgumentNullException(nameof(localEvents));
 
         this.civStats = civStats;
-        this.bm = bm;
+        this.bmQueries = bmQueries;
         this.localEvents = localEvents;
     }
     public void Monitor()
     {
-        if(bm.CurrentTerritoryExpanders() < civStats.RequiredExpansion)
+        if(bmQueries.CurrentTerritoryExpanders() < civStats.RequiredExpansion)
         {
             localEvents.Signals.InvokeExpanderRequired();
         }

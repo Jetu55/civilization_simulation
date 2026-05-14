@@ -111,7 +111,7 @@ public class ResourceCollectionExecutor
 
     private bool TryGetResourcesInAroundTerritoryExpanders(ResourceGroup resGroup, out List<ResourceEntity> resources)
     {
-        foreach(BuildingEntity expander in bm.GetTerritoryExpandersShuffled())
+        foreach(BuildingEntity expander in bm.Queries.GetTerritoryExpandersShuffled())
         {
             Vector3 pos = new Vector3(expander.Position.x, 0, expander.Position.y);
             if(TryGetResource(resGroup, pos, out resources))
@@ -125,10 +125,10 @@ public class ResourceCollectionExecutor
 
     private bool TryGetStorageInAroundTerritoryExpanders(out BuildingEntity building)
     {
-        foreach (BuildingEntity expander in bm.GetTerritoryExpandersShuffled())
+        foreach (BuildingEntity expander in bm.Queries.GetTerritoryExpandersShuffled())
         {
             Vector3 pos = new Vector3(expander.Position.x, 0, expander.Position.y);
-            if (bm.TryGetBuilding(BuildingType.Storage, out building))
+            if (bm.Queries.TryGetBuilding(BuildingType.Storage, out building))
             {
                 return true;
             }

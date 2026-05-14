@@ -41,15 +41,17 @@ public class Civilization : IDisposable
         TaskManager = new TaskManager();
         ResourceManager = new ResourceManager(localCivEvents, id, startWithMaxResources, civCombinedBonus);
 
+        BuildingContext _buildingContext = new BuildingContext(localCivEvents, ResourceManager, civCombinedBonus);
+        BuildingManager = new BuildingManager(buildingRegistry, territoryVisualizer, id, gridSystem, Color.green, localCivEvents, TaskManager, _buildingContext);
+
         List<CitizenEntity> citizens = new List<CitizenEntity>();
 
         civStatManager = new CivilizationStatManager(baseNeedsSO, localCivEvents, citizens, citizenRaceSO);
 
-        CivilizationContext civContext = new CivilizationContext(Color.red, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager, ResourceManager, logger, civCombinedBonus);
+        CivilizationContext _civContext = new CivilizationContext(Color.red, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager, ResourceManager, logger, civCombinedBonus, BuildingManager.Queries);
         
         Data = new CivilizationData(Color.red, id, citizenRaceSO);
-        CitizenManager = new CitizenManager(civContext, citizens);
-        BuildingManager = new BuildingManager(civContext, buildingRegistry, territoryVisualizer);
+        CitizenManager = new CitizenManager(_civContext, citizens);
         WorkplaceManager = new WorkplaceManager(localCivEvents);
 
         constructionOrchestrator.Init(ResourceManager, BuildingManager);
@@ -59,7 +61,6 @@ public class Civilization : IDisposable
         Vector2Int startPos = new Vector2Int(80 + (id-1) * 45, 80 + (id-1) * 45);
         //Vector2Int startPos = new Vector2Int(Random.Range(50, gridSystem.Width - 50), Random.Range(50, gridSystem.Height - 50));
         //Buildings.PlaceBuilding(BuildingType.MainBuilding, startPos);
-        
         if(!BuildingManager.ForcePlaceBuilding(BuildingType.MainBuilding, startPos))
         {
             Debug.LogError("Couldnt place MainBuilding");
@@ -78,7 +79,7 @@ public class Civilization : IDisposable
         //monitors
         ResourceMonitor resourceMonitor = new ResourceMonitor(ResourceManager, LocalEvents);
         ResourceStorageMonitor resourceStorageMonitor = new ResourceStorageMonitor(ResourceManager, LocalEvents, civStatManager);
-        ExpansionMonitor expansionMonitor = new ExpansionMonitor(civStatManager, BuildingManager, LocalEvents);
+        ExpansionMonitor expansionMonitor = new ExpansionMonitor(civStatManager, BuildingManager.Queries, LocalEvents);
         WorkplaceMonitor workplaceMonitor = new WorkplaceMonitor(WorkplaceManager, LocalEvents);
         ResourceGenerationWorkplaceMonitor resourceGenerationWorkplaceMonitor = new ResourceGenerationWorkplaceMonitor(ResourceManager, LocalEvents);
         //monitors end

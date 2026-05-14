@@ -34,12 +34,13 @@ public class CivilizationContext
     public IResourceManager ResourceManager { get; private set; }
     public ILogger Logger { get; private set; }
     public CivilizationCombinedBonus CombinedBonus { get; private set; }
+    public BuildingManagerQueries BuildingManagerQueries { get; private set; }
 
     public CivilizationContext(Color color, byte id, CitizenRaceSO raceSO, GridSystem gridSystem,
         SpatialEntityRegistry spatialEntityRegistry, GridEvents gridEvents, IPathFinding pathFinding,
         LocalCivilizationEvents localCivilizationEvents, ITaskSubmitter taskSubmitter,
         ITaskProvider taskProvider, IResourceManager resourceManager, ILogger logger,
-        CivilizationCombinedBonus combinedBonus)
+        CivilizationCombinedBonus combinedBonus, BuildingManagerQueries buildingManagerQueries)
     {
         Color = color;
         ID = id;
@@ -54,6 +55,7 @@ public class CivilizationContext
         ResourceManager = resourceManager;
         Logger = logger;
         CombinedBonus = combinedBonus;
+        BuildingManagerQueries = buildingManagerQueries;
     }
 }
 

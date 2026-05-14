@@ -17,10 +17,6 @@ public class GameManager : MonoBehaviour
 
     void Awake()
     {
-        if (gameSettings == null) Debug.LogWarning("gamesettings");
-        if (gameSettings.VisualSettings == null) Debug.LogWarning("visual gamesettings");
-        if (gameSettings.ControlsSettings == null) Debug.LogWarning("controls gamesettings");
-
         GridEvents gridEvents = new GridEvents();
         GameEvents gameEvents = new GameEvents();
         SpatialEntityRegistry registry = new SpatialEntityRegistry(gridEvents);

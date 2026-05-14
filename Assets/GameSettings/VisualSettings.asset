@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ee254bc38974497429616c2f679725b7, type: 3}
   m_Name: VisualSettings
   m_EditorClassIdentifier: 
-  sunUpdateInterval: 5
-  sunShadowUpdateFrequency: 15
+  sunUpdateInterval: 0.1
+  sunShadowUpdateFrequency: 60
