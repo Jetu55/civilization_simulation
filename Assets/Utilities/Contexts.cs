@@ -8,7 +8,10 @@ public class CitizenTaskContext
     public byte CivID { get; private set; }
     public int MaxSearchIterations { get; set; }
     public ITaskSubmitter TaskSubmitter { get; private set; }
-    public CitizenTaskContext(GridSystem gridSystem, SpatialEntityRegistry spatialEntityRegistry, IPathFinding pathFinding, byte civID, int maxSearchIterations, ITaskSubmitter taskSubmitter)
+    public TaskQueries TaskQueries { get; private set; }
+    public CitizenTaskContext(GridSystem gridSystem, SpatialEntityRegistry spatialEntityRegistry,
+        IPathFinding pathFinding, byte civID, int maxSearchIterations, ITaskSubmitter taskSubmitter,
+        TaskQueries taskQueries)
     {
         GridSystem = gridSystem;
         SpatialEntityRegistry = spatialEntityRegistry;
@@ -16,6 +19,7 @@ public class CitizenTaskContext
         CivID = civID;
         MaxSearchIterations = maxSearchIterations;
         TaskSubmitter = taskSubmitter;
+        TaskQueries = taskQueries;
     }
 }
 

@@ -1,8 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using UnityEngine;
-using Random = UnityEngine.Random;
 
 public class StoreResourcesTask : ICitizenTask
 {
@@ -36,7 +32,7 @@ public class StoreResourcesTask : ICitizenTask
 
         if(targetStorage == null || !targetStorage.IsValid)
         {
-            if (!TryGetBuilding(citizen.WorldPosition, BuildingType.Storage, out targetStorage, context))
+            if (!context.TaskQueries.TryGetBuilding(citizen.WorldPosition, BuildingType.Storage, context, out targetStorage))
             {
                 EndTask(TaskResult.Failure);
                 return;
@@ -46,8 +42,7 @@ public class StoreResourcesTask : ICitizenTask
 
         if(!isPathGenerated)
         {
-            Vector3 targetPos = new Vector3(targetStorage.Position.x-0.5f, 0, targetStorage.Position.y-0.5f);
-            context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetPos);
+            context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetStorage.InteractPosition);
             isPathGenerated= true;
         }
         
@@ -80,25 +75,5 @@ public class StoreResourcesTask : ICitizenTask
     public bool CanBeDoneByCitizen(CitizenEntity citizen)
     {
         return true;
-    }
-
-    private bool TryGetBuilding(Vector3 pos, BuildingType buildingType, out BuildingEntity building, CitizenTaskContext context)
-    {
-        for (int i = 0; i < context.MaxSearchIterations; i++)
-        {
-            IEnumerable<BuildingEntity> enumer = context.SpatialEntityRegistry.GetBuildings(pos, buildingType, i);
-            if (enumer != null)
-            {
-                List<BuildingEntity> list = enumer.Where(x => x.OwnerID == context.CivID).ToList();
-
-                if (list.Count > 0)
-                {
-                    building = list[Random.Range(0, list.Count)];
-                    return true;
-                }
-            }
-        }
-        building = null;
-        return false;
     }
 }

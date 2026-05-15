@@ -48,10 +48,7 @@ public class GatherResourceTask : ICitizenTask
             }
 
             //ha nincs target keresünk
-            targetResource = GetResource(citizen, context);
-
-            //ha nem találtunk akkor failed a task
-            if (targetResource == null)
+            if(!context.TaskQueries.TryGetResource(targetGroup, citizen.WorldPosition, context, out targetResource))
             {
                 EndTask(TaskResult.Failure);
                 return;
@@ -61,8 +58,7 @@ public class GatherResourceTask : ICitizenTask
 
         if (!isPathGenerated)
         {
-            Vector3 targetPos = new Vector3(targetResource.Position.x+0.5f, 0, targetResource.Position.y+0.5f);
-            context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetPos);
+            context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetResource.InteractPosition);
             isPathGenerated = true;
         }
 
@@ -98,23 +94,5 @@ public class GatherResourceTask : ICitizenTask
     public bool CanBeDoneByCitizen(CitizenEntity citizen)
     {
         return true;
-    }
-
-    public ResourceEntity GetResource(CitizenEntity citizen, CitizenTaskContext context)
-    {
-        for (int i = 0; i < context.MaxSearchIterations; i++)
-        {
-            IEnumerable<ResourceEntity> enumer = context.SpatialEntityRegistry.GetResources(citizen.WorldPosition, targetGroup, i);
-            if (enumer != null)
-            {
-                List<ResourceEntity> list = enumer.Where(r => context.GridSystem.GetNode(r.Position).OwnerID == context.CivID || context.GridSystem.GetNode(r.Position).OwnerID == 0).ToList();
-
-                if (list.Count > 0)
-                {
-                    return list[Random.Range(0, list.Count)];
-                }
-            }
-        }
-        return null;
     }
 }

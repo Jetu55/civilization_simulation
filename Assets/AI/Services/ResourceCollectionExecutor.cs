@@ -52,7 +52,7 @@ public class ResourceCollectionExecutor
             if (emptySpace <= 0) return true;
 
             if (!TryGetResourcesInAroundTerritoryExpanders(resGroup, out List<ResourceEntity> resources)) return false;
-            if (!TryGetStorageInAroundTerritoryExpanders(out BuildingEntity building)) return false;
+            if (!bm.Queries.TryGetBuilding(BuildingType.Storage, out BuildingEntity building)) return false;
 
             while (emptySpace > 0)
             {
@@ -120,20 +120,6 @@ public class ResourceCollectionExecutor
             }
         }
         resources = null;
-        return false;
-    }
-
-    private bool TryGetStorageInAroundTerritoryExpanders(out BuildingEntity building)
-    {
-        foreach (BuildingEntity expander in bm.Queries.GetTerritoryExpandersShuffled())
-        {
-            Vector3 pos = new Vector3(expander.Position.x, 0, expander.Position.y);
-            if (bm.Queries.TryGetBuilding(BuildingType.Storage, out building))
-            {
-                return true;
-            }
-        }
-        building = null;
         return false;
     }
 

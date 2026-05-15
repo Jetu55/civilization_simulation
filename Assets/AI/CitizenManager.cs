@@ -31,7 +31,10 @@ public class CitizenManager : IDisposable
         localCivilizationEvents = civContext.LocalCivilizationEvents;
         this.citizens = citizens;
 
-        taskContext = new CitizenTaskContext(gridSystem, entityRegistry, pathFinding, civilizationID, MAX_RESOURCE_SEARCH_ITERATIONS, civContext.TaskSubmitter);
+
+        TaskQueries _taskQueries = new TaskQueries();
+
+        taskContext = new CitizenTaskContext(gridSystem, entityRegistry, pathFinding, civilizationID, MAX_RESOURCE_SEARCH_ITERATIONS, civContext.TaskSubmitter, _taskQueries);
         
         localCivilizationEvents.Citizen.CitizenAdded += OnCitizenAdded;
         localCivilizationEvents.Citizen.CitizenRemoved += OnCitizenRemoved;
