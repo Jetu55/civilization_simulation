@@ -80,14 +80,13 @@ public class GatherResourceTask : ICitizenTask
 
     public void Cancel()
     {
-        IsCompleted = true;
-        targetResource = null;
         EndTask(TaskResult.Interrupted);
     }
 
-    public void EndTask(TaskResult result)
+    private void EndTask(TaskResult result)
     {
         IsCompleted = true;
+        targetResource = null;
         OnTaskEnded?.Invoke(this, result);
     }
 

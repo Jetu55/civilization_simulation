@@ -51,6 +51,7 @@ public class CitizenEntity : IStoreMerged
     public float ConstructionSpeed => stats.ConstructionSpeed * civCombinedBonuses.CitizenBonusData.ConstructionSpeedMultiplier * Time.deltaTime;
 
     public float Hunger => stats.Hunger;
+    public float GetHungerAmount => stats.MaximumHunger - stats.Hunger;
 
     public float HungerRate => stats.HungerRatePerSec * Time.deltaTime;
     public float DMGRateForStarving => stats.DMGPerSecForStarving * Time.deltaTime;
@@ -61,6 +62,17 @@ public class CitizenEntity : IStoreMerged
     private float agilityAccumulation;
     private float intelligenceAccumulation;
 
+    #region Internal Task Assignment
+    //EatTask
+    private AutoTimedAction eatAction;
+    private void AssignEatTask()
+    {
+        EatFoodTask eatFood = new EatFoodTask();
+        SetTask(eatFood);
+    }
+    //EatTask End
+    #endregion
+
     public void UpdateCitizen(CitizenTaskContext context)
     {
         if (isDead) return;
@@ -69,9 +81,19 @@ public class CitizenEntity : IStoreMerged
             CurrentTask.UpdateTask(this, context);
             if (CurrentTask.IsCompleted)
             {
+                //Debug.LogWarning($"Taskoltam ezt: {CurrentTask.Name}");
                 CurrentTask = null;
                 State = CitizenState.Idle;
             }
+        }
+
+        if (CurrentTask == null)
+        {
+            if (stats.Hunger < stats.MaximumHunger * 0.5)
+            {
+                eatAction.Run();
+            }
+
         }
 
         if (stats.DoHunger(HungerRate))
@@ -130,6 +152,8 @@ public class CitizenEntity : IStoreMerged
 
         stats = new CitizenStats(race.Stats, race.AttributeBonusesSO);
         civEvents.Citizen.InvokeCitizenAdded(this);
+
+        eatAction = new AutoTimedAction(AssignEatTask, 10);
     }
 
     public float AddResource(ResourceGroup group, float amount)
@@ -223,6 +247,17 @@ public class CitizenEntity : IStoreMerged
         if (CurrentTask != null) CurrentTask.Cancel();
         civEvents.Citizen.InvokeCitizenRemoved(this);
         isDead = true;
+    }
+
+    public void Eat(float amount)
+    {
+        stats.Eat(amount);
+    }
+
+    public void SetTask(ICitizenTask task)
+    {
+        CurrentTask = task;
+        State = CitizenState.PerformingTask;
     }
 
     private void TakeDMG(float amount)

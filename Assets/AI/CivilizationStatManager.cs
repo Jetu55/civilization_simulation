@@ -33,12 +33,10 @@ public class CivilizationStatManager : IDisposable
         get => totalStrength;
         set
         {
-            if (totalStrength != value)
-            {
-                totalStrength = value;
-                float amount = race.Stats.HungerRatePerMinute + totalStrength * race.AttributeBonusesSO.HungerRateStrengthAdditiveNegativeBonus;
-                localEvents.Resource.InvokeResourceConsumptionChanged(ResourceGroup.Food, amount);
-            }
+            totalStrength = value;
+
+            float amount = race.Stats.HungerRatePerMinute + totalStrength * race.AttributeBonusesSO.HungerRateStrengthAdditiveNegativeBonus;
+            localEvents.Resource.InvokeResourceConsumptionChanged(ResourceGroup.Food, amount);
         }
     }
 

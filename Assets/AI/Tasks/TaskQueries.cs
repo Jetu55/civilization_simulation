@@ -6,7 +6,7 @@ using Random = UnityEngine.Random;
 
 public class TaskQueries
 {
-    public bool TryGetEntity<T>(Vector3 pos, Func<int, IEnumerable<T>> list, Func<T,bool> condition, CitizenTaskContext context, out T entity) where T : class, IGridEntity
+    private bool TryGetEntity<T>(Vector3 pos, Func<int, IEnumerable<T>> list, Func<T,bool> condition, CitizenTaskContext context, out T entity) where T : class, IGridEntity
     {
         for (int i = 0; i <= context.MaxSearchIterations; i++)
         {
@@ -59,6 +59,17 @@ public class TaskQueries
             return true;
         }
         building = null;
+        return false;
+    }
+
+    public bool TryGetModule<T>(BuildingEntity entity, BuildingType type, out T module) where T : class, IBuildingModule
+    {
+        if(entity.TryGetModule(type, out T foundModule))
+        {
+            module = foundModule;
+            return true;
+        }
+        module = null;
         return false;
     }
 }

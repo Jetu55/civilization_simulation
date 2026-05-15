@@ -90,16 +90,14 @@ public class CitizenManager : IDisposable
         //Ez sem kell már
         if (citizen.CurrentCapacity > 0)
         {
-            citizen.CurrentTask = new StoreResourcesTask();
-            citizen.State = CitizenState.PerformingTask;
+            citizen.SetTask(new StoreResourcesTask());
         }
         else
         {
             ICitizenTask nextTask;
             if(taskProvider.TryGetNextCitizenTask(citizen, out nextTask))
             {
-                citizen.CurrentTask = nextTask;
-                citizen.State = CitizenState.PerformingTask;
+                citizen.SetTask(nextTask);
             }
         }
     }

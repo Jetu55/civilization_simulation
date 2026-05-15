@@ -210,7 +210,7 @@ public class CitizenStats
         }
     }
 
-    public void Eat(int amount)
+    public void Eat(float amount)
     {
         Hunger += amount;
     }

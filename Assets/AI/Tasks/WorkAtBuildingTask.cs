@@ -98,8 +98,9 @@ public class WorkAtBuildingTask : ICitizenTask
 
     private void InitFirstStart()
     {
+        firstStart = false;
         //leszedjük a rajta lévő ilyen modult, ha valamiért nincs akkor ez hibás
-        if(!building.TryGetModule(type, out module))
+        if (!building.TryGetModule(type, out module))
         {
             Debug.LogError("Ilyen nem lehetne, nincs rajta a megfelelő modul");
             EndTask(TaskResult.Failure);
