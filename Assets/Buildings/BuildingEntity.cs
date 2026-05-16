@@ -20,8 +20,8 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
     public int TerritoryRadius => BuildingData.TerritoryRadius;
     public bool IsTerritoryExpander => BuildingData.IsTerritoryExpander;
 
-    //will be false when entity gets hp attribute
-    public bool IsValid => true;
+    public bool IsValid { get; private set; } = true;
+    private BuildingContext buildingContext;
 
     public BuildingEntity(BuildingDataSO data, Vector2Int position, byte ownerID, BuildingContext buildingContext)
     {
@@ -30,6 +30,8 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
         Position = position;
         InteractPosition = new Vector3(position.x + 0.5f, 0, position.y-0.5f);
         OwnerID = ownerID;
+
+        this.buildingContext = buildingContext;
 
         foreach (BuildingServiceDataSO serviceData in data.Services)
         {
@@ -50,6 +52,23 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
         return false;
     }
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="type">Which building type ypu are searching for</param>
+    /// <param name="priority">The modules workplace current priority</param>
+    /// <returns>true if there is a type you are searcing for and the priority value, false if the module was not found then priority is -1</returns>
+    public bool TryGetModuleWorkplacePriority(BuildingType type, out int priority)
+    {
+        if(modules.TryGetValue(type, out IBuildingModule module))
+        {
+            priority = module.GetCurrentWorkplacePriority(buildingContext);
+            return true;
+        }
+        priority = -1;
+        return false;
+    }
+
     public void Execute(CitizenEntity citizen)
     {
         foreach (IBuildingModule module in modules.Values)
@@ -65,6 +84,8 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
             module.OnDestroy();
         }
         localEvents.InvokeBuildingDestroyed(this);
+        IsValid = false;
+        buildingContext = null;
     }
 
     public override string ToString()

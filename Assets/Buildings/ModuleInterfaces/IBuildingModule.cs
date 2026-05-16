@@ -2,6 +2,7 @@ using System.Collections.Generic;
 
 public interface IBuildingModule : IExecutableEntity
 {
+    int GetCurrentWorkplacePriority(BuildingContext context);
     BuildingType BuildingType { get; }
     public string ToString();
     public void OnDestroy();

@@ -27,11 +27,6 @@ public class WorkplaceMonitor : IMonitor
             {
                 actionNeeded.Add(kvp.Key);
             }
-            //int remainingPlaces = kvp.Value.Max - kvp.Value.Current;
-            //for (int i = 0; i < remainingPlaces; i++)
-            //{
-            //    actionNeeded.Add(kvp.Key);
-            //}
         }
 
         foreach((BuildingEntity, BuildingType) key in actionNeeded)

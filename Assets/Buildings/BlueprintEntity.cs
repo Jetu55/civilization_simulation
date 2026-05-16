@@ -5,7 +5,7 @@ public class BlueprintEntity : IGridEntity, ILockGrid
 {
     public BuildingDataSO buildingDataSO;
 
-    public bool IsWalkable => true;
+    public bool IsWalkable => false;
     public int Width { get; private set; }
     public int Height { get; private set; }
     public int LockRadius { get; private set; }

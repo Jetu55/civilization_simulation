@@ -46,6 +46,11 @@ public class StorageModule : IStorageModule
         }
     }
 
+    public int GetCurrentWorkplacePriority(BuildingContext context)
+    {
+        return -1;
+    }
+
     public override string ToString()
     {
         return $"StorageModule: {maxStorage} Storage space ";
@@ -134,6 +139,45 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
         }
     }
 
+    public int GetCurrentWorkplacePriority(BuildingContext context)
+    {
+        StorageLevel worstStorageLevel = StorageLevel.Max;
+        foreach(ResourceGroupValuePair resource in resourceYields)
+        {
+            StorageLevel currentResourceLevel = context.ResourceManager.GetStorageLevel(resource.Type);
+            if(worstStorageLevel > currentResourceLevel)
+            {
+                worstStorageLevel = currentResourceLevel;
+            }
+        }
+        switch (worstStorageLevel)
+        {
+            case StorageLevel.LT10:
+                return 35;
+            case StorageLevel.LT20:
+                return 22;
+            case StorageLevel.LT30:
+                return 18;
+            case StorageLevel.LT40:
+                return 14;
+            case StorageLevel.LT50:
+                return 11;
+            case StorageLevel.LT60:
+                return 9;
+            case StorageLevel.LT70:
+                return 7;
+            case StorageLevel.LT80:
+                return 5;
+            case StorageLevel.LT90:
+                return 3;
+            case StorageLevel.LT100:
+                return 1;
+            case StorageLevel.Max:
+            default:
+                return 0;
+        }
+    }
+
     public void OnDestroy()
     {
         foreach (var resource in resourceYields)
@@ -156,6 +200,11 @@ public class MainBuildingModule : IBuildingModule
     {
     }
 
+    public int GetCurrentWorkplacePriority(BuildingContext context)
+    {
+        return -1;
+    }
+
     public override string ToString()
     {
         return "MainBuildingModule: Thats it ";
@@ -172,6 +221,11 @@ public class SettlementBuildingModule : IBuildingModule
 
     public void Execute(CitizenEntity citizen)
     {
+    }
+
+    public int GetCurrentWorkplacePriority(BuildingContext context)
+    {
+        return -1;
     }
 
     public override string ToString()
