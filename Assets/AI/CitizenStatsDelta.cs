@@ -1,8 +1,15 @@
-public struct CitizenStatsDelta
+public readonly struct CitizenStatsDelta
 {
-    public int StrengthDelta;
-    public int AgilityDelta;
-    public int IntelligenceDelta;
+    public readonly int StrengthDelta;
+    public readonly int AgilityDelta;
+    public readonly int IntelligenceDelta;
+
+    public CitizenStatsDelta(int strengthDelta, int agilityDelta, int intelligenceDelta)
+    {
+        StrengthDelta = strengthDelta;
+        AgilityDelta = agilityDelta;
+        IntelligenceDelta = intelligenceDelta;
+    }
 }
 
 [System.Serializable]

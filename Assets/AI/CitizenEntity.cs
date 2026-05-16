@@ -221,20 +221,20 @@ public class CitizenEntity : IStoreMerged
     public void AddStrength(int amount)
     {
         stats.AddStrength(amount);
-        CitizenStatsDelta delta = new CitizenStatsDelta { StrengthDelta = amount, AgilityDelta = 0, IntelligenceDelta = 0 };
+        CitizenStatsDelta delta = new CitizenStatsDelta(amount, 0, 0);
         civEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
     }
     public void AddAgility(int amount)
     {
         stats.AddAgility(amount);
-        CitizenStatsDelta delta = new CitizenStatsDelta { StrengthDelta = 0, AgilityDelta = amount, IntelligenceDelta = 0 };
+        CitizenStatsDelta delta = new CitizenStatsDelta(0, amount, 0 );
         civEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
     }
 
     public void AddIntelligence(int amount)
     {
         stats.AddIntelligence(amount);
-        CitizenStatsDelta delta = new CitizenStatsDelta { StrengthDelta = 0, AgilityDelta = 0, IntelligenceDelta = amount };
+        CitizenStatsDelta delta = new CitizenStatsDelta(0, 0, amount);
         civEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
     }
 

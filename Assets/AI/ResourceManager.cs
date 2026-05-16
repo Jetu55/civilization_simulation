@@ -66,6 +66,31 @@ public class ResourceManager : IDisposable, IResourceManager
         localCivEvents.BlueprintDestroyed -= OnBlueprintDestroyed;
     }
 
+    public StorageLevel GetStorageLevel(ResourceGroup resGroup)
+    {
+        if (!GlobalResources.TryGetValue(resGroup, out ResourceStats stats))
+        {
+            Debug.LogError($"Nincs inicializálva egy Resource: {resGroup}");
+            return StorageLevel.Max;
+        }
+
+        float current = stats.Stored + stats.PendingResources;
+
+        if (stats.MaxStorage <= 0)
+        {
+            Debug.LogError($"Storage 0 vagy kevesebb: {resGroup}");
+            return StorageLevel.Max;
+        }
+
+        float percent = Mathf.Clamp01(current / stats.MaxStorage);
+
+        if (percent >= 1f) return StorageLevel.Max;
+
+        int level = Mathf.FloorToInt(percent * 10f);
+
+        return (StorageLevel)level;
+    }
+
     public float AddResource(ResourceGroup resGroup, float amount)
     {
         if (!GlobalResources.TryGetValue(resGroup, out ResourceStats stats))

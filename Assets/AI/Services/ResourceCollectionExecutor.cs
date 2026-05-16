@@ -46,32 +46,34 @@ public class ResourceCollectionExecutor
     {
         if (rm.GlobalResources.TryGetValue(resGroup, out ResourceManager.ResourceStats stat))
         {
-            float max = stat.MaxStorage;
-            float emptySpace = EmptySpace(max, stat.PendingResources, stat.Stored);
+            StorageLevel storageLevel = rm.GetStorageLevel(resGroup);
 
-            if (emptySpace <= 0) return true;
+            if ((int)storageLevel >= (int)StorageLevel.LT50) return true;
 
             if (!TryGetResourcesInAroundTerritoryExpanders(resGroup, out List<ResourceEntity> resources)) return false;
-            if (!bm.Queries.TryGetBuilding(BuildingType.Storage, out BuildingEntity building)) return false;
+            if (!bm.Queries.TryGetBuilding(BuildingType.Storage, out BuildingEntity building))
+            {
+                Debug.LogError("Nem talált storaget a ResourceCollectionExecutor, ilyen elvileg nem lehet, mert mindenképp meg kéne találnia a MainBuildinget!");
+                return false;
+            }
 
-            while (emptySpace > 0)
+            while ((int)storageLevel < (int)StorageLevel.LT50)
             {
                 int priority = 1;
-                if (emptySpace > max * 0.95f)
+                switch(storageLevel)
                 {
-                    priority = 34;
-                }
-                else if (emptySpace > max * 0.75f)
-                {
-                    priority = 21;
-                }
-                else if (emptySpace > max * 0.5f)
-                {
-                    priority = 8;
-                }
-                else if (emptySpace > max * 0.25f)
-                {
-                    priority = 3;
+                    case StorageLevel.LT10:
+                        priority = 34;
+                        break;
+                    case StorageLevel.LT20:
+                        priority = 21;
+                        break;
+                    case StorageLevel.LT30:
+                        priority = 8;
+                        break;
+                    case StorageLevel.LT40:
+                        priority = 3;
+                        break;
                 }
 
                 ResourceEntity resource = resources[Random.Range(0, resources.Count)];
@@ -82,10 +84,11 @@ public class ResourceCollectionExecutor
                 float pendingAmount = 10; //ide később majd a citizenek átlagából számított szám kell
 
                 SubmitNewRequest(seqTask, resGroup, pendingAmount);
-                emptySpace = EmptySpace(max, stat.PendingResources, stat.Stored);
+                storageLevel = rm.GetStorageLevel(resGroup);
             }
             return true;
         }
+        Debug.LogError("Nincs ilyen bejegyzés a rm.GlobalResourceban, nem lehet ilyen!");
         return false;
     }
 
@@ -142,6 +145,4 @@ public class ResourceCollectionExecutor
         resources = null;
         return false;
     }
-
-    private float EmptySpace(float max, float pending, float stored) => max - (pending + stored);
 }

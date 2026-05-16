@@ -6,10 +6,16 @@ public class WorkplaceManager : IDisposable
     public Dictionary<(BuildingEntity, BuildingType), WorkplaceData> Workplaces = new Dictionary<(BuildingEntity, BuildingType), WorkplaceData>();
     private LocalCivilizationEvents localEvents;
 
-    public struct WorkplaceData
+    public readonly struct WorkplaceData
     {
-        public int Current;
-        public int Max;
+        public readonly int Current;
+        public readonly int Max;
+
+        public WorkplaceData(int current, int max)
+        {
+            Current = current;
+            Max = max;
+        }
     }
 
     public WorkplaceManager(LocalCivilizationEvents localEvents)
@@ -40,7 +46,7 @@ public class WorkplaceManager : IDisposable
     {
         if (Workplaces.TryGetValue(key, out WorkplaceData value))
         {
-            Workplaces[key] = new WorkplaceData { Current = value.Current + amount, Max = value.Max };
+            Workplaces[key] = new WorkplaceData(value.Current + amount, value.Max);
         }
     }
 
@@ -51,7 +57,7 @@ public class WorkplaceManager : IDisposable
             if (service.MaxWorkplace <= 0) continue; //feleslegesen nem kell structot másolgatni meg keresni
             
             var key = (building, service.ServiceType);
-            Workplaces[key] = new WorkplaceData { Current = 0, Max = service.MaxWorkplace };
+            Workplaces[key] = new WorkplaceData(0, service.MaxWorkplace);
         }
     }
 
