@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class BuildingManager : IDisposable
 {
@@ -88,13 +89,13 @@ public class BuildingManager : IDisposable
         foreach (ResourceEntity blockingResource in blockingResources)
         {
             //Debug.LogError($"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr");
-            constructionTasks.Add(new GatherResourceTask(ResourceGroup.Wood, 1, blockingResource));
+            constructionTasks.Add(new GatherResourceTask(ResourceGroup.Wood, 20, blockingResource));
         }
 
         //Task az épület megépítésére
         constructionTasks.Add(new ConstructTask(1, blueprintEntity));
 
-        SequentialSharedTask constructionQueue = new SequentialSharedTask(1, constructionTasks);
+        SequentialSharedTask constructionQueue = new SequentialSharedTask(20, constructionTasks);
 
         FinalizeConstructionTask(constructionQueue, blueprintEntity);
 
@@ -116,6 +117,17 @@ public class BuildingManager : IDisposable
 
             int maxX = Mathf.Min(expander.Position.x + offsetWidth, gridSystem.Width);
             int maxZ = Mathf.Min(expander.Position.y + offsetHeight, gridSystem.Height);
+
+            for(int i = 0; i < 5; i++)
+            {
+                int x = Random.Range(minX, maxX);
+                int z = Random.Range(minZ, maxZ);
+                if (construction.CanPlaceBuildingOnGrid(building, x, z, civID))
+                {
+                    pos = new Vector2Int(x, z);
+                    return true;
+                }
+            }
 
             for (int x = minX; x < maxX; x++)
             {
