@@ -23,11 +23,15 @@ public class WorkplaceMonitor : IMonitor
 
         foreach(var kvp in wm.Workplaces)
         {
-            int remainingPlaces = kvp.Value.Max - kvp.Value.Current;
-            for (int i = 0; i < remainingPlaces; i++)
+            if(!kvp.Value.IsFull)
             {
                 actionNeeded.Add(kvp.Key);
             }
+            //int remainingPlaces = kvp.Value.Max - kvp.Value.Current;
+            //for (int i = 0; i < remainingPlaces; i++)
+            //{
+            //    actionNeeded.Add(kvp.Key);
+            //}
         }
 
         foreach((BuildingEntity, BuildingType) key in actionNeeded)

@@ -11,6 +11,9 @@ public class WorkplaceManager : IDisposable
         public readonly int Current;
         public readonly int Max;
 
+        public readonly bool IsFull => Current >= Max;
+        public readonly int RemainingSpace => Max - Current;
+
         public WorkplaceData(int current, int max)
         {
             Current = current;

@@ -11,17 +11,18 @@ public class WorkplaceAssignerExecutor
 
     public WorkplaceAssignerExecutor(WorkplaceManager wm, ITaskSubmitter submitter)
     {
-        if (wm == null) throw new ArgumentNullException(nameof(wm));
-        if (submitter == null) throw new ArgumentNullException(nameof(submitter));
-
-        this.wm = wm;
-        this.submitter = submitter;
+        this.wm = wm ?? throw new ArgumentNullException(nameof(wm));
+        this.submitter = submitter ?? throw new ArgumentNullException(nameof(submitter));
     }
 
     public void CreateWorkplaceTask((BuildingEntity, BuildingType) pair)
     {
-        WorkAtBuildingTask task = new WorkAtBuildingTask(pair.Item2, pair.Item1, 1);
-        SubmitTask(task, pair);
+        if (!wm.Workplaces.TryGetValue(pair, out var workplaceData)) return;
+        for(int i = 0; i < workplaceData.RemainingSpace; i++)
+        {
+            WorkAtBuildingTask task = new WorkAtBuildingTask(pair.Item2, pair.Item1, 22);
+            SubmitTask(task, pair);
+        }
     }
 
     private void SubmitTask(ICitizenTask task, (BuildingEntity, BuildingType) pair)
