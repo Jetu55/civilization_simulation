@@ -102,6 +102,11 @@ public class CivilizationStatManager : IDisposable
     public float RequiredStorageCapacity => CitizenCount * baseNeeds.StorageCapacityPerCitizen;
     public int RequiredExpansion => Mathf.FloorToInt(CitizenCount / baseNeeds.CitizenPerTerritoryExpansion);
 
+    public float GetAverageCarryCapacity()
+    {
+        return race.Stats.ResourceCapacity + race.AttributeBonusesSO.ResourceCapacityStrengthBonus * AverageStrength;
+    }
+
     private void CalculateAverageCitizenAttributes()
     {
         if (CitizenCount == 0)

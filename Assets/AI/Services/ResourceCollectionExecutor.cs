@@ -81,7 +81,7 @@ public class ResourceCollectionExecutor
                 StoreResourcesTask storeTask = new StoreResourcesTask(building);
                 SequentialSoloTask seqTask = new SequentialSoloTask(priority, new List<ICitizenTask> { gatherTask, storeTask }, false);
 
-                float pendingAmount = 10; //ide később majd a citizenek átlagából számított szám kell
+                float pendingAmount = stats.GetAverageCarryCapacity(); //ide később majd a citizenek átlagából számított szám kell
 
                 SubmitNewRequest(seqTask, resGroup, pendingAmount);
                 storageLevel = rm.GetStorageLevel(resGroup);
