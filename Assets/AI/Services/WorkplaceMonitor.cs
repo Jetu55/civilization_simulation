@@ -23,7 +23,12 @@ public class WorkplaceMonitor : IMonitor
 
         foreach(var kvp in wm.Workplaces)
         {
-            if(!kvp.Value.IsFull)
+            if(!kvp.Key.Item1.TryGetModuleWorkplacePriority(kvp.Key.Item2, out int priority))
+            {
+                Debug.LogError($"Ilyen nem lehetne, nincs ilyen workplace module a BuildingEntityn\n {kvp.Key.Item1.BuildingData.BuildingName}");
+                continue;
+            }
+            if (!kvp.Value.IsFull && priority > 0)
             {
                 actionNeeded.Add(kvp.Key);
             }

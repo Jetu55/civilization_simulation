@@ -157,8 +157,8 @@ public class BuildingManager : IDisposable
         buildingsLimits[buildingData] = 
             new BuildingCounts(
                 current.Count + CountChange,
-                current.Max + MaxChange,
-                current.Pending + PendingChange
+                current.Pending + PendingChange,
+                current.Max + MaxChange
                 );
         Debug.Log($"Building Limits: {buildingData.BuildingName} - Max: {buildingsLimits[buildingData].Max} - Current: {buildingsLimits[buildingData].Count} - Pending: {buildingsLimits[buildingData].Pending}");
     }
