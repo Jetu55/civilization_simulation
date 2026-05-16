@@ -22,11 +22,11 @@ public class WorkplaceAssignerExecutor
         {
             if(pair.Item1.TryGetModuleWorkplacePriority(pair.Item2, out int priority))
             {
-                if (priority <= 0) Debug.LogWarning($"WorkplaceAssignerExecutorban a munkahely priority {priority}, ezt ki kéne szórni már a monitorban");
+                if (priority <= 0) Debug.LogWarning($"WorkplaceAssignerExecutorban a munkahely priority {priority} ({pair.Item1.BuildingData.BuildingName}), ezt ki kéne szórni már a monitorban");
                 WorkAtBuildingTask task = new WorkAtBuildingTask(pair.Item2, pair.Item1, priority);
                 SubmitTask(task, pair);
             }
-            else Debug.LogError("Ilyen nem lehetne, nincs ilyen workplace module a BuildingEntityn");
+            else Debug.LogError($"Ilyen nem lehetne, nincs ilyen workplace module a BuildingEntityn\n {pair.Item1.BuildingData.BuildingName}");
         }
     }
 
