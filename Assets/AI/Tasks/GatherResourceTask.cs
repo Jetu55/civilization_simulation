@@ -86,8 +86,8 @@ public class GatherResourceTask : ICitizenTask
     private void EndTask(TaskResult result)
     {
         IsCompleted = true;
-        targetResource = null;
         OnTaskEnded?.Invoke(this, result);
+        targetResource = null;
     }
 
     public bool CanBeDoneByCitizen(CitizenEntity citizen)
