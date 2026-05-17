@@ -82,6 +82,7 @@ public class Civilization : IDisposable
         ExpansionMonitor expansionMonitor = new ExpansionMonitor(civStatManager, BuildingManager.Queries, LocalEvents);
         WorkplaceMonitor workplaceMonitor = new WorkplaceMonitor(WorkplaceManager, LocalEvents);
         ResourceGenerationWorkplaceMonitor resourceGenerationWorkplaceMonitor = new ResourceGenerationWorkplaceMonitor(ResourceManager, LocalEvents);
+        MaintenanceMonitor maintenanceMonitor = new MaintenanceMonitor(BuildingManager.Queries, ResourceManager);
         //monitors end
 
         Director = new CivilizationDirector(BuildingManager, LocalEvents, resourceCollectionExecutor, constructionOrchestrator, workplaceAssignerExecutor);
@@ -90,6 +91,7 @@ public class Civilization : IDisposable
         Director.AddMonitor(expansionMonitor);
         Director.AddMonitor(workplaceMonitor);
         Director.AddMonitor(resourceGenerationWorkplaceMonitor);
+        Director.AddMonitor(maintenanceMonitor);
     }
 
     public void UpdateCivilization()

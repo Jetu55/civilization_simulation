@@ -28,6 +28,12 @@ public class ResourceGenerationServiceDataSO : BuildingServiceDataSO
     public override IBuildingModule CreateModule(BuildingContext buildingContext)
     {
         float productionScale = (neededWork / 60 / MaxWorkplace);
-        return new ResourceGeneratorModule(buildingContext, NeededWork, ResourceYields, MinimumTimeBetween, accumulationData, workModifier, productionScale);
+        return new ResourceGeneratorModule
+            (buildingContext, NeededWork,
+            ResourceYields, MinimumTimeBetween,
+            accumulationData, workModifier,
+            productionScale,
+            UseageCosts
+            );
     }
 }

@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -10,6 +9,8 @@ public class BuildingManagerQueries
     private readonly BuildingRegistry registry;
     private readonly Dictionary<BuildingDataSO, BuildingCounts> buildingsLimits;
     private readonly Dictionary<ICitizenTask, BlueprintEntity> activeConstructions;
+
+    public IReadOnlyList<BuildingEntity> Buildings => buildings.AsReadOnly();
 
     public BuildingManagerQueries(List<BuildingEntity> buildings,
         BuildingRegistry registry, Dictionary<BuildingDataSO, BuildingCounts> buildingsLimits,

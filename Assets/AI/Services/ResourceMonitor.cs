@@ -15,6 +15,8 @@ public class ResourceMonitor : IMonitor
         this.localEvents = localCivilizationEvents;
     }
 
+    public float MonitorRunFrequency => 5f;
+
     public void Monitor()
     {
         foreach (var kvp in rm.GlobalResources)

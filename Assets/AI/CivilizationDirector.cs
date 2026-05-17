@@ -47,8 +47,7 @@ public class CivilizationDirector : IDisposable
 
     public void AddMonitor(IMonitor monitor)
     {
-        //monitors.Add(monitor);
-        monitorActions.Add(new AutoTimedAction(monitor.Monitor, 5f));
+        monitorActions.Add(new AutoTimedAction(monitor.Monitor, monitor.MonitorRunFrequency));
     }
 
     public void RunMonitors()

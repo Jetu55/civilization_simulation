@@ -46,9 +46,9 @@ public class StorageModule : IStorageModule
         }
     }
 
-    public int GetCurrentWorkplacePriority(BuildingContext context)
+    public int GetCurrentWorkplacePriority()
     {
-        return -1;
+        return 0;
     }
 
     public override string ToString()
@@ -75,6 +75,8 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
     private readonly float neededWork;
     private float currentWork;
     private readonly IReadOnlyList<ResourceGroupValuePair> resourceYields;
+    private readonly List<ResourceGroupValuePair> usageCosts;
+
     private CitizenAttributeAccumulationData accumulationData;
     private CitizenAttributeWorkModifier workModifier;
     private float minimumTimeBetween;
@@ -82,15 +84,23 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
     private float timeUntilLocked;
     private readonly float productionScale;
 
+    private bool paidUsageCost = false;
+    private bool timeLocked => timeUntilLocked > Time.time;
+    public bool IsActive => !timeLocked && paidUsageCost;
+
     public ResourceGeneratorModule(BuildingContext context, float neededWork, IReadOnlyList<ResourceGroupValuePair> resourceYields, float minimumTimeBetween,
-        CitizenAttributeAccumulationData accumulationData, CitizenAttributeWorkModifier workModifier, float productionScale)
+        CitizenAttributeAccumulationData accumulationData, CitizenAttributeWorkModifier workModifier, float productionScale,
+        List<ResourceGroupValuePair> usageCosts)
     {
         this.localCivEvents = context.LocalEvents;
         this.resourceManager = context.ResourceManager;
         this.civBonus = context.CombinedBonus;
 
         this.neededWork = neededWork;
+
         this.resourceYields = resourceYields;
+        this.usageCosts = usageCosts;
+
         this.minimumTimeBetween = minimumTimeBetween;
         this.accumulationData = accumulationData;
         this.workModifier = workModifier;
@@ -105,7 +115,7 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
 
     public void Execute(CitizenEntity citizen)
     {
-        if (timeUntilLocked > Time.realtimeSinceStartup) return;
+        if (timeLocked || !paidUsageCost) return;
 
         float deltaTime = Time.deltaTime;
         float workDone = 1 +
@@ -131,7 +141,15 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
         if (currentWork > neededWork)
         {
             currentWork = 0;
-            timeUntilLocked = Time.realtimeSinceStartup + minimumTimeBetween;
+            timeUntilLocked = Time.time + minimumTimeBetween;
+            paidUsageCost = false;
+
+            //kézzel megpróbáljuk kifizetni, hogy ne akadjon be a taskba az ember
+            if (resourceManager.TryRemoveResources(usageCosts))
+            {
+                paidUsageCost = true;
+            }
+
             foreach (ResourceGroupValuePair resource in resourceYields)
             {
                 resourceManager.AddResource(resource.Type, resource.Value * civBonus.CivBonusData.ResourceGenerationMultiplier);
@@ -139,12 +157,31 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
         }
     }
 
-    public int GetCurrentWorkplacePriority(BuildingContext context)
+    public bool IsReadyForWorker()
     {
+        if (paidUsageCost) return true;
+        return resourceManager.HaveEnoughResourcesFor(usageCosts);
+    }
+
+    public void PayUsageCost()
+    {
+        if (paidUsageCost || usageCosts.Count == 0) return;
+        if (resourceManager.TryRemoveResources(usageCosts))
+        {
+            //Debug.LogError("Most vont le használati pénzt");
+            paidUsageCost = true; 
+        }
+        else Debug.LogError("Nem lehet kifezetni, előtte IsReadyForWorkert kell hívni.");
+    }
+
+    public int GetCurrentWorkplacePriority()
+    {
+        if (!IsReadyForWorker() || timeLocked) return -1;
+
         StorageLevel worstStorageLevel = StorageLevel.Max;
         foreach(ResourceGroupValuePair resource in resourceYields)
         {
-            StorageLevel currentResourceLevel = context.ResourceManager.GetStorageLevel(resource.Type);
+            StorageLevel currentResourceLevel = resourceManager.GetStorageLevel(resource.Type);
             if(worstStorageLevel > currentResourceLevel)
             {
                 worstStorageLevel = currentResourceLevel;
@@ -173,6 +210,7 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
             case StorageLevel.LT100:
                 return 1;
             case StorageLevel.Max:
+                return 0;
             default:
                 return 0;
         }
@@ -200,9 +238,9 @@ public class MainBuildingModule : IBuildingModule
     {
     }
 
-    public int GetCurrentWorkplacePriority(BuildingContext context)
+    public int GetCurrentWorkplacePriority()
     {
-        return -1;
+        return 0;
     }
 
     public override string ToString()
@@ -223,9 +261,9 @@ public class SettlementBuildingModule : IBuildingModule
     {
     }
 
-    public int GetCurrentWorkplacePriority(BuildingContext context)
+    public int GetCurrentWorkplacePriority()
     {
-        return -1;
+        return 0;
     }
 
     public override string ToString()

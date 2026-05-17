@@ -19,9 +19,9 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
     public IEnumerable<BuildingType> ModuleTypes => modules.Keys;
     public int TerritoryRadius => BuildingData.TerritoryRadius;
     public bool IsTerritoryExpander => BuildingData.IsTerritoryExpander;
+    public List<ResourceGroupValuePair> MaintenanceCosts => BuildingData.MaintenanceCosts;
 
     public bool IsValid { get; private set; } = true;
-    private BuildingContext buildingContext;
 
     public BuildingEntity(BuildingDataSO data, Vector2Int position, byte ownerID, BuildingContext buildingContext)
     {
@@ -31,14 +31,17 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
         InteractPosition = new Vector3(position.x + 0.5f, 0, position.y-0.5f);
         OwnerID = ownerID;
 
-        this.buildingContext = buildingContext;
-
         foreach (BuildingServiceDataSO serviceData in data.Services)
         {
             IBuildingModule module = serviceData.CreateModule(buildingContext);
 
             modules[module.BuildingType] = module;
         }
+    }
+
+    public bool HasModule(BuildingType type)
+    {
+        return modules.ContainsKey(type);
     }
 
     public bool TryGetModule<T>(BuildingType type, out T module) where T : class, IBuildingModule
@@ -58,11 +61,11 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
     /// <param name="type">Which building type ypu are searching for</param>
     /// <param name="priority">The modules workplace current priority</param>
     /// <returns>true if there is a type you are searcing for and the priority value, false if the module was not found then priority is -1</returns>
-    public bool TryGetModuleWorkplacePriority(BuildingType type, out int priority)
+    public bool TryGetWorkplaceModuleWorkplacePriority(BuildingType type, out int priority)
     {
-        if(modules.TryGetValue(type, out IBuildingModule module))
+        if(modules.TryGetValue(type, out IBuildingModule bModule) && bModule is IWorkplaceModule workplaceModule)
         {
-            priority = module.GetCurrentWorkplacePriority(buildingContext);
+            priority = workplaceModule.GetCurrentWorkplacePriority();
             return true;
         }
         priority = -1;
@@ -77,6 +80,11 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
         }
     }
 
+    public void TakeUnmaintainedDMG()
+    {
+        //TODO
+    }
+
     public void RemoveBuilding()
     {
         foreach(IBuildingModule module in modules.Values)
@@ -85,7 +93,6 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
         }
         localEvents.InvokeBuildingDestroyed(this);
         IsValid = false;
-        buildingContext = null;
     }
 
     public override string ToString()

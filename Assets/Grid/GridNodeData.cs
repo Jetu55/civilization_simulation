@@ -8,7 +8,7 @@ public struct GridNodeData
 
     public bool IsWalkable
     {
-        get => (walkableFlagAndLocks & 128) != 0;
+        readonly get => (walkableFlagAndLocks & 128) != 0;
         set
         {
             if (value) walkableFlagAndLocks = (byte)(walkableFlagAndLocks | 128);
@@ -19,7 +19,7 @@ public struct GridNodeData
 
     public byte Locks
     {
-        get 
+        readonly get 
         {
             return (byte)(walkableFlagAndLocks & ~128);
         }

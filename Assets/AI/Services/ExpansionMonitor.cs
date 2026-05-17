@@ -19,6 +19,9 @@ public class ExpansionMonitor : IMonitor
         this.bmQueries = bmQueries;
         this.localEvents = localEvents;
     }
+
+    public float MonitorRunFrequency => 30f;
+
     public void Monitor()
     {
         if(bmQueries.CurrentTerritoryExpanders() < civStats.RequiredExpansion)

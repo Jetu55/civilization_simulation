@@ -14,6 +14,8 @@ public class ResourceGenerationWorkplaceMonitor : IMonitor
         this.localEvents = localEvents;
     }
 
+    public float MonitorRunFrequency => 5;
+
     public void Monitor()
     {
         foreach(var stats in rm.GlobalResources)

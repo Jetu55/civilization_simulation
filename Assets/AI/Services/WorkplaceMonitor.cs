@@ -17,17 +17,20 @@ public class WorkplaceMonitor : IMonitor
         this.localEvents = localEvents;
     }
 
+    public float MonitorRunFrequency => 5f;
+
     public void Monitor()
     {
         List<(BuildingEntity, BuildingType)> actionNeeded = new List<(BuildingEntity, BuildingType)>();
 
         foreach(var kvp in wm.Workplaces)
         {
-            if(!kvp.Key.Item1.TryGetModuleWorkplacePriority(kvp.Key.Item2, out int priority))
+            if(!kvp.Key.Item1.TryGetModule(kvp.Key.Item2, out IWorkplaceModule module))
             {
-                Debug.LogError($"Ilyen nem lehetne, nincs ilyen workplace module a BuildingEntityn\n {kvp.Key.Item1.BuildingData.BuildingName}");
+                Debug.LogError("Ilyen nem lehet, nincs az épületen ilyen module");
                 continue;
             }
+            int priority = module.GetCurrentWorkplacePriority();
             if (!kvp.Value.IsFull && priority > 0)
             {
                 actionNeeded.Add(kvp.Key);

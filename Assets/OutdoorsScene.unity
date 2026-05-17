@@ -922,7 +922,7 @@ MonoBehaviour:
   sunLight: {fileID: 157207113}
   moon: {fileID: 1234777425}
   moonLight: {fileID: 1234777427}
-  speed: 1
+  speed: 10
   daySpeed: 0.1666
   nightSpeed: 0.25
 --- !u!4 &1120112781
@@ -1642,7 +1642,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   race: {fileID: 11400000, guid: aaf1060b52dc8054db205eabe4dccb79, type: 2}
-  initialPopulation: 20
+  initialPopulation: 25
   buildingVisualizer: {fileID: 275857655}
   territoryVisualizer: {fileID: 275857656}
   defaultBuildingsList:
@@ -1650,7 +1650,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6d392fc25c5f9834f8c239ce2242a1e5, type: 2}
   - {fileID: 11400000, guid: 324b8994ef4e5d348b082b82c88c3e6a, type: 2}
   - {fileID: 11400000, guid: ae9ed3a721892764dbf921f690240bad, type: 2}
-  civilizationCount: 5
+  civilizationCount: 8
   civBaseNeedsSO: {fileID: 11400000, guid: 94e07cf78326dce4998d6d292039520e, type: 2}
   startWithMaxResources: 1
 --- !u!1 &1823688464

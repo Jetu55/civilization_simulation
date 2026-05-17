@@ -10,8 +10,7 @@ public class BuildingDataSO : ScriptableObject
 
     [SerializeField] private List<BuildingServiceDataSO> services = new List<BuildingServiceDataSO>();
     [SerializeField] private List<ResourceGroupValuePair> resourceCosts = new List<ResourceGroupValuePair>();
-
-    public List<ResourceGroupValuePair> ResourceCosts => resourceCosts;
+    [SerializeField] private List<ResourceGroupValuePair> maintenanceCosts = new List<ResourceGroupValuePair>();
 
     [Header("Grid Dimensions")]
     [SerializeField] private int width;
@@ -23,6 +22,9 @@ public class BuildingDataSO : ScriptableObject
 
     [Header("MaxNumber")]
     [SerializeField] private int baseMaxBuilding;
+
+    public List<ResourceGroupValuePair> ResourceCosts => resourceCosts;
+    public List<ResourceGroupValuePair> MaintenanceCosts => maintenanceCosts;
 
     public string BuildingName => buildingName;
     public GameObject Prefab => prefab;

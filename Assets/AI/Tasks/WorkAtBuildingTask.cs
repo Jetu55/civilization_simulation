@@ -17,7 +17,7 @@ public class WorkAtBuildingTask : ICitizenTask
     private float workTime;
     private float finishTime;
 
-    private IBuildingModule module;
+    private IWorkplaceModule module;
     private bool isPathGenerated = false;
     private bool firstStart = true;
 
@@ -29,6 +29,13 @@ public class WorkAtBuildingTask : ICitizenTask
         this.workTime = workTime;
 
         IsCompleted = false;
+
+        if (!building.TryGetModule(type, out module))
+        {
+            //leszedjük a rajta lévő ilyen modult, ha valamiért nincs akkor ez hibás
+            Debug.LogError("Ilyen nem lehetne, nincs rajta a megfelelő modul");
+            EndTask(TaskResult.Failure);
+        }
     }
 
     public ICitizenTask CloneTask()
@@ -44,6 +51,11 @@ public class WorkAtBuildingTask : ICitizenTask
     public void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
     {
         if (IsCompleted) return;
+        if (!module.IsActive)
+        {
+            EndTask(TaskResult.Interrupted);
+            return;
+        }
 
         if(building == null || !building.IsValid)
         {
@@ -99,12 +111,6 @@ public class WorkAtBuildingTask : ICitizenTask
     private void InitFirstStart()
     {
         firstStart = false;
-        //leszedjük a rajta lévő ilyen modult, ha valamiért nincs akkor ez hibás
-        if (!building.TryGetModule(type, out module))
-        {
-            Debug.LogError("Ilyen nem lehetne, nincs rajta a megfelelő modul");
-            EndTask(TaskResult.Failure);
-        }
-        finishTime = Time.realtimeSinceStartup + workTime;
+        finishTime = Time.time + workTime;
     }
 }

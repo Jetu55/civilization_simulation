@@ -7,6 +7,10 @@ public abstract class BuildingServiceDataSO : ScriptableObject
     [SerializeField] private BuildingType serviceType;
     [SerializeField] private int maxWorkplace;
 
+    [SerializeField] private List<ResourceGroupValuePair> useageCosts = new List<ResourceGroupValuePair>();
+
+    public List<ResourceGroupValuePair> UseageCosts => useageCosts;
+
     public BuildingType ServiceType => serviceType;
     public int MaxWorkplace => maxWorkplace;
 

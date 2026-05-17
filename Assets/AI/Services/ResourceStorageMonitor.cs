@@ -20,6 +20,8 @@ public class ResourceStorageMonitor : IMonitor
         this.civStats = civStats;
     }
 
+    public float MonitorRunFrequency => 10f;
+
     public void Monitor()
     {
         foreach (var kvp in rm.GlobalResources)

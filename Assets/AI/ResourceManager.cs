@@ -51,7 +51,7 @@ public class ResourceManager : IDisposable, IResourceManager
         foreach (ResourceGroup group in Enum.GetValues(typeof(ResourceGroup)))
         {
             int stored = 0;
-            if (startWithMaxResources) stored = 100;
+            if (startWithMaxResources) stored = 50;
             GlobalResources[group] = new ResourceStats(bonus) { Stored = stored, DefProduction = 0, DefConsumption = 0, DefMaxStorage = 0, PendingResources = 0, DefPendingMaxStorage = 0, DefConsumptionPending = 0, DefProductionPending = 0 };
         }
     }
@@ -78,7 +78,7 @@ public class ResourceManager : IDisposable, IResourceManager
 
         if (stats.MaxStorage <= 0)
         {
-            Debug.LogError($"Storage 0 vagy kevesebb: {resGroup}");
+            Debug.LogError($"MaxStorage 0 vagy kevesebb: {resGroup}");
             return StorageLevel.Max;
         }
 
@@ -132,6 +132,26 @@ public class ResourceManager : IDisposable, IResourceManager
         }
     }
 
+    public bool TryRemoveResources(List<ResourceGroupValuePair> costs)
+    {
+        if (costs == null || costs.Count == 0) return true;
+        foreach (ResourceGroupValuePair cost in costs)
+        {
+            if (!GlobalResources.TryGetValue(cost.Type, out ResourceStats stats))
+            {
+                Debug.LogError($"Nincs inicializálva egy Resource: {cost.Type}");
+                return false;
+            }
+            if(cost.Value > stats.Stored)
+            {
+                return false;
+            }
+        }
+
+        RemoveResources(costs);
+        return true;
+    }
+
     public void AddResourceToPending(ResourceGroup resGroup, float amount)
     {
         if (GlobalResources.TryGetValue(resGroup, out ResourceStats stats))
@@ -147,9 +167,9 @@ public class ResourceManager : IDisposable, IResourceManager
         }
     }
 
-    public bool HaveEnoughResourceFor(BuildingDataSO building)
+    public bool HaveEnoughResourcesFor(List<ResourceGroupValuePair> costs)
     {
-        foreach (ResourceGroupValuePair cost in building.ResourceCosts)
+        foreach (ResourceGroupValuePair cost in costs)
         {
             if (GlobalResources.TryGetValue(cost.Type, out ResourceStats value))
             {

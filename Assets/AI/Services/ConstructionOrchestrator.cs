@@ -31,7 +31,7 @@ public class ConstructionOrchestrator
             return false;
         }
 
-        if (!resourceManager.HaveEnoughResourceFor(building))
+        if (!resourceManager.HaveEnoughResourcesFor(building.ResourceCosts))
         {
             task = null;
             return false;
@@ -59,7 +59,7 @@ public class ConstructionOrchestrator
     {
         if (!initialized) throw new Exception("BuildingService wasn't initialized!");
 
-        if (!resourceManager.HaveEnoughResourceFor(building))
+        if (!resourceManager.HaveEnoughResourcesFor(building.ResourceCosts))
         {
             task = null;
             return false;
