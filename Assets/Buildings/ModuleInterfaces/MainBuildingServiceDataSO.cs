@@ -7,6 +7,6 @@ public class MainBuildingServiceDataSO : BuildingServiceDataSO
 
     public override IBuildingModule CreateModule(BuildingContext buildingContext)
     {
-        return new MainBuildingModule();
+        return new MainBuildingModule(ServiceType);
     }
 }

@@ -4,15 +4,16 @@ using UnityEngine;
 public class StorageModule : IStorageModule
 {
     private readonly BuildingType type;
-    public BuildingType BuildingType => BuildingType.Storage;
+    public BuildingType BuildingType => type;
     private readonly LocalCivilizationEvents localCivEvents;
     private readonly IResourceManager resourceManager;
     private readonly float maxStorage;
 
-    public StorageModule(float MaxCapacity, BuildingContext buildingContext)
+    public StorageModule(float MaxCapacity, BuildingContext buildingContext, BuildingType type)
     {
         localCivEvents = buildingContext.LocalEvents;
         resourceManager = buildingContext.ResourceManager;
+        this.type = type;
 
         foreach (ResourceGroup group in System.Enum.GetValues(typeof(ResourceGroup)))
         {
@@ -69,7 +70,8 @@ public class StorageModule : IStorageModule
 
 public class ResourceGeneratorModule : IResourceGeneratorModule
 {
-    public BuildingType BuildingType => BuildingType.ResourceGenerator;
+    private BuildingType type;
+    public BuildingType BuildingType => type;
     private readonly LocalCivilizationEvents localCivEvents;
     private readonly IResourceManager resourceManager;
     private readonly CivilizationCombinedBonus civBonus;
@@ -92,8 +94,9 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
 
     public ResourceGeneratorModule(BuildingContext context, float neededWork, IReadOnlyList<ResourceGroupValuePair> resourceYields, float minimumTimeBetween,
         CitizenAttributeAccumulationData accumulationData, CitizenAttributeWorkModifier workModifier, float productionScale,
-        List<ResourceGroupValuePair> usageCosts)
+        List<ResourceGroupValuePair> usageCosts, BuildingType type)
     {
+        this.type = type;
         this.localCivEvents = context.LocalEvents;
         this.resourceManager = context.ResourceManager;
         this.civBonus = context.CombinedBonus;
@@ -247,7 +250,12 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
 
 public class MainBuildingModule : IBuildingModule
 {
-    public BuildingType BuildingType => BuildingType.MainBuilding;
+    private BuildingType type;
+    public BuildingType BuildingType => type;
+    public MainBuildingModule(BuildingType type)
+    {
+        this.type = type;
+    }
 
     public void Execute(CitizenEntity citizen)
     {
@@ -270,7 +278,12 @@ public class MainBuildingModule : IBuildingModule
 
 public class SettlementBuildingModule : IBuildingModule
 {
-    public BuildingType BuildingType => BuildingType.SettlementBuilding;
+    private BuildingType type;
+    public BuildingType BuildingType => type;
+    public SettlementBuildingModule(BuildingType type)
+    {
+        this.type = type;
+    }
 
     public void Execute(CitizenEntity citizen)
     {
@@ -293,12 +306,14 @@ public class SettlementBuildingModule : IBuildingModule
 
 public class ResidentialBuildingModule : IBuildingModule
 {
-    public BuildingType BuildingType => BuildingType.SettlementBuilding;
+    private BuildingType type;
+    public BuildingType BuildingType => type;
     private LocalCivilizationEvents localEvents;
     float citizenSpawnRateBonus;
 
-    public ResidentialBuildingModule(BuildingContext context, float citizenSpawnRateBonus)
+    public ResidentialBuildingModule(BuildingContext context, float citizenSpawnRateBonus, BuildingType type)
     {
+        this.type = type;
         this.localEvents = context.LocalEvents;
         this.citizenSpawnRateBonus = citizenSpawnRateBonus;
 

@@ -9,6 +9,6 @@ public class StorageServiceDataSO : BuildingServiceDataSO
 
     public override IBuildingModule CreateModule(BuildingContext buildingContext)
     {
-        return new StorageModule(maxCapacity, buildingContext);
+        return new StorageModule(maxCapacity, buildingContext, ServiceType);
     }
 }

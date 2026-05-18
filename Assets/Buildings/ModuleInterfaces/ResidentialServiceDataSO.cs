@@ -10,6 +10,6 @@ public class ResidentialServiceDataSO : BuildingServiceDataSO
 
     public override IBuildingModule CreateModule(BuildingContext buildingContext)
     {
-        return new ResidentialBuildingModule(buildingContext, citizenSpawnRateBonus);
+        return new ResidentialBuildingModule(buildingContext, citizenSpawnRateBonus, ServiceType);
     }
 }

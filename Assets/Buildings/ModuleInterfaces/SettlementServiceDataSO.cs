@@ -7,6 +7,6 @@ public class SettlementServiceDataSO : BuildingServiceDataSO
 
     public override IBuildingModule CreateModule(BuildingContext buildingContext)
     {
-        return new SettlementBuildingModule();
+        return new SettlementBuildingModule(ServiceType);
     }
 }

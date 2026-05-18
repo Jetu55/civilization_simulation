@@ -33,7 +33,8 @@ public class ResourceGenerationServiceDataSO : BuildingServiceDataSO
             ResourceYields, MinimumTimeBetween,
             accumulationDataPerSec, workModifier,
             productionScale,
-            UsageCosts
+            UsageCosts,
+            ServiceType
             );
     }
 }
