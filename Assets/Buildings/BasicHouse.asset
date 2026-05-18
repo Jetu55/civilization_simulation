@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: BasicHouse
   m_EditorClassIdentifier: 
   buildingName: Basic Housing
-  prefab: {fileID: 1649446385137853366, guid: 3a7f982dc202d9d4689a0414cd7f7f3e, type: 3}
-  services: []
+  prefab: {fileID: 1906956368934855087, guid: 3a7f982dc202d9d4689a0414cd7f7f3e, type: 3}
+  services:
+  - {fileID: 11400000, guid: 718336cfeb6eac946a5c19065ad31d35, type: 2}
   resourceCosts:
   - Type: 0
     Value: 10
@@ -25,4 +26,4 @@ MonoBehaviour:
   height: 3
   lockRadius: 1
   territoryRadius: 0
-  baseMaxBuilding: 5
+  baseMaxBuilding: 12

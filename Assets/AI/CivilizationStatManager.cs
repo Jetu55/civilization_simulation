@@ -98,10 +98,11 @@ public class CivilizationStatManager : IDisposable
         localEvents.Citizen.CitizenRemoved -= OnCitizenRemoved;
         localEvents.Citizen.CitizenAttributesChanged -= OnCitizenAttributesChanged;
     }
-
+    //Needs queries
     public float RequiredStorageCapacity => CitizenCount * baseNeeds.StorageCapacityPerCitizen;
     public int RequiredExpansion => Mathf.FloorToInt(CitizenCount / baseNeeds.CitizenPerTerritoryExpansion);
-
+    public int RequiredResidencies => Mathf.FloorToInt(CitizenCount / baseNeeds.CitizenPerHousing);
+    //Needs queries end
     public float GetAverageCarryCapacity()
     {
         return race.Stats.ResourceCapacity + race.AttributeBonusesSO.ResourceCapacityStrengthBonus * AverageStrength;

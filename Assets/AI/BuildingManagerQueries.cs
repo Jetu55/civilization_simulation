@@ -100,4 +100,11 @@ public class BuildingManagerQueries
             .OrderBy(x => Guid.NewGuid())
             .ToList();
     }
+
+    public int CurrentBuildingsCountByType(BuildingType type)
+    {
+        int count = buildings.Count(b => b.HasModule(type));
+        count += activeConstructions.Count(b => b.Value.buildingDataSO.HasBuildingType(type));
+        return count;
+    }
 }

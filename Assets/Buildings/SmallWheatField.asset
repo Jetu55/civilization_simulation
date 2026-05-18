@@ -26,4 +26,4 @@ MonoBehaviour:
   height: 3
   lockRadius: 1
   territoryRadius: 0
-  baseMaxBuilding: 2
+  baseMaxBuilding: 6

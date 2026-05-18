@@ -18,7 +18,11 @@ public class Civilization : IDisposable
     private CivilizationStatManager civStatManager;
     private CitizenResearchBonusProvider citizenResearchBonuses;
     private CivilizationResearchBonusProvider civResearchBonuses;
+    private CivilizationBuildingBonusProvider civBuildingBonusProvider;
+    private CitizenSpawnerRoutine citizenSpawner;
     private bool startWithMaxResources;
+
+    readonly List<AutoTimedAction> routineActions = new List<AutoTimedAction>();
 
     public Civilization(byte id, CitizenRaceSO citizenRaceSO, GridSystem gridSystem,
         SpatialEntityRegistry entityRegistry, float gridSize, GridEvents gridEvents,
@@ -33,10 +37,12 @@ public class Civilization : IDisposable
         //bonus providers
         citizenResearchBonuses = new CitizenResearchBonusProvider(localCivEvents);
         civResearchBonuses = new CivilizationResearchBonusProvider(localCivEvents);
+        civBuildingBonusProvider = new CivilizationBuildingBonusProvider(localCivEvents);
         //bonus providers end
         civCombinedBonus = new CivilizationCombinedBonus();
         civCombinedBonus.AddBonusProvider(citizenResearchBonuses);
         civCombinedBonus.AddBonusProvider(civResearchBonuses);
+        civCombinedBonus.AddBonusProvider(civBuildingBonusProvider);
 
         TaskManager = new TaskManager();
         ResourceManager = new ResourceManager(localCivEvents, id, startWithMaxResources, civCombinedBonus);
@@ -66,8 +72,6 @@ public class Civilization : IDisposable
             Debug.LogError("Couldnt place MainBuilding");
         }
 
-        SpawnInitialPopulation(startPos, this, initialPopulation);
-
         //TEST
         //constructionOrchestrator.TryConstruct(BuildingType.ResourceGenerator, out var rask);
 
@@ -82,7 +86,7 @@ public class Civilization : IDisposable
         ExpansionMonitor expansionMonitor = new ExpansionMonitor(civStatManager, BuildingManager.Queries, LocalEvents);
         WorkplaceMonitor workplaceMonitor = new WorkplaceMonitor(WorkplaceManager, LocalEvents);
         ResourceGenerationWorkplaceMonitor resourceGenerationWorkplaceMonitor = new ResourceGenerationWorkplaceMonitor(ResourceManager, LocalEvents);
-        MaintenanceMonitor maintenanceMonitor = new MaintenanceMonitor(BuildingManager.Queries, ResourceManager);
+        ResidencyMonitor residencyMonitor = new ResidencyMonitor(LocalEvents, BuildingManager.Queries, civStatManager);
         //monitors end
 
         Director = new CivilizationDirector(BuildingManager, LocalEvents, resourceCollectionExecutor, constructionOrchestrator, workplaceAssignerExecutor);
@@ -91,13 +95,32 @@ public class Civilization : IDisposable
         Director.AddMonitor(expansionMonitor);
         Director.AddMonitor(workplaceMonitor);
         Director.AddMonitor(resourceGenerationWorkplaceMonitor);
-        Director.AddMonitor(maintenanceMonitor);
+        Director.AddMonitor(residencyMonitor);
+
+        List<IRoutine> routines = new List<IRoutine>();
+        Vector3 citizenStartPos = new Vector3(startPos.x, 0f, startPos.y);
+        //Routines
+        citizenSpawner = new CitizenSpawnerRoutine(citizenRaceSO, civCombinedBonus, LocalEvents, citizenStartPos, id);
+
+        routines.Add(citizenSpawner);
+        routines.Add(new MaintenanceRoutine(BuildingManager.Queries, ResourceManager));
+        //Routines end
+
+        SpawnInitialPopulation(this, initialPopulation);
+
+        foreach (IRoutine routine in routines)
+        {
+            routineActions.Add(new AutoTimedAction(routine.RunRoutine, routine.RunFrequency));
+        }
     }
 
     public void UpdateCivilization()
     {
         Director.RunMonitors();
-        //resourceCollectionService.RunService();
+        for(int i = 0; i < routineActions.Count; i++)
+        {
+            routineActions[i].Run();
+        }
     }
 
     public void Dispose()
@@ -110,7 +133,7 @@ public class Civilization : IDisposable
         //workplaceManager
     }
 
-    private void SpawnInitialPopulation(Vector2Int position, Civilization civilization, float initialPopulation)
+    private void SpawnInitialPopulation(Civilization civilization, float initialPopulation)
     {
         if (civilization.Data == null)
         {
@@ -124,8 +147,7 @@ public class Civilization : IDisposable
         }
         for (int i = 0; i < initialPopulation; i++)
         {
-            Vector3 spawnPos = new Vector3(position.x + Random.Range(-25f, 25f), 0f, position.y + Random.Range(-25f, 25f));
-            CitizenEntity newCitizen = new CitizenEntity(civilization.Data.RaceSO, civCombinedBonus, LocalEvents, spawnPos, 0);
+            citizenSpawner.AddCitizen();
         }
     }
 

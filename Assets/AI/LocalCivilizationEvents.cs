@@ -35,6 +35,17 @@ public class LocalCivilizationEvents
     public void InvokeBlueprintDestroyed(BlueprintEntity blueprint) => BlueprintDestroyed?.Invoke(blueprint);
 
 
+    public GeneralEvents General = new GeneralEvents();
+    public class GeneralEvents
+    {
+        public event Action<CivilizationBonusData> BuildingBonusAdded;
+        public void InvokeBuildingBonusAdded(CivilizationBonusData bonus) => BuildingBonusAdded?.Invoke(bonus);
+
+
+        public event Action<CivilizationBonusData> BuildingBonusRemoved;
+        public void InvokeBuildingBonusRemoved(CivilizationBonusData bonus) => BuildingBonusRemoved?.Invoke(bonus);
+    }
+
     //Resource events
     public ResourceEvents Resource = new ResourceEvents();
 
@@ -100,6 +111,10 @@ public class LocalCivilizationEvents
 
         public event Action<ResourceGroup> InsufficientProduction;
         public void InvokeInsufficeintProduction(ResourceGroup resGroup) => InsufficientProduction?.Invoke(resGroup);
+
+
+        public event Action ResidencyRequired;
+        public void InvokeResidencyRequired() => ResidencyRequired?.Invoke();
     }
 
     //Citizen events

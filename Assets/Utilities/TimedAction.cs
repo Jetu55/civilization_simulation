@@ -16,6 +16,7 @@ public abstract class TimedAction
     {
         this.action = action;
         this.secondsToWaitBetweenActions = secondsToWaitBetweenActions;
+        SetTime();
     }
 
     public virtual bool Run()

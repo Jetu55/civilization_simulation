@@ -34,6 +34,7 @@ public class CivilizationDirector : IDisposable
         localEvents.Signals.ExpanderRequired += OnExpanderRequired;
         localEvents.Signals.WorkerNeededForWorkplace += OnWorkerNeededForWorkplace;
         localEvents.Signals.InsufficientProduction += OnInsufficientProduction;
+        localEvents.Signals.ResidencyRequired += OnResidencyRequired;
     }
 
     public void Dispose()
@@ -43,6 +44,7 @@ public class CivilizationDirector : IDisposable
         localEvents.Signals.ExpanderRequired -= OnExpanderRequired;
         localEvents.Signals.WorkerNeededForWorkplace -= OnWorkerNeededForWorkplace;
         localEvents.Signals.InsufficientProduction -= OnInsufficientProduction;
+        localEvents.Signals.ResidencyRequired += OnResidencyRequired;
     }
 
     public void AddMonitor(IMonitor monitor)
@@ -87,5 +89,10 @@ public class CivilizationDirector : IDisposable
             constructionOrchestrator.TryConstruct(buildingDataSO, out ICitizenTask task);
         }
         //ide majd a cooldown
+    }
+
+    private void OnResidencyRequired()
+    {
+        constructionOrchestrator.TryConstruct(BuildingType.Residential, out ICitizenTask task);
     }
 }

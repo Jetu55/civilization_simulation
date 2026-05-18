@@ -3,6 +3,7 @@ using System.Linq;
 using UnityEngine;
 public class StorageModule : IStorageModule
 {
+    private readonly BuildingType type;
     public BuildingType BuildingType => BuildingType.Storage;
     private readonly LocalCivilizationEvents localCivEvents;
     private readonly IResourceManager resourceManager;
@@ -12,6 +13,7 @@ public class StorageModule : IStorageModule
     {
         localCivEvents = buildingContext.LocalEvents;
         resourceManager = buildingContext.ResourceManager;
+
         foreach (ResourceGroup group in System.Enum.GetValues(typeof(ResourceGroup)))
         {
             localCivEvents.Resource.InvokeResourceStorageChanged(group, MaxCapacity);
@@ -301,7 +303,7 @@ public class ResidentialBuildingModule : IBuildingModule
         this.citizenSpawnRateBonus = citizenSpawnRateBonus;
 
         CivilizationBonusData civBonusData = new CivilizationBonusData(0, 0, 0, citizenSpawnRateBonus);
-        localEvents.Research.InvokeCivilizationBonusResearchCompleted(civBonusData);
+        localEvents.General.InvokeBuildingBonusAdded(civBonusData);
     }
 
     public void Execute(CitizenEntity citizen)
@@ -321,6 +323,6 @@ public class ResidentialBuildingModule : IBuildingModule
     public void OnDestroy()
     {
         CivilizationBonusData civBonusData = new CivilizationBonusData(0, 0, 0, -citizenSpawnRateBonus);
-        localEvents.Research.InvokeCivilizationBonusResearchCompleted(civBonusData);
+        localEvents.General.InvokeBuildingBonusRemoved(civBonusData);
     }
 }
