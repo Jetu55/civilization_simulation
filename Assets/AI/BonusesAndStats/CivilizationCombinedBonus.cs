@@ -23,7 +23,7 @@ public class CivilizationCombinedBonus
     }
 
     private CivilizationBonusData civChange = CivilizationBonusData.Zero;
-    private CivilizationBonusData civBonusData = new CivilizationBonusData(1, 1, 1);
+    private CivilizationBonusData civBonusData = new CivilizationBonusData(1, 1, 1, 1);
     private bool isCivilizationDirty = false;
     public CivilizationBonusData CivBonusData
     {

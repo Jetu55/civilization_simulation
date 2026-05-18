@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   serviceType: 4
   maxWorkplace: 3
-  useageCosts:
+  usageCosts:
   - Type: 0
     Value: 2
   neededWork: 100
@@ -22,7 +22,7 @@ MonoBehaviour:
   - Type: 3
     Value: 50
   minimumTimeBetween: 0
-  accumulationData:
+  accumulationDataPerSec:
     StrengthAccumulation: 0
     AgilityAccumulation: 0
     IntelligenceAccumulation: 0

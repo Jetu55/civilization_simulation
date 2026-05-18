@@ -288,3 +288,39 @@ public class SettlementBuildingModule : IBuildingModule
     {
     }
 }
+
+public class ResidentialBuildingModule : IBuildingModule
+{
+    public BuildingType BuildingType => BuildingType.SettlementBuilding;
+    private LocalCivilizationEvents localEvents;
+    float citizenSpawnRateBonus;
+
+    public ResidentialBuildingModule(BuildingContext context, float citizenSpawnRateBonus)
+    {
+        this.localEvents = context.LocalEvents;
+        this.citizenSpawnRateBonus = citizenSpawnRateBonus;
+
+        CivilizationBonusData civBonusData = new CivilizationBonusData(0, 0, 0, citizenSpawnRateBonus);
+        localEvents.Research.InvokeCivilizationBonusResearchCompleted(civBonusData);
+    }
+
+    public void Execute(CitizenEntity citizen)
+    {
+    }
+
+    public int GetCurrentWorkplacePriority()
+    {
+        return 0;
+    }
+
+    public override string ToString()
+    {
+        return $"ResidentialBuildingModule: Increases the number of citizens spawned {citizenSpawnRateBonus*100}% (additive) ";
+    }
+
+    public void OnDestroy()
+    {
+        CivilizationBonusData civBonusData = new CivilizationBonusData(0, 0, 0, -citizenSpawnRateBonus);
+        localEvents.Research.InvokeCivilizationBonusResearchCompleted(civBonusData);
+    }
+}

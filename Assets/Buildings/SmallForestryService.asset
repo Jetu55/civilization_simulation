@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   serviceType: 4
   maxWorkplace: 4
-  useageCosts: []
+  usageCosts: []
   neededWork: 100
   resourceYields:
   - Type: 0
     Value: 30
   minimumTimeBetween: 0
-  accumulationData:
-    StrengthAccumulation: 1
+  accumulationDataPerSec:
+    StrengthAccumulation: 0
     AgilityAccumulation: 0
     IntelligenceAccumulation: 0
   workModifier:

@@ -29,5 +29,5 @@ MonoBehaviour:
     resourceGatherSpeedMultiplier: 1
     constructionSpeed: 5
     maxHunger: 20
-    hungerRatePerMinute: 100
+    hungerRatePerMinute: 1
     dmgPerMinForStarving: 33

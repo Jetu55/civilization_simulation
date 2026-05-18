@@ -15,7 +15,7 @@ MonoBehaviour:
   buildingName: Small Forestry
   prefab: {fileID: 8336223382860387199, guid: f8119a51a9e6e7c4c9e02c6f3fbaadc4, type: 3}
   services:
-  - {fileID: 0}
+  - {fileID: 11400000, guid: 1f3a34a22f910d142af683b704d9839a, type: 2}
   resourceCosts:
   - Type: 0
     Value: 25
@@ -24,8 +24,8 @@ MonoBehaviour:
   maintenanceCosts:
   - Type: 2
     Value: 2
-  width: 6
-  height: 6
+  width: 1
+  height: 1
   lockRadius: 1
   territoryRadius: 0
   baseMaxBuilding: 2
