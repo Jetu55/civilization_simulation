@@ -1,6 +1,7 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
-using System;
 
 public class ResourceEntity : IGridEntity
 {
@@ -45,5 +46,19 @@ public class ResourceEntity : IGridEntity
     override public string ToString()
     {
         return $"{ResourceData.ResourceName} - {CurrentAmount} left";
+    }
+
+    public string DisplayName => "Resource Entity";
+    public Dictionary<string, string> GetUIStats()
+    {
+        Dictionary<string, string> stats = new Dictionary<string, string>();
+        stats.Add("Resource Name: ", ResourceData.ResourceGroup.ToString());
+
+        stats.Add("Position: ", Position.ToString());
+
+        stats.Add("Remaining Resources: ", CurrentAmount.ToString());
+        stats.Add("Amount per Gather: ", ResourceData.AmountPerGather.ToString());
+
+        return stats;
     }
 }

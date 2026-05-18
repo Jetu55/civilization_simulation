@@ -104,4 +104,23 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
         }
         return desc;
     }
+
+    //UI TEST
+
+    public string DisplayName => "Building Entity";
+    public Dictionary<string, string> GetUIStats()
+    {
+        Dictionary<string, string> stats = new Dictionary<string, string>();
+        stats.Add("Building Name: ", BuildingData.BuildingName);
+
+        stats.Add("OwnerID: ", OwnerID.ToString());
+        stats.Add("Position: ", Position.ToString());
+
+        foreach(var kvp in modules)
+        {
+            stats.Add(kvp.Key.ToString(), kvp.Value.ToString());
+        }
+
+        return stats;
+    }
 }

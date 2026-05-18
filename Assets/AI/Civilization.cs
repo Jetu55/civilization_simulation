@@ -98,7 +98,7 @@ public class Civilization : IDisposable
         Director.AddMonitor(residencyMonitor);
 
         List<IRoutine> routines = new List<IRoutine>();
-        Vector3 citizenStartPos = new Vector3(startPos.x, 0f, startPos.y);
+        Vector3 citizenStartPos = new Vector3(startPos.x+0.5f, 0f, startPos.y-0.5f);
         //Routines
         citizenSpawner = new CitizenSpawnerRoutine(citizenRaceSO, civCombinedBonus, LocalEvents, citizenStartPos, id);
 

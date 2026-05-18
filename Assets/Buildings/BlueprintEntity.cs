@@ -1,9 +1,10 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BlueprintEntity : IGridEntity, ILockGrid
 {
-    public BuildingDataSO buildingDataSO;
+    public BuildingDataSO BuildingDataSO;
 
     public bool IsWalkable => false;
     public int Width { get; private set; }
@@ -14,8 +15,8 @@ public class BlueprintEntity : IGridEntity, ILockGrid
 
     public bool IsValid => !IsCompleted;
     public bool IsCompleted => currentWork >= requiredWork;
-    public int TerritoryRadius => buildingDataSO.TerritoryRadius;
-    public bool IsTerritoryExpander => buildingDataSO.IsTerritoryExpander;
+    public int TerritoryRadius => BuildingDataSO.TerritoryRadius;
+    public bool IsTerritoryExpander => BuildingDataSO.IsTerritoryExpander;
 
     private float requiredWork;
     private float currentWork;
@@ -24,7 +25,7 @@ public class BlueprintEntity : IGridEntity, ILockGrid
 
     public BlueprintEntity(BuildingDataSO buildingDataSO, Vector2Int position, Action<BlueprintEntity> InvokeBlueprintCompleted)
     {
-        this.buildingDataSO = buildingDataSO;
+        this.BuildingDataSO = buildingDataSO;
         Position = position;
         Width = buildingDataSO.Width;
         Height = buildingDataSO.Height;
@@ -44,10 +45,24 @@ public class BlueprintEntity : IGridEntity, ILockGrid
 
         if (currentWork >= requiredWork)
         {
-            Debug.Log($"Blueprint of {buildingDataSO.BuildingName} completed!");
+            Debug.Log($"Blueprint of {BuildingDataSO.BuildingName} completed!");
             InvokeBlueprintCompleted?.Invoke(this);
         }
     }
 
-    public override string ToString() => $"Blueprint of {buildingDataSO.BuildingName}: ({currentWork}/{requiredWork})";
+    public override string ToString() => $"Blueprint of {BuildingDataSO.BuildingName}: ({currentWork}/{requiredWork})";
+
+    //UI TEST
+
+    public string DisplayName => "Blueprint Entity";
+    public Dictionary<string, string> GetUIStats()
+    {
+        Dictionary<string, string> stats = new Dictionary<string, string>();
+        stats.Add("Building Name: ", BuildingDataSO.BuildingName);
+        stats.Add("RequiredWork: ", requiredWork.ToString());
+        stats.Add("CurrentWork: ", currentWork.ToString());
+        stats.Add("Position: ", Position.ToString());
+
+        return stats;
+    }
 }

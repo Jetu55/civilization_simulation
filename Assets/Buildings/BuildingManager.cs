@@ -155,7 +155,7 @@ public class BuildingManager : IDisposable
             if (result != TaskResult.Success)
             {
                 Debug.LogError("Ez nem error, csak jelzés, hogy volt olyan épület aminek Failed lett a ConstructionQueue-ja");
-                UpdateBuildingLimits(blueprint.buildingDataSO, 0, 0, -1);
+                UpdateBuildingLimits(blueprint.BuildingDataSO, 0, 0, -1);
                 gridSystem.RemoveBlueprint(blueprint);
             }
             activeConstructions.Remove(task);
@@ -226,7 +226,7 @@ public class BuildingManager : IDisposable
     private void OnBlueprintCompleted(BlueprintEntity blueprintEntity)
     {
         gridSystem.RemoveBlueprint(blueprintEntity);
-        FinalizeBuilding(blueprintEntity.buildingDataSO, blueprintEntity.Position);
+        FinalizeBuilding(blueprintEntity.BuildingDataSO, blueprintEntity.Position);
     }
 
     public void TestRemoveBuilding()
