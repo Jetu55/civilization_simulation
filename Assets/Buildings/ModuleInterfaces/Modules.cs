@@ -111,6 +111,10 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
         {
             localCivEvents.Resource.InvokeResourceProductionChanged(resource.Type, resource.Value / productionScale);
         }
+        foreach (var resource in usageCosts)
+        {
+            localCivEvents.Resource.InvokeResourceConsumptionChanged(resource.Type, resource.Value / productionScale);
+        }
     }
 
     public void Execute(CitizenEntity citizen)
@@ -165,7 +169,11 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
 
     public void PayUsageCost()
     {
-        if (paidUsageCost || usageCosts.Count == 0) return;
+        if (paidUsageCost || usageCosts.Count == 0 || usageCosts == null)
+        {
+            paidUsageCost = true;
+            return;
+        }
         if (resourceManager.TryRemoveResources(usageCosts))
         {
             //Debug.LogError("Most vont le használati pénzt");
@@ -226,7 +234,12 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
 
     public override string ToString()
     {
-        return $"FarmModule -> ResourceYields: {resourceYields.Sum(kvp => kvp.Value)},  NeededWork: {neededWork}, MinimumTimeBetween: {minimumTimeBetween} ";
+        string resources = "";
+        foreach (var resource in resourceYields)
+        {
+            resources += resource.String();
+        }
+        return $"ResourceGenerationModule -> ResourceYields: {resources},  NeededWork/CurrentWork: {neededWork}/{currentWork}, MinimumTimeBetween: {minimumTimeBetween} ";
     }
 }
 

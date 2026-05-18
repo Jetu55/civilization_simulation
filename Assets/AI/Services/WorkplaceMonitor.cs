@@ -31,6 +31,7 @@ public class WorkplaceMonitor : IMonitor
                 continue;
             }
             int priority = module.GetCurrentWorkplacePriority();
+            //Debug.LogWarning($"{kvp.Key.Item1.BuildingData.BuildingName}, priority : {priority}");
             if (!kvp.Value.IsFull && priority > 0)
             {
                 actionNeeded.Add(kvp.Key);

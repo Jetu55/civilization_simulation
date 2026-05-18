@@ -83,7 +83,7 @@ public class WorkAtBuildingTask : ICitizenTask
         {
             if (firstStart) InitFirstStart();
             module.Execute(citizen);
-            if (Time.realtimeSinceStartup > finishTime)
+            if (Time.time > finishTime)
             {
                 EndTask(TaskResult.Success);
                 return;

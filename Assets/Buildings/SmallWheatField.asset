@@ -19,6 +19,9 @@ MonoBehaviour:
   resourceCosts:
   - Type: 0
     Value: 10
+  maintenanceCosts:
+  - Type: 0
+    Value: 2
   width: 3
   height: 3
   lockRadius: 1
