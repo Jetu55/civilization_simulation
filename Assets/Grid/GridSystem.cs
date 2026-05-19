@@ -283,7 +283,7 @@ public class GridSystem : IDisposable
     public GridNodeData GetNode(Vector2Int pos) => GetNode(pos.x, pos.y);
 
     //UI Test
-    public bool TryGetUI(int x, int z, out IUIDisplay ui)
+    public bool TryGetUI(int x, int z, out IUIDisplayCollection ui)
     {
         GridNodeData node = GetNode(x, z);
         if(node.GridEntityID != -1)

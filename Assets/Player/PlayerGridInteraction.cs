@@ -28,7 +28,7 @@ public class PlayerGridInteraction
         {
             selectionHighlight.transform.position = new Vector3((int)hit.point.x * gridSize, 0.05f, (int)hit.point.z * gridSize);
             logger.Log(gridSystem.ToString((int)(hit.point.x * gridSize), (int)(hit.point.z * gridSize)));
-            if(gridSystem.TryGetUI((int)(hit.point.x * gridSize), (int)(hit.point.z * gridSize), out IUIDisplay ui))
+            if(gridSystem.TryGetUI((int)(hit.point.x * gridSize), (int)(hit.point.z * gridSize), out IUIDisplayCollection ui))
             {
                 selectionUIController.ShowEntityInfo(ui);
             }

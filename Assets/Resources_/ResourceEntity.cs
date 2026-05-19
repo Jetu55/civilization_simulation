@@ -48,6 +48,17 @@ public class ResourceEntity : IGridEntity
         return $"{ResourceData.ResourceName} - {CurrentAmount} left";
     }
 
+    //UI TEST
+
+    public string CollectionDisplayName => "Resource Entity Collection";
+
+    public List<IUIDisplay> GetUICollection()
+    {
+        List<IUIDisplay> list = new List<IUIDisplay>();
+        list.Add(this);
+        return list;
+    }
+
     public string DisplayName => "Resource Entity";
     public Dictionary<string, string> GetUIStats()
     {

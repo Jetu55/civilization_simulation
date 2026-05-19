@@ -54,6 +54,15 @@ public class BlueprintEntity : IGridEntity, ILockGrid
 
     //UI TEST
 
+    public string CollectionDisplayName => "Blueprint Entity Collection";
+
+    public List<IUIDisplay> GetUICollection()
+    {
+        List<IUIDisplay> list = new List<IUIDisplay>();
+        list.Add(this);
+        return list;
+    }
+
     public string DisplayName => "Blueprint Entity";
     public Dictionary<string, string> GetUIStats()
     {

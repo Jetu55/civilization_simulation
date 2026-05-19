@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
@@ -107,6 +109,21 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
 
     //UI TEST
 
+    public string CollectionDisplayName => "Building Entity Collection";
+
+    public List<IUIDisplay> GetUICollection()
+    {
+        List<IUIDisplay> list = new List<IUIDisplay>();
+        list.Add(this);
+
+        for(int i = 0; i < modules.Count;i++)
+        {
+            list.Add(modules.ElementAt(i).Value);
+        }
+
+        return list;
+    }
+
     public string DisplayName => "Building Entity";
     public Dictionary<string, string> GetUIStats()
     {
@@ -116,10 +133,11 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
         stats.Add("OwnerID: ", OwnerID.ToString());
         stats.Add("Position: ", Position.ToString());
 
-        foreach(var kvp in modules)
-        {
-            stats.Add(kvp.Key.ToString(), kvp.Value.ToString());
-        }
+        //foreach(var kvp in modules)
+        //{
+        //    stats.Add(kvp.Value.DisplayName, "");
+        //    stats.AddRange(kvp.Value.GetUIStats());
+        //}
 
         return stats;
     }

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-public interface IBuildingModule : IExecutableEntity
+public interface IBuildingModule : IExecutableEntity, IUIDisplay
 {
     BuildingType BuildingType { get; }
     public string ToString();

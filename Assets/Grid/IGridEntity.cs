@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public interface IGridEntity : IExecutableEntity, IUIDisplay
+public interface IGridEntity : IExecutableEntity, IUIDisplay, IUIDisplayCollection
 {
     public bool IsWalkable { get; }
     public int Width { get; }
@@ -27,6 +27,12 @@ public interface ILockGrid
 public interface IExecutableEntity
 {
     public void Execute(CitizenEntity citizen);
+}
+
+public interface IUIDisplayCollection
+{
+    string CollectionDisplayName { get; }
+    List<IUIDisplay> GetUICollection();
 }
 
 public interface IUIDisplay
