@@ -15,5 +15,8 @@ MonoBehaviour:
   cameraSpeed: 100
   maxFov: 100
   minFov: 3
-  fovSpeed: 150
+  maxY: 250
+  minY: 20
+  fovSpeed: 200
+  ySpeed: 500
   defaultFov: 60

@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="SelectionPanel" style="flex-grow: 1; background-color: rgba(0, 0, 0, 0.39); width: 380px; height: 100%; position: absolute; right: 0; padding-top: 12px; padding-right: 12px; padding-bottom: 12px; padding-left: 12px; -unity-text-align: upper-left;">
+        <ui:Label tabindex="-1" text="Label" parse-escape-sequences="true" display-tooltip-when-elided="true" name="TitleLabel" style="font-size: 20px; -unity-font-style: bold;" />
+        <ui:ScrollView scroll-deceleration-rate="0,135" elasticity="0,1" name="StatsScrollView" />
+        <ui:Button text="Close" parse-escape-sequences="true" display-tooltip-when-elided="true" name="CloseButton" style="bottom: 0; position: relative; justify-content: flex-start;" />
+    </ui:VisualElement>
+</ui:UXML>

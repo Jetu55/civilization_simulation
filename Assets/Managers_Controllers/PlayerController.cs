@@ -13,6 +13,7 @@ public class PlayerController : MonoBehaviour
     CameraMover camMover;
     WorldController worldController;
     Transform selectionHighlight;
+    [SerializeField] SelectionUIController selectionUIController;
 
     ILogger logger;
 
@@ -28,7 +29,7 @@ public class PlayerController : MonoBehaviour
         selectionHighlight = Instantiate(selectionHighlightPrefab);
         selectionHighlight.localScale *= worldController.GridSize;
 
-        playerInteraction = new PlayerGridInteraction(worldController.GridSystem, logger, worldController.GridSize, selectionHighlight);
+        playerInteraction = new PlayerGridInteraction(worldController.GridSystem, logger, worldController.GridSize, selectionHighlight, selectionUIController);
 
         camMover = new CameraMover(logger, Camera.main, settings);
 

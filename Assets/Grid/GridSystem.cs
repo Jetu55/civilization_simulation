@@ -282,6 +282,22 @@ public class GridSystem : IDisposable
 
     public GridNodeData GetNode(Vector2Int pos) => GetNode(pos.x, pos.y);
 
+    //UI Test
+    public bool TryGetUI(int x, int z, out IUIDisplay ui)
+    {
+        GridNodeData node = GetNode(x, z);
+        if(node.GridEntityID != -1)
+        {
+            if (entities.TryGetValue(node.GridEntityID, out IGridEntity entity))
+            {
+                ui = entity;
+                return true;
+            }
+        }
+        ui = null;
+        return false;
+    }
+
     public bool IsGridWalkable(int x, int z) => grids[x + z * Width].IsWalkable;
 
     public bool IsGridWalkable(Vector2Int pos) => IsGridWalkable(pos.x, pos.y);
