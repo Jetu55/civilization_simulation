@@ -63,16 +63,16 @@ public class ResourceCollectionExecutor
                 switch(storageLevel)
                 {
                     case StorageLevel.LT10:
-                        priority = 34;
+                        priority = Priorities.RCP_LT10;
                         break;
                     case StorageLevel.LT20:
-                        priority = 21;
+                        priority = Priorities.RCP_LT20;
                         break;
                     case StorageLevel.LT30:
-                        priority = 8;
+                        priority = Priorities.RCP_LT30;
                         break;
                     case StorageLevel.LT40:
-                        priority = 3;
+                        priority = Priorities.RCP_LT40;
                         break;
                 }
 

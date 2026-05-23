@@ -89,13 +89,13 @@ public class BuildingManager : IDisposable
         foreach (ResourceEntity blockingResource in blockingResources)
         {
             //Debug.LogError($"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr");
-            constructionTasks.Add(new GatherResourceTask(ResourceGroup.Wood, 20, blockingResource));
+            constructionTasks.Add(new GatherResourceTask(ResourceGroup.Wood, Priorities.ConstrPrior, blockingResource));
         }
 
         //Task az épület megépítésére
         constructionTasks.Add(new ConstructTask(1, blueprintEntity));
 
-        SequentialSharedTask constructionQueue = new SequentialSharedTask(20, constructionTasks);
+        SequentialSharedTask constructionQueue = new SequentialSharedTask(Priorities.ConstrPrior, constructionTasks);
 
         FinalizeConstructionTask(constructionQueue, blueprintEntity);
 

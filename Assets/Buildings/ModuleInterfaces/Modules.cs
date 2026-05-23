@@ -219,27 +219,27 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
         switch (worstStorageLevel)
         {
             case StorageLevel.LT10:
-                return 35;
+                return Priorities.RGP_LT10;
             case StorageLevel.LT20:
-                return 22;
+                return Priorities.RGP_LT20;
             case StorageLevel.LT30:
-                return 18;
+                return Priorities.RGP_LT30;
             case StorageLevel.LT40:
-                return 14;
+                return Priorities.RGP_LT40;
             case StorageLevel.LT50:
-                return 11;
+                return Priorities.RGP_LT50;
             case StorageLevel.LT60:
-                return 9;
+                return Priorities.RGP_LT60;
             case StorageLevel.LT70:
-                return 7;
+                return Priorities.RGP_LT70;
             case StorageLevel.LT80:
-                return 5;
+                return Priorities.RGP_LT80;
             case StorageLevel.LT90:
-                return 3;
+                return Priorities.RGP_LT90;
             case StorageLevel.LT100:
-                return 1;
+                return Priorities.RGP_LT100;
             case StorageLevel.Max:
-                return 0;
+                return Priorities.RGP_Max;
             default:
                 return 0;
         }
