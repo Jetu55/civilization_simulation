@@ -21,7 +21,7 @@ public abstract class TimedAction
 
     public virtual bool Run()
     {
-        if (Time.realtimeSinceStartup < endTime) return false;
+        if (Time.time < endTime) return false;
 
         SetTime();
         action();
@@ -40,7 +40,7 @@ public abstract class TimedAction
 
     protected virtual void SetTime()
     {
-        startTime = Time.realtimeSinceStartup;
+        startTime = Time.time;
         float randomizedTime = Random.Range(minRandomMultiplier, maxRandomMultiplier) * secondsToWaitBetweenActions;
         endTime = startTime + randomizedTime;
     }
