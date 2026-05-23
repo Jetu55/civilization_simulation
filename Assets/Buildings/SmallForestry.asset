@@ -24,8 +24,8 @@ MonoBehaviour:
   maintenanceCosts:
   - Type: 2
     Value: 2
-  width: 1
-  height: 1
+  width: 6
+  height: 6
   lockRadius: 1
   territoryRadius: 0
   baseMaxBuilding: 6

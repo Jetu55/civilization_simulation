@@ -40,47 +40,51 @@ public class SelectionUIController : MonoBehaviour
 
         foreach(var uiItem in entity.GetUICollection())
         {
-            VisualElement panel = new VisualElement();
-            panel.style.paddingBottom = 8;
-            panel.style.paddingTop = 8;
-            panel.style.paddingLeft = 8;
-            panel.style.paddingRight = 8;
-            panel.style.backgroundColor = new StyleColor(new Color32(0, 0, 0, 200));
-
-            panel.style.borderTopWidth = 2;
-            panel.style.borderBottomWidth = 2;
-            panel.style.borderLeftWidth = 2;
-            panel.style.borderRightWidth = 2;
-
-            panel.style.borderTopLeftRadius = 8;
-            panel.style.borderTopRightRadius = 8;
-            panel.style.borderBottomLeftRadius = 8;
-            panel.style.borderBottomRightRadius = 8;
-
-            panel.style.borderTopColor = Color.white;
-            panel.style.borderBottomColor = Color.white;
-            panel.style.borderLeftColor = Color.white;
-            panel.style.borderRightColor = Color.white;
-
-            panel.style.marginBottom = 8;
             Dictionary<string, string> stats = uiItem.GetUIStats();
-            foreach (var stat in stats)
+            
+            if(stats != null)
             {
-                VisualElement row = new VisualElement();
-                row.style.flexDirection = FlexDirection.Row;
-                row.style.justifyContent = Justify.SpaceBetween;
+                VisualElement panel = new VisualElement();
+                panel.style.paddingBottom = 8;
+                panel.style.paddingTop = 8;
+                panel.style.paddingLeft = 8;
+                panel.style.paddingRight = 8;
+                panel.style.backgroundColor = new StyleColor(new Color32(0, 0, 0, 200));
 
-                Label keyLabel = new Label(stat.Key + ":");
+                panel.style.borderTopWidth = 2;
+                panel.style.borderBottomWidth = 2;
+                panel.style.borderLeftWidth = 2;
+                panel.style.borderRightWidth = 2;
 
-                Label valueLabel = new Label(stat.Value);
+                panel.style.borderTopLeftRadius = 8;
+                panel.style.borderTopRightRadius = 8;
+                panel.style.borderBottomLeftRadius = 8;
+                panel.style.borderBottomRightRadius = 8;
 
-                row.Add(keyLabel);
-                row.Add(valueLabel);
-                panel.Add(row);
+                panel.style.borderTopColor = Color.white;
+                panel.style.borderBottomColor = Color.white;
+                panel.style.borderLeftColor = Color.white;
+                panel.style.borderRightColor = Color.white;
+
+                panel.style.marginBottom = 8;
+                foreach (var stat in stats)
+                {
+                    VisualElement row = new VisualElement();
+                    row.style.flexDirection = FlexDirection.Row;
+                    row.style.justifyContent = Justify.SpaceBetween;
+
+                    Label keyLabel = new Label(stat.Key + ":");
+
+                    Label valueLabel = new Label(stat.Value);
+
+                    row.Add(keyLabel);
+                    row.Add(valueLabel);
+                    panel.Add(row);
+                }
+                Label text = new Label(uiItem.DisplayName);
+                statsScrollView.Add(text);
+                statsScrollView.Add(panel);
             }
-            Label text = new Label(uiItem.DisplayName);
-            statsScrollView.Add(text);
-            statsScrollView.Add(panel);
         }
     }
 

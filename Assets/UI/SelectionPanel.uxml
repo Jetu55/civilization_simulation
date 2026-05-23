@@ -1,4 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/buttonBaseStyle.uss?fileID=7433441132597879392&amp;guid=30b837e10bd725342a8d61c1970bd383&amp;type=3#buttonBaseStyle" />
     <ui:VisualElement name="SelectionPanel" style="flex-grow: 1; background-color: rgba(0, 0, 0, 0); width: 380px; height: 100%; position: absolute; right: 0; padding-top: 12px; padding-right: 12px; padding-bottom: 12px; padding-left: 12px; -unity-text-align: upper-left; color: rgb(255, 255, 255); top: -2px;">
         <ui:Label tabindex="-1" text="Label" parse-escape-sequences="true" display-tooltip-when-elided="true" name="TitleLabel" style="font-size: 20px; -unity-font-style: bold;" />
         <ui:ScrollView scroll-deceleration-rate="0,135" elasticity="0,1" name="StatsScrollView" />

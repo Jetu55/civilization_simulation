@@ -29,8 +29,9 @@ public class PlayerActions : MonoBehaviour
             camMover.Right();
         }
         float wheelInput = Input.mouseScrollDelta.y;
-        camMover.Zoom(wheelInput, Time.deltaTime);
-        camMover.Move(Time.deltaTime);
+        float unscaledDeltaTime = Time.unscaledDeltaTime;
+        camMover.Zoom(wheelInput, unscaledDeltaTime);
+        camMover.Move(unscaledDeltaTime);
     }
 
     public void Init(PlayerGridInteraction playerInteraction, CameraMover camMover)

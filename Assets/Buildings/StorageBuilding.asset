@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: StorageBuilding
   m_EditorClassIdentifier: 
   buildingName: StorageBuilding
-  prefab: {fileID: 3960019597042338175, guid: e9242b22aa5aa164bb1200aa61a18405, type: 3}
+  prefab: {fileID: 491194702976392717, guid: adb1510bbc49c464aa334a8965c02037, type: 3}
   services:
   - {fileID: 11400000, guid: 6a824fdd1b2ef874a86d3a81dca8a1d3, type: 2}
   resourceCosts:
@@ -22,8 +22,8 @@ MonoBehaviour:
   - Type: 2
     Value: 15
   maintenanceCosts: []
-  width: 2
-  height: 2
+  width: 4
+  height: 3
   lockRadius: 1
   territoryRadius: 0
   baseMaxBuilding: 12

@@ -76,6 +76,10 @@ public class StorageModule : IStorageModule
         Dictionary<string, string> dict = new Dictionary<string, string>();
         dict.Add("Storage Capacity: ", maxStorage.ToString());
         dict.Add("CurrentPriority: ", GetCurrentWorkplacePriority().ToString());
+        foreach(ResourceGroup group in System.Enum.GetValues(typeof(ResourceGroup)))
+        {
+            dict.Add(group.ToString(), resourceManager.GetStorageLevel(group).ToString());
+        }
         return dict;
     }
 }
