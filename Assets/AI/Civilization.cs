@@ -65,8 +65,8 @@ public class Civilization : IDisposable
         LocalEvents = localCivEvents;
 
         //TEST START POS
-        int x = Random.Range(70, 730);
-        int y = Random.Range(70, 730);
+        int x = Random.Range(50, 950);
+        int y = Random.Range(50, 950);
         Vector2Int startPos = new Vector2Int(x, y);
 
         //

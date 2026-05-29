@@ -57,7 +57,7 @@ public class CitizenStats
 
     //HP
     private float hp;
-    private float baseMaxHP;
+    private readonly float baseMaxHP;
     private float maxHP;
 
     public CitizenStats(CitizenBaseStats baseStats, CitizenAttributeBonusesSO citizenAttributeBonusesSO)

@@ -477,7 +477,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   overlayMesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
-  overlayMaterial: {fileID: 2100000, guid: f1d085ff13b452748bc31442952df5c6, type: 2}
+  overlayMaterial: {fileID: 2100000, guid: 4c8acf4a99a084146a2ba681444f97a5, type: 2}
   heightOffset: 0.05
 --- !u!4 &275857657
 Transform:
@@ -1732,8 +1732,8 @@ MonoBehaviour:
   chunkHolder: {fileID: 1839879664}
   resourceVisualizer: {fileID: 275857653}
   heightMap: {fileID: 2800000, guid: 8ee621bbbda212340a50fd9421445722, type: 3}
-  worldWidth: 800
-  worldHeight: 800
+  worldWidth: 1000
+  worldHeight: 1000
   chunkSize: 100
   gridSize: 1
   useHeightMap: 0
@@ -1811,7 +1811,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ae9ed3a721892764dbf921f690240bad, type: 2}
   - {fileID: 11400000, guid: 256468f6f909b9f4a982a545bd5df434, type: 2}
   - {fileID: 11400000, guid: c68fdff4a19bec7499070a21cf277a3c, type: 2}
-  civilizationCount: 1
+  civilizationCount: 100
   civBaseNeedsSO: {fileID: 11400000, guid: 94e07cf78326dce4998d6d292039520e, type: 2}
   startWithMaxResources: 1
 --- !u!1 &1823688464

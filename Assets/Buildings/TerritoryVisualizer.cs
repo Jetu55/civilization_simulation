@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class TerritoryVisualizer : MonoBehaviour
@@ -10,6 +11,8 @@ public class TerritoryVisualizer : MonoBehaviour
     [SerializeField] private Mesh overlayMesh; // Egy sima 1x1-es lapos Quad (felfelé nézve)
     [SerializeField] private Material overlayMaterial; // Instanced-kompatibilis, félig átlátszó (Transparent) Material!
     [SerializeField] private float heightOffset = 0.05f; // Milyen magasan lebegjen a talaj felett, hogy ne villogjon (Z-fighting)
+
+    private static readonly int BaseColorID = Shader.PropertyToID("_BaseColor");
 
     // Frakciók cella-mátrixai
     private Dictionary<byte, List<Matrix4x4>> factionBorderCells = new Dictionary<byte, List<Matrix4x4>>();
@@ -31,8 +34,7 @@ public class TerritoryVisualizer : MonoBehaviour
             factionBorderCells[civID] = new List<Matrix4x4>();
 
             MaterialPropertyBlock block = new MaterialPropertyBlock();
-            // A "_BaseColor" URP/HDRP esetén, standard shader esetén "_Color"
-            block.SetColor("_BaseColor", Color.blue);
+            block.SetColor(BaseColorID, civColor);
             factionBlocks[civID] = block;
         }
 
@@ -108,31 +110,38 @@ public class TerritoryVisualizer : MonoBehaviour
         factionBorderCells[civID].Add(matrix);
     }
 
+    PerformanceDebug perf = new PerformanceDebug(500);
+    private readonly Matrix4x4[] batchBuffer = new Matrix4x4[1023];
+
     private void Update()
     {
-        if (overlayMesh == null || overlayMaterial == null) return;
-
+        perf.Start();
         // Renderelés GPU Instancinggal
         foreach (var kvp in factionBorderCells)
         {
-            byte civID = kvp.Key;
             List<Matrix4x4> matrices = kvp.Value;
 
             if (matrices.Count == 0) continue;
+            byte civID = kvp.Key;
+            MaterialPropertyBlock block = factionBlocks[civID];
 
             for (int i = 0; i < matrices.Count; i += 1023)
             {
                 int count = Mathf.Min(1023, matrices.Count - i);
-                List<Matrix4x4> batch = matrices.GetRange(i, count);
+                matrices.CopyTo(i, batchBuffer, 0, count);
 
                 Graphics.DrawMeshInstanced(
                     overlayMesh,
                     0,
                     overlayMaterial,
-                    batch,
-                    factionBlocks[civID] // Itt adjuk át az átlátszó civilizációs színt!
+                    batchBuffer,
+                    count,
+                    block,
+                    UnityEngine.Rendering.ShadowCastingMode.Off,
+                    false
                 );
             }
         }
+        perf.End();
     }
 }
