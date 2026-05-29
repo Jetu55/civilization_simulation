@@ -9,7 +9,7 @@ public class ResourceManager : IDisposable, IResourceManager
 
     public class ResourceStats
     {
-        private CivilizationCombinedBonus bonus;
+        private readonly CivilizationCombinedBonus bonus;
 
         public float Stored; //currently in storage
 
@@ -35,8 +35,8 @@ public class ResourceManager : IDisposable, IResourceManager
         }
     }
 
-    private LocalCivilizationEvents localCivEvents;
-    private byte id;
+    private readonly LocalCivilizationEvents localCivEvents;
+    private readonly byte id;
 
     public ResourceManager(LocalCivilizationEvents civEvents, byte Id, bool startWithMaxResources, CivilizationCombinedBonus bonus)
     {
@@ -89,6 +89,15 @@ public class ResourceManager : IDisposable, IResourceManager
         int level = Mathf.FloorToInt(percent * 10f);
 
         return (StorageLevel)level;
+    }
+    public float GetCurrentResourceNumber(ResourceGroup resGroup)
+    {
+        return GlobalResources[resGroup].Stored;
+    }
+
+    public float GetCurrentMaxStorage(ResourceGroup resGroup)
+    {
+        return GlobalResources[(resGroup)].MaxStorage;
     }
 
     public float AddResource(ResourceGroup resGroup, float amount)

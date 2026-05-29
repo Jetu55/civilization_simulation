@@ -6,6 +6,6 @@ public interface IMonitor
 
 public interface IRoutine
 {
-    void RunRoutine();
-    float RunFrequency { get; }
+    public void RunRoutine();
+    public float RunFrequency { get; }
 }

@@ -2,12 +2,14 @@ using System.Collections.Generic;
 using System;
 using UnityEngine;
 using System.Linq;
+using Random = UnityEngine.Random;
 
 public class CitizenEntity : IStoreMerged
 {
     const float STRENGTH_ACCUMULATION_TO_LEVEL_UP = 10f;
     const float AGILITY_ACCUMULATION_TO_LEVEL_UP = 10f;
     const float INTELLIGENCE_ACCUMULATION_TO_LEVEL_UP = 10f;
+    const float TARGET_POSITION_RANDOMIZATION = 0.3f;
 
     private readonly CitizenStats stats;
     private readonly CivilizationCombinedBonus civCombinedBonuses;
@@ -119,7 +121,9 @@ public class CitizenEntity : IStoreMerged
             if (HasActivePath)
             {
                 Vector3 v = Path[CurrentPathIndex];
-                TargetWorldPosition = new Vector3(v.x + 0.5f, 0, v.z + 0.5f);
+                float x = Random.Range(-TARGET_POSITION_RANDOMIZATION, TARGET_POSITION_RANDOMIZATION);
+                float z = Random.Range(-TARGET_POSITION_RANDOMIZATION, TARGET_POSITION_RANDOMIZATION);
+                TargetWorldPosition = new Vector3(v.x + 0.5f + x, 0, v.z + 0.5f + z);
             }
             else
             {

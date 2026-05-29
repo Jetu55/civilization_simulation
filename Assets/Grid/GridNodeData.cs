@@ -1,9 +1,9 @@
 public struct GridNodeData
 {
+    public int GridEntityID;
     public byte BiomeIndex;
     public byte OwnerID;
     private byte walkableFlagAndLocks; //How many entites are currendly locking this grid, if = 0 this grid is buildable
-    public int GridEntityID;
     public byte TerritoryInfluence;
 
     public bool IsWalkable

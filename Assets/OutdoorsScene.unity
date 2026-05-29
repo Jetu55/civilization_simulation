@@ -1732,8 +1732,8 @@ MonoBehaviour:
   chunkHolder: {fileID: 1839879664}
   resourceVisualizer: {fileID: 275857653}
   heightMap: {fileID: 2800000, guid: 8ee621bbbda212340a50fd9421445722, type: 3}
-  worldWidth: 1000
-  worldHeight: 1000
+  worldWidth: 800
+  worldHeight: 800
   chunkSize: 100
   gridSize: 1
   useHeightMap: 0
@@ -1801,7 +1801,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   race: {fileID: 11400000, guid: aaf1060b52dc8054db205eabe4dccb79, type: 2}
-  initialPopulation: 10
+  initialPopulation: 1
   buildingVisualizer: {fileID: 275857655}
   territoryVisualizer: {fileID: 275857656}
   defaultBuildingsList:

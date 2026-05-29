@@ -73,7 +73,7 @@ public class SelectionUIController : MonoBehaviour
                     row.style.flexDirection = FlexDirection.Row;
                     row.style.justifyContent = Justify.SpaceBetween;
 
-                    Label keyLabel = new Label(stat.Key + ":");
+                    Label keyLabel = new Label(stat.Key + "");
 
                     Label valueLabel = new Label(stat.Value);
 

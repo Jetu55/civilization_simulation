@@ -78,7 +78,7 @@ public class StorageModule : IStorageModule
         dict.Add("CurrentPriority: ", GetCurrentWorkplacePriority().ToString());
         foreach(ResourceGroup group in System.Enum.GetValues(typeof(ResourceGroup)))
         {
-            dict.Add(group.ToString(), resourceManager.GetStorageLevel(group).ToString());
+            dict.Add(group.ToString() + ": ", resourceManager.GetCurrentResourceNumber(group).ToString()+"/"+resourceManager.GetCurrentMaxStorage(group).ToString());
         }
         return dict;
     }

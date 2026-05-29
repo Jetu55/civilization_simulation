@@ -54,7 +54,7 @@ public class Civilization : IDisposable
 
         civStatManager = new CivilizationStatManager(baseNeedsSO, localCivEvents, citizens, citizenRaceSO);
 
-        CivilizationContext _civContext = new CivilizationContext(Color.red, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager, ResourceManager, logger, civCombinedBonus, BuildingManager.Queries);
+        CivilizationContext _civContext = new CivilizationContext(Color.yellow, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager, ResourceManager, logger, civCombinedBonus, BuildingManager.Queries);
         
         Data = new CivilizationData(Color.red, id, citizenRaceSO);
         CitizenManager = new CitizenManager(_civContext, citizens);
@@ -64,10 +64,17 @@ public class Civilization : IDisposable
 
         LocalEvents = localCivEvents;
 
-        Vector2Int startPos = new Vector2Int(80 + (id-1) * 45, 80 + (id-1) * 45);
+        //TEST START POS
+        int x = Random.Range(70, 730);
+        int y = Random.Range(70, 730);
+        Vector2Int startPos = new Vector2Int(x, y);
+
+        //
+        //Vector2Int startPos = new Vector2Int(80 + (id-1) * 45, 80 + (id-1) * 45);
+
         //Vector2Int startPos = new Vector2Int(Random.Range(50, gridSystem.Width - 50), Random.Range(50, gridSystem.Height - 50));
         //Buildings.PlaceBuilding(BuildingType.MainBuilding, startPos);
-        if(!BuildingManager.ForcePlaceBuilding(BuildingType.MainBuilding, startPos))
+        if (!BuildingManager.ForcePlaceBuilding(BuildingType.MainBuilding, startPos))
         {
             Debug.LogError("Couldnt place MainBuilding");
         }

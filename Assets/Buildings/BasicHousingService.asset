@@ -15,4 +15,4 @@ MonoBehaviour:
   serviceType: 5
   maxWorkplace: 0
   usageCosts: []
-  citizenSpawnRateBonus: 1
+  citizenSpawnRateBonus: 0.2

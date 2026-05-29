@@ -55,7 +55,8 @@ public class BuildingVisualizer : MonoBehaviour
 
     //Debug territory drawer
     private void DrawSimpleTerritory(BuildingEntity building, GameObject buildingGO)
-    {
+    {   
+        /*
         int radius = building.BuildingData.TerritoryRadius;
 
         Vector3 center = new Vector3(building.Position.x * gridSize + building.Width * gridSize / 2, 0.01f, building.Position.y * gridSize + building.Height * gridSize / 2);
@@ -74,5 +75,6 @@ public class BuildingVisualizer : MonoBehaviour
 
         territoryGO.GetComponent<Renderer>().material = material;
         Destroy(territoryGO.GetComponent<Collider>());
+        */
     }
 }
