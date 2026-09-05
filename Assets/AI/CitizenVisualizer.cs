@@ -5,6 +5,12 @@ using UnityEngine;
 public class CitizenVisualizer : MonoBehaviour
 {
     [Inject] CivilizationManager civilizationManager;
+    [Inject] GameEvents gameEvents;
+
+    void Awake()
+    {
+        gameEvents.CameraHeightChanged += OnCameraHeightChanged;
+    }
 
     private class DynamicRenderGroup
     {
@@ -68,6 +74,7 @@ public class CitizenVisualizer : MonoBehaviour
 
     private void Update()
     {
+        if (camPos == CameraPosition.FAR) return;
         if (civilizationManager == null) return;
 
         foreach (var group in renderGroups.Values)
@@ -106,5 +113,10 @@ public class CitizenVisualizer : MonoBehaviour
         {
             group.Draw();
         }
+    }
+    CameraPosition camPos;
+    void OnCameraHeightChanged(CameraPosition cameraPosition)
+    {
+        camPos = cameraPosition;
     }
 }

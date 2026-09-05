@@ -12,11 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d6ea13e327e13d49a0994017d9d3b76, type: 3}
   m_Name: ControlsSettings
   m_EditorClassIdentifier: 
-  cameraSpeed: 100
-  maxFov: 100
-  minFov: 3
-  maxY: 250
-  minY: 20
-  fovSpeed: 200
-  ySpeed: 500
-  defaultFov: 60
+  cameraSpeed: 750
+  maxHeight: 500
+  minHeight: 20
+  defaultHeight: 100
+  zoomSpeed: 1250

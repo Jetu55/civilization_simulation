@@ -10,4 +10,7 @@ public class GameEvents
 
     public event Action<bool> DayNightChanged;
     public void InvokeDayNightChanged(bool isDay) => DayNightChanged?.Invoke(isDay);
+
+    public event Action<CameraPosition> CameraHeightChanged;
+    public void InvokeCameraPositionChanged(CameraPosition camPos) => CameraHeightChanged?.Invoke(camPos);
 }

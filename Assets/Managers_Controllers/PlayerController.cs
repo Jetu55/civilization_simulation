@@ -16,12 +16,14 @@ public class PlayerController : MonoBehaviour
     [SerializeField] SelectionUIController selectionUIController;
 
     [Inject] ILogger logger;
+    [Inject] GameEvents gameEvents;
 
     //Called by GameManager in Awake
     public void Init(WorldController worldController, ControlsSettings settings) //Basically awake
     {
         if (worldController == null) throw new ArgumentNullException(nameof(PlayerController.worldController));
         if (settings == null) throw new ArgumentNullException(nameof(settings));
+        if(gameEvents == null) throw new ArgumentNullException(nameof(gameEvents));
         this.worldController = worldController;
 
         selectionHighlight = Instantiate(selectionHighlightPrefab);
@@ -29,7 +31,7 @@ public class PlayerController : MonoBehaviour
 
         playerInteraction = new PlayerGridInteraction(worldController.GridSystem, logger, worldController.GridSize, selectionHighlight, selectionUIController);
 
-        camMover = new CameraMover(logger, Camera.main, settings);
+        camMover = new CameraMover(Camera.main, settings, gameEvents, worldController.GridSystem.Width, worldController.GridSystem.Height);
 
         playerActions.Init(playerInteraction, camMover);
     }

@@ -3,7 +3,8 @@ using UnityEngine;
 
 public class ResourceVisualizer : MonoBehaviour
 {
-    private GridEvents gridEvents;
+    [Inject] GridEvents gridEvents;
+    [Inject] GameEvents gameEvents;
     private float gridSize;
     private int chunkSize;
     private int chunksCountX;
@@ -13,6 +14,8 @@ public class ResourceVisualizer : MonoBehaviour
 
     private readonly Dictionary<IGridEntity, EntityVisualData> entityVisualMapping = new Dictionary<IGridEntity, EntityVisualData>();
 
+    CameraPosition camPos;
+
     private struct EntityVisualData
     {
         public int ChunkX;
@@ -21,9 +24,8 @@ public class ResourceVisualizer : MonoBehaviour
         public int Index;
     }
 
-    public void Init(GridEvents gridEvents, int worldWidth, int worldHeight, int chunkSize, float gridSize)
+    public void Init(int worldWidth, int worldHeight, int chunkSize, float gridSize)
     {
-        this.gridEvents = gridEvents;
         this.gridSize = gridSize;
         this.chunkSize = chunkSize;
 
@@ -50,8 +52,9 @@ public class ResourceVisualizer : MonoBehaviour
             }
         }
 
-        this.gridEvents.OnEntityAdded += HandleEntityAdded;
-        this.gridEvents.OnEntityRemoved += HandleEntityRemoved;
+        gridEvents.OnEntityAdded += HandleEntityAdded;
+        gridEvents.OnEntityRemoved += HandleEntityRemoved;
+        gameEvents.CameraHeightChanged += OnCameraHeightChanged;
     }
 
     private void HandleEntityAdded(IGridEntity entity)
@@ -106,6 +109,7 @@ public class ResourceVisualizer : MonoBehaviour
     private void Update()
     {
         if (chunks == null) return;
+        if (camPos == CameraPosition.FAR) return;
 
         for (int x = 0; x < chunksCountX; x++)
         {
@@ -136,4 +140,6 @@ public class ResourceVisualizer : MonoBehaviour
         }
         entityVisualMapping.Clear();
     }
+
+    void OnCameraHeightChanged(CameraPosition cameraPosition) => camPos = cameraPosition;
 }

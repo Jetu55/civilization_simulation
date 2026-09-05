@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using System;
+using Unity.Profiling;
 
 public class CivilizationManager : MonoBehaviour
 {
@@ -77,14 +78,24 @@ public class CivilizationManager : MonoBehaviour
         //civEvents.OnSettlementFounded -= OnSettlementFounded;
     }
 
+    static readonly ProfilerMarker CitizenMarker = new ProfilerMarker("CitizenManager.Update ----");
+
+    static readonly ProfilerMarker CivilizationMarker = new ProfilerMarker("CivilizationManager.Update ----");
+
     // Update is called once per frame
     void Update()
     {
         for (int i = 0; i < civilizations.Count; i++)
         {
             //call faction.Update
-            civilizations[i].CitizenManager.UpdateCitizens();
-            civilizations[i].UpdateCivilization();
+            using(CitizenMarker.Auto()) civilizations[i].CitizenManager.UpdateCitizens();
+
+            using (CivilizationMarker.Auto()) civilizations[i].UpdateCivilization();
+
+            //if(i % 3 == Time.frameCount % 3)
+            //{
+
+            //}
             //if (Time.frameCount % 1000 == 0) civilization.Buildings.TestRemoveBuilding();
         }
     }

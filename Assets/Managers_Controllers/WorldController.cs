@@ -29,7 +29,7 @@ public class WorldController : MonoBehaviour
     public void Init()
     {
         GridSystem = new GridSystem(worldWidth, worldHeight, gridEvents, GridSize, logger, biomeList);
-        resourceVisualizer.Init(gridEvents, worldWidth, worldHeight, chunkSize, GridSize);
+        resourceVisualizer.Init(worldWidth, worldHeight, chunkSize, GridSize);
     }
     void OnDestroy()
     {
