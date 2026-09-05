@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c9be2bb91906cf43a9e994a65b3c89d, type: 3}
+  m_Name: SettlementBuilding
+  m_EditorClassIdentifier: 
+  buildingName: SettlementBuilding
+  prefab: {fileID: 5692314052035736766, guid: 201554cdc66714f4389cee36bc159628, type: 3}
+  services:
+  - {fileID: 11400000, guid: b5cc1fa628d2be748b6aa074a63b7ddf, type: 2}
+  resourceCosts:
+  - Type: 0
+    Value: 40
+  - Type: 2
+    Value: 10
+  maintenanceCosts: []
+  width: 5
+  height: 5
+  lockRadius: 1
+  territoryRadius: 14
+  baseMaxBuilding: 4

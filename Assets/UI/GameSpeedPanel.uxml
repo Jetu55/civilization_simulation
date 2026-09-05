@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/buttonBaseStyle.uss?fileID=7433441132597879392&amp;guid=30b837e10bd725342a8d61c1970bd383&amp;type=3#buttonBaseStyle" />
+    <ui:VisualElement name="GameSpeedPanel" style="flex-grow: 1; align-self: auto; left: 0; opacity: 1; width: auto; height: auto; bottom: 0; -unity-background-image-tint-color: rgba(233, 43, 43, 0.88); position: absolute; flex-direction: row;">
+        <ui:Button text="1x" parse-escape-sequences="true" display-tooltip-when-elided="true" name="1xSpeedBtn" class="baseButton" style="font-size: 14px; margin-top: 4px; margin-right: 0; margin-bottom: 4px; margin-left: 4px; padding-top: 12px; padding-right: 12px; padding-bottom: 12px; padding-left: 12px;" />
+        <ui:Button text="2x" parse-escape-sequences="true" display-tooltip-when-elided="true" name="2xSpeedBtn" class="baseButton" style="font-size: 14px; margin-top: 4px; margin-right: 0; margin-bottom: 4px; margin-left: 4px; padding-top: 12px; padding-right: 12px; padding-bottom: 12px; padding-left: 12px;" />
+        <ui:Button text="3x" parse-escape-sequences="true" display-tooltip-when-elided="true" name="3xSpeedBtn" class="baseButton" style="font-size: 14px; margin-top: 4px; margin-right: 0; margin-bottom: 4px; margin-left: 4px; padding-top: 12px; padding-right: 12px; padding-bottom: 12px; padding-left: 12px;" />
+    </ui:VisualElement>
+</ui:UXML>

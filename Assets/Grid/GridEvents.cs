@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 public class GridEvents
 {
@@ -21,5 +22,12 @@ public class GridEvents
     public void InvokeEntityRemoved(IGridEntity entity)
     {
         OnEntityRemoved?.Invoke(entity);
+    }
+
+
+    public event Action<IGridEntity> OnRemoveEntity;
+    public void InvokeRemoveEntity(IGridEntity entity)
+    {
+        OnRemoveEntity?.Invoke(entity);
     }
 }

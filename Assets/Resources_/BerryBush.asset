@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23ad8a4865a249c43babdd8345672834, type: 3}
+  m_Name: BerryBush
+  m_EditorClassIdentifier: 
+  prefabVariations:
+  - {fileID: 2214689328164063780, guid: 7313f12500407044895da48eccccfeed, type: 3}
+  resourceName: Berry Bush
+  resourceGroup: 3
+  amountPerGather: 2
+  minAmount: 20
+  maxAmount: 50

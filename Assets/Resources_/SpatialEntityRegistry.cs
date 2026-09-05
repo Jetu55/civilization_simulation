@@ -7,9 +7,8 @@ public class SpatialEntityRegistry : IDisposable
 {
     private const int SECTOR_SIZE = 50;
 
-    //Todo kibővíteni majd az épületekkel.
-
-    private Dictionary<Vector2Int, Dictionary<ResourceGroup, HashSet<ResourceEntity>>> registry;
+    private Dictionary<Vector2Int, Dictionary<ResourceGroup, HashSet<ResourceEntity>>> resourceRegistry;
+    private Dictionary<Vector2Int, Dictionary<BuildingType, HashSet<BuildingEntity>>> buildingRegistry;
     private GridEvents gridEvents;
     public void Dispose()
     {
@@ -20,7 +19,8 @@ public class SpatialEntityRegistry : IDisposable
     public SpatialEntityRegistry(GridEvents gridEvents)
     {
         if (gridEvents == null) throw new ArgumentNullException(nameof(gridEvents));
-        registry = new Dictionary<Vector2Int, Dictionary<ResourceGroup, HashSet<ResourceEntity>>>();
+        resourceRegistry = new Dictionary<Vector2Int, Dictionary<ResourceGroup, HashSet<ResourceEntity>>>();
+        buildingRegistry = new Dictionary<Vector2Int, Dictionary<BuildingType, HashSet<BuildingEntity>>>();
 
         this.gridEvents = gridEvents;
         gridEvents.OnEntityAdded += OnEntityAdded;
@@ -29,19 +29,37 @@ public class SpatialEntityRegistry : IDisposable
 
     private void OnEntityAdded(IGridEntity entity)
     {
-        if(entity is ResourceEntity resource)
+        if (entity is ResourceEntity resource)
         {
             ResourceGroup group = resource.ResourceData.ResourceGroup;
             Vector2Int sector = GetSector(resource.Position);
-            if (!registry.ContainsKey(sector))
+            if (!resourceRegistry.ContainsKey(sector))
             {
-                registry[sector] = new Dictionary<ResourceGroup, HashSet<ResourceEntity>>();
+                resourceRegistry[sector] = new Dictionary<ResourceGroup, HashSet<ResourceEntity>>();
             }
-            if (!registry[sector].ContainsKey(group))
+            if (!resourceRegistry[sector].ContainsKey(group))
             {
-                registry[sector][group] = new HashSet<ResourceEntity>();
+                resourceRegistry[sector][group] = new HashSet<ResourceEntity>();
             }
-            registry[sector][group].Add(resource);
+            resourceRegistry[sector][group].Add(resource);
+        }
+        else if (entity is BuildingEntity building)
+        {
+            Debug.Log("Building ID: " + building.OwnerID);
+            Vector2Int sector = GetSector(building.Position);
+            if(!buildingRegistry.ContainsKey(sector))
+            {
+                buildingRegistry[sector] = new Dictionary<BuildingType, HashSet<BuildingEntity>>();
+            }
+
+            foreach (BuildingType interfaceType in building.ModuleTypes)
+            {
+                if (!buildingRegistry[sector].ContainsKey(interfaceType))
+                {
+                    buildingRegistry[sector][interfaceType] = new HashSet<BuildingEntity>();
+                }
+                buildingRegistry[sector][interfaceType].Add(building);
+            }
         }
     }
 
@@ -52,9 +70,21 @@ public class SpatialEntityRegistry : IDisposable
             ResourceGroup group = resource.ResourceData.ResourceGroup;
             Vector2Int sector = GetSector(resource.Position);
 
-            if (registry.ContainsKey(sector) && registry[sector].ContainsKey(group))
+            if (resourceRegistry.ContainsKey(sector) && resourceRegistry[sector].ContainsKey(group))
             {
-                registry[sector][group].Remove(resource);
+                resourceRegistry[sector][group].Remove(resource);
+            }
+        }
+        else if (entity is BuildingEntity building)
+        {
+            Vector2Int sector = GetSector(building.Position);
+
+            foreach (BuildingType interfaceType in building.ModuleTypes)
+            {
+                if (buildingRegistry.ContainsKey(sector) && buildingRegistry[sector].ContainsKey(interfaceType))
+                {
+                    buildingRegistry[sector][interfaceType].Remove(building);
+                }
             }
         }
     }
@@ -67,9 +97,18 @@ public class SpatialEntityRegistry : IDisposable
 
     private IEnumerable<ResourceEntity> GetResourcesInSector(Vector2Int sector, ResourceGroup group)
     {
-        if (registry.ContainsKey(sector) && registry[sector].ContainsKey(group))
+        if (resourceRegistry.ContainsKey(sector) && resourceRegistry[sector].ContainsKey(group))
         {
-            return registry[sector][group];
+            return resourceRegistry[sector][group];
+        }
+        return null;
+    }
+
+    private IEnumerable<BuildingEntity> GetBuildingsInSector(Vector2Int sector, BuildingType type)
+    {
+        if (buildingRegistry.ContainsKey(sector) && buildingRegistry[sector].ContainsKey(type))
+        {
+            return buildingRegistry[sector][type];
         }
         return null;
     }
@@ -81,31 +120,74 @@ public class SpatialEntityRegistry : IDisposable
     /// <param name="group">Which resource group </param>
     /// <param name="iterationRadius">Iteration width and height, 0 is only the center, 1 is the 3x3 squares border, 2 is the 5x5 squares border...</param>
     /// <returns>The resources in the first sector that contains any from the resource group or null if no resources were found</returns>
-    public IEnumerable<ResourceEntity> GetResources(Vector2Int gridWorldPos, ResourceGroup group, int iterationRadius)
+    public IEnumerable<T> GetEntities<T>(Vector2Int gridWorldPos, int iterationRadius, Func<Vector2Int, IEnumerable<T>> GetFromSector) where T : class, IGridEntity
     {
         Vector2Int centerSector = GetSector(gridWorldPos);
-        if (iterationRadius == 0) return GetResourcesInSector(centerSector, group);
-        IEnumerable<ResourceEntity> list = null;
+        IEnumerable<T> list = null;
+
+        if (iterationRadius == 0)
+        {
+            list = GetFromSector(centerSector);
+            if (list != null)
+            {
+                foreach (T entity in list)
+                {
+                    yield return entity;
+                }
+            }
+            yield break;
+        }
+
         for (int x = -iterationRadius; x <= iterationRadius; x++)
         {
-            list = GetResourcesInSector(new Vector2Int(centerSector.x + x, centerSector.y + iterationRadius), group);
-            if (list != null && list.Any()) return list;
-            list = GetResourcesInSector(new Vector2Int(centerSector.x + x, centerSector.y - iterationRadius), group);
-            if (list != null && list.Any()) return list;
+            list = GetFromSector(new Vector2Int(centerSector.x + x, centerSector.y + iterationRadius));
+            if (list != null)
+            {
+                foreach (T entity in list)
+                {
+                    yield return entity;
+                }
+            }
+            list = GetFromSector(new Vector2Int(centerSector.x + x, centerSector.y - iterationRadius));
+            if (list != null)
+            {
+                foreach (T entity in list)
+                {
+                    yield return entity;
+                }
+            }
         }
+
         for (int y = -iterationRadius + 1; y <= iterationRadius - 1; y++)
         {
-            list = GetResourcesInSector(new Vector2Int(centerSector.x - iterationRadius, centerSector.y + y), group);
-            if (list != null && list.Any()) return list;
-            list = GetResourcesInSector(new Vector2Int(centerSector.x + iterationRadius, centerSector.y + y), group);
-            if (list != null && list.Any()) return list;
+            list = GetFromSector(new Vector2Int(centerSector.x - iterationRadius, centerSector.y + y));
+            if (list != null)
+            {
+                foreach (T entity in list)
+                {
+                    yield return entity;
+                }
+            }
+            list = GetFromSector(new Vector2Int(centerSector.x + iterationRadius, centerSector.y + y));
+            if (list != null)
+            {
+                foreach (T entity in list)
+                {
+                    yield return entity;
+                }
+            }
         }
-        return null;
     }
 
     public IEnumerable<ResourceEntity> GetResources(Vector3 worldPos, ResourceGroup group, int iterationRadius)
     {
         Vector2Int gridWorldPosition = new Vector2Int((int)worldPos.x, (int)worldPos.z);
-        return GetResources(gridWorldPosition, group, iterationRadius);
+        return GetEntities(gridWorldPosition, iterationRadius, sector => GetResourcesInSector(sector, group));
+    }
+
+    public IEnumerable<BuildingEntity> GetBuildings(Vector3 worldPos, BuildingType type, int iterationRadius)
+    {
+        Vector2Int gridWorldPosition = new Vector2Int((int)worldPos.x, (int)worldPos.z);
+        return GetEntities(gridWorldPosition, iterationRadius, sector => GetBuildingsInSector(sector, type));
     }
 }

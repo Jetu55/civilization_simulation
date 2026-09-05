@@ -1,25 +1,44 @@
 using UnityEngine;
 
-public class GameManager : MonoBehaviour
+public class GameManager : MonoBehaviour, IDIInitializer
 {
-    ILogger logger;
+    [Inject] ILogger logger;
     [Header("Controller References")]
-    [SerializeField] WorldController worldController;
-    [SerializeField] PlayerController playerController;
-    [SerializeField] CivilizationAIController civilizationController;
-    [SerializeField] CitizenVisualizer citizenVisualizer;
+    [Inject] WorldController worldController;
+    [Inject] PlayerController playerController;
+    [Inject] CivilizationManager civilizationManager;
+    //[Inject] CitizenVisualizer citizenVisualizer;
+    [Inject] BuildingVisualizer buildingVisualizer;
 
     [Header("References")]
-    [SerializeField] ControlsSettings settings;
+    [SerializeField] GameSettings gameSettings;
+    [SerializeField] Transform civParentHolder;
+    [SerializeField] DayNightCycle dayNightCycle;
+
+    GridEvents gridEvents = new GridEvents();
+    GameEvents gameEvents = new GameEvents();
+
+    public object[] InitializeDI()
+    {
+        return new object[]
+        {
+            gridEvents,
+            gameEvents,
+            new Logger(),
+        };
+    }
 
     void Awake()
     {
-        GridEvents gridEvents = new GridEvents();
         SpatialEntityRegistry registry = new SpatialEntityRegistry(gridEvents);
-        logger = new Logger();
-        worldController.Init(logger, gridEvents);
-        playerController.Init(logger, worldController, settings);
-        civilizationController.Init(worldController.GridSystem, registry, worldController.GridSize, gridEvents);
-        citizenVisualizer.Init(civilizationController);
+
+        worldController.Init();
+        playerController.Init(worldController, gameSettings.ControlsSettings);
+        dayNightCycle.Init(gameSettings.VisualSettings, gameEvents);
+
+        IPathFinding pathFinding = new GreedyPathFinding(worldController.GridSystem);
+
+        buildingVisualizer.Init(worldController.GridSize);
+        civilizationManager.Init(worldController.GridSystem, worldController.GridSize, registry, pathFinding, civParentHolder);
     }
 }

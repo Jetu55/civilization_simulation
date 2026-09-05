@@ -1,18 +1,18 @@
 using UnityEngine;
 
 
-[CreateAssetMenu(fileName = "Settings", menuName = "Settings/Settings")]
+[CreateAssetMenu(fileName = "ControlSettings", menuName = "Settings/ControlSettings")]
 public class ControlsSettings : ScriptableObject
 {
     [SerializeField] float cameraSpeed;
-    [SerializeField] float maxFov;
-    [SerializeField] float minFov;
-    [SerializeField] float fovSpeed;
-    [SerializeField] float defaultFov;
+    [SerializeField] float maxHeight;
+    [SerializeField] float minHeight;
+    [SerializeField] float defaultHeight;
+    [SerializeField] float zoomSpeed;
 
     public float CameraSpeed => cameraSpeed;
-    public float MaxFov => maxFov;
-    public float MinFov => minFov;
-    public float FovSpeed => fovSpeed;
-    public float DefaultFov => defaultFov;
+    public float MaxHeight => maxHeight;
+    public float MinHeight => minHeight;
+    public float DefaultHeight => defaultHeight;
+    public float ZoomSpeed => zoomSpeed;
 }

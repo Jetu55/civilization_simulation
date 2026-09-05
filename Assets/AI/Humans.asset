@@ -13,6 +13,21 @@ MonoBehaviour:
   m_Name: Humans
   m_EditorClassIdentifier: 
   raceName: Human
-  baseMovementSpeed: 10
+  baseNeedsSO: {fileID: 11400000, guid: 94e07cf78326dce4998d6d292039520e, type: 2}
+  attributeBonusesSO: {fileID: 11400000, guid: def720efd12bf6842bf5cff48a5f193b, type: 2}
   prefabVariations:
   - {fileID: 7312721926943274743, guid: 174aedade3a91e74e9c85b3ce33390c3, type: 3}
+  - {fileID: 8704189309862478513, guid: 409dc21eeec81f149ac42f68fd471442, type: 3}
+  - {fileID: 8877868133545792533, guid: b81bf766896a0ed4bafb3fdd1efe8d9b, type: 3}
+  stats:
+    maxHP: 100
+    moveSpeed: 12
+    strength: 0
+    agility: 0
+    intelligence: 0
+    resourceCapacity: 5
+    resourceGatherSpeedMultiplier: 1
+    constructionSpeed: 5
+    maxHunger: 20
+    hungerRatePerMinute: 10
+    dmgPerMinForStarving: 33

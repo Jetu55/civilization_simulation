@@ -29,6 +29,7 @@ public class PerformanceDebug
         if (iterations >= collectionSamples)
         {
             Debug.Log($"Average time for iteration to complete: {(totalTime/iterations)}s");
+            Debug.Log($"Complete time for iteration to complete: {totalTime}");
             finished = true;
             return true;
         }

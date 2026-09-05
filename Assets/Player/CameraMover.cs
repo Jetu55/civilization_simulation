@@ -3,47 +3,64 @@ using System;
 
 public class CameraMover
 {
+    readonly GameEvents gameEvents;
     readonly Camera cam;
-    readonly ILogger logger;
+    readonly Transform camTransform;
     readonly ControlsSettings settings;
+    readonly float worldWidth;
+    readonly float worldHeight;
+
+    Vector3 camPos;
 
     Vector3 movementDir;
 
-    float camSpeedFovMultiplier;
+    float camSpeedHeightMultiplier;
 
-    float _fov;
-    float FOV 
+    float _height;
+    float Height
     {
-        get => _fov;
-        set 
+        get => _height;
+        set
         {
-            _fov = Mathf.Clamp(value, settings.MinFov, settings.MaxFov);
-            cam.fieldOfView = _fov;
-            camSpeedFovMultiplier = Mathf.Sqrt(_fov);
+            if(_height != value)
+            {
+                _height = Mathf.Clamp(value, settings.MinHeight, settings.MaxHeight);
+                camSpeedHeightMultiplier = Mathf.InverseLerp(settings.MinHeight, settings.MaxHeight, _height) * 0.8f + 0.2f;
+                CalcCamPos();
+            }
         }
     }
 
-    public CameraMover(ILogger logger, Camera camera, ControlsSettings settings)
+    public CameraMover(Camera camera, ControlsSettings settings, GameEvents gameEvents, float worldWidth, float worldHeight)
     {
-        if(logger == null) throw new ArgumentNullException(nameof(logger));
-        if (camera == null) throw new ArgumentNullException(nameof(camera));
-        if (settings == null) throw new ArgumentNullException(nameof(settings));
+        cam = camera != null ? camera : throw new ArgumentNullException(nameof(camera));
+        this.settings = settings != null ? settings : throw new ArgumentNullException(nameof(settings));
+        this.gameEvents = gameEvents ?? throw new ArgumentNullException(nameof(gameEvents));
 
-        this.logger = logger;
-        this.cam = camera;
-        this.settings = settings;
-        FOV = settings.DefaultFov;
+        camTransform = camera.transform;
+        camTransform.position = new Vector3(0.1f, 0.1f, 0.1f);
+
+        this.worldWidth = worldWidth;
+        this.worldHeight = worldHeight;
+
+        Height = settings.DefaultHeight;
+
+        camPos = camTransform.position;
+        camPos.y = Height;
+        camTransform.position = camPos;
     }
 
     public void Zoom(float input, float deltaTime)
     {
         if(input < 0)
         {
-            FOV -= settings.FovSpeed * deltaTime;
+            float movement = -deltaTime * settings.ZoomSpeed;
+            Height += movement;
         }
         else if (input > 0)
         {
-            FOV += settings.FovSpeed * deltaTime;
+            float movement = deltaTime * settings.ZoomSpeed;
+            Height += movement;
         }
     }
 
@@ -58,7 +75,32 @@ public class CameraMover
     public void Move(float deltaTime)
     {
         if (movementDir == Vector3.zero) return;
-        cam.transform.position += settings.CameraSpeed * camSpeedFovMultiplier * deltaTime * movementDir.normalized;
+        camPos += settings.CameraSpeed * camSpeedHeightMultiplier * deltaTime * movementDir.normalized;
+        CalcCamPos();
         movementDir = Vector3.zero;
+    }
+
+    void CalcCamPos()
+    {
+        camPos.x = Mathf.Clamp(camPos.x, 0, worldWidth);
+        camPos.z = Mathf.Clamp(camPos.z, 0, worldHeight);
+
+        float x = camPos.x;
+        float y = Height;
+        float z = camPos.z - Height;
+
+        camTransform.position = new Vector3(x, y, z);
+        if (Height < 50)
+        {
+            gameEvents.InvokeCameraPositionChanged(CameraPosition.CLOSE);
+        }
+        else if (Height < 300)
+        {
+            gameEvents.InvokeCameraPositionChanged(CameraPosition.MEDIUM);
+        }
+        else
+        {
+            gameEvents.InvokeCameraPositionChanged(CameraPosition.FAR);
+        }
     }
 }

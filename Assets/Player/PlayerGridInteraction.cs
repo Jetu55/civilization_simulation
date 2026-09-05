@@ -7,8 +7,9 @@ public class PlayerGridInteraction
     ILogger logger;
     float gridSize;
     Transform selectionHighlight;
+    SelectionUIController selectionUIController;
 
-    public PlayerGridInteraction(GridSystem gridSystem, ILogger logger, float gridSize, Transform selectionHighlight)
+    public PlayerGridInteraction(GridSystem gridSystem, ILogger logger, float gridSize, Transform selectionHighlight, SelectionUIController selectionUIController)
     {
         if (gridSystem == null) throw new ArgumentNullException(nameof(gridSystem));
         if (logger == null) throw new ArgumentNullException(nameof(logger));
@@ -17,6 +18,7 @@ public class PlayerGridInteraction
         this.logger = logger;
         this.gridSize = gridSize;
         this.selectionHighlight = selectionHighlight;
+        this.selectionUIController = selectionUIController;
     }
 
     public void HandleClick()
@@ -25,6 +27,11 @@ public class PlayerGridInteraction
         if (Physics.Raycast(ray, out RaycastHit hit))
         {
             selectionHighlight.transform.position = new Vector3((int)hit.point.x * gridSize, 0.05f, (int)hit.point.z * gridSize);
+            logger.Log(gridSystem.ToString((int)(hit.point.x * gridSize), (int)(hit.point.z * gridSize)));
+            if(gridSystem.TryGetUI((int)(hit.point.x * gridSize), (int)(hit.point.z * gridSize), out IUIDisplayCollection ui))
+            {
+                selectionUIController.ShowEntityInfo(ui);
+            }
         }
     }
 

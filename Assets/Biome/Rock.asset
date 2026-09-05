@@ -17,4 +17,4 @@ MonoBehaviour:
   spawnableResources:
   - Resource: {fileID: 11400000, guid: 27e0086597f67a048a3b238cea788c35, type: 2}
     Weight: 1
-  resourceSpawnChance: 0.01
+  resourceSpawnChance: 0.5

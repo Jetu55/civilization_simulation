@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c9be2bb91906cf43a9e994a65b3c89d, type: 3}
+  m_Name: SmallForestry
+  m_EditorClassIdentifier: 
+  buildingName: Small Forestry
+  prefab: {fileID: 7370598883387395645, guid: f8119a51a9e6e7c4c9e02c6f3fbaadc4, type: 3}
+  services:
+  - {fileID: 11400000, guid: 1f3a34a22f910d142af683b704d9839a, type: 2}
+  resourceCosts:
+  - Type: 0
+    Value: 25
+  - Type: 2
+    Value: 20
+  maintenanceCosts:
+  - Type: 2
+    Value: 2
+  width: 6
+  height: 6
+  lockRadius: 1
+  territoryRadius: 0
+  baseMaxBuilding: 6

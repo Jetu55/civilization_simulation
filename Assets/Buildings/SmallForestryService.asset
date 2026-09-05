@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: becee2982a13d9f4495f7793066dedcb, type: 3}
+  m_Name: SmallForestryService
+  m_EditorClassIdentifier: 
+  serviceType: 4
+  maxWorkplace: 4
+  usageCosts: []
+  neededWork: 100
+  resourceYields:
+  - Type: 0
+    Value: 30
+  minimumTimeBetween: 0
+  accumulationDataPerSec:
+    StrengthAccumulation: 0
+    AgilityAccumulation: 0
+    IntelligenceAccumulation: 0
+  workModifier:
+    StrengthMultiplier: 0.7
+    AgilityMultiplier: 0.2
+    IntelligenceMultiplier: 0.1

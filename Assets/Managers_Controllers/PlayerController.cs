@@ -7,30 +7,31 @@ public class PlayerController : MonoBehaviour
     [SerializeField] Transform selectionHighlightPrefab;
 
     [Header("References")]
-    [SerializeField] PlayerActions playerActions;
+    [Inject] PlayerActions playerActions;
 
     PlayerGridInteraction playerInteraction;
     CameraMover camMover;
     WorldController worldController;
     Transform selectionHighlight;
+    [SerializeField] SelectionUIController selectionUIController;
 
-    ILogger logger;
+    [Inject] ILogger logger;
+    [Inject] GameEvents gameEvents;
 
     //Called by GameManager in Awake
-    public void Init(ILogger logger, WorldController worldController, ControlsSettings settings) //Basically awake
+    public void Init(WorldController worldController, ControlsSettings settings) //Basically awake
     {
         if (worldController == null) throw new ArgumentNullException(nameof(PlayerController.worldController));
-        if (logger == null) throw new ArgumentNullException(nameof(logger));
         if (settings == null) throw new ArgumentNullException(nameof(settings));
-        this.logger = logger;
+        if(gameEvents == null) throw new ArgumentNullException(nameof(gameEvents));
         this.worldController = worldController;
 
         selectionHighlight = Instantiate(selectionHighlightPrefab);
         selectionHighlight.localScale *= worldController.GridSize;
 
-        playerInteraction = new PlayerGridInteraction(worldController.GridSystem, logger, worldController.GridSize, selectionHighlight);
+        playerInteraction = new PlayerGridInteraction(worldController.GridSystem, logger, worldController.GridSize, selectionHighlight, selectionUIController);
 
-        camMover = new CameraMover(logger, Camera.main, settings);
+        camMover = new CameraMover(Camera.main, settings, gameEvents, worldController.GridSystem.Width, worldController.GridSystem.Height);
 
         playerActions.Init(playerInteraction, camMover);
     }

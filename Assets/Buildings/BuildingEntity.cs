@@ -1,20 +1,143 @@
-using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
-public class BuildingEntity : IGridEntity
+public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
 {
     public BuildingDataSO BuildingData { get; private set; }
+
+    private readonly Dictionary<BuildingType, IBuildingModule> modules = new Dictionary<BuildingType, IBuildingModule>();
+
+    private readonly LocalCivilizationEvents localEvents;
+
     public bool IsWalkable => false;
     public int Width => BuildingData.Width;
     public int Height => BuildingData.Height;
+    public int LockRadius => BuildingData.LockRadius;
     public Vector2Int Position { get; private set; }
-    public int OwnerID { get; private set; }
+    public Vector3 InteractPosition { get; private set; }
+    public byte OwnerID { get; private set; }
+    public IEnumerable<BuildingType> ModuleTypes => modules.Keys;
+    public int TerritoryRadius => BuildingData.TerritoryRadius;
+    public bool IsTerritoryExpander => BuildingData.IsTerritoryExpander;
+    public List<ResourceGroupValuePair> MaintenanceCosts => BuildingData.MaintenanceCosts;
 
-    public BuildingEntity(BuildingDataSO data, Vector2Int position, int ownerID)
+    public bool IsValid { get; private set; } = true;
+
+    public BuildingEntity(BuildingDataSO data, Vector2Int position, byte ownerID, BuildingContext buildingContext)
     {
+        localEvents = buildingContext.LocalEvents;
         BuildingData = data;
         Position = position;
+        InteractPosition = new Vector3(position.x + 0.5f, 0, position.y-0.5f);
         OwnerID = ownerID;
+
+        foreach (BuildingServiceDataSO serviceData in data.Services)
+        {
+            IBuildingModule module = serviceData.CreateModule(buildingContext);
+
+            modules[module.BuildingType] = module;
+        }
+    }
+
+    public bool HasModule(BuildingType type)
+    {
+        return modules.ContainsKey(type);
+    }
+
+    public bool TryGetModule<T>(BuildingType type, out T module) where T : class, IBuildingModule
+    {
+        if (modules.TryGetValue(type, out IBuildingModule value))
+        {
+            module = value as T;
+            return true;
+        }
+        module = null;
+        return false;
+    }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="type">Which building type ypu are searching for</param>
+    /// <param name="priority">The modules workplace current priority</param>
+    /// <returns>true if there is a type you are searcing for and the priority value, false if the module was not found then priority is -1</returns>
+    public bool TryGetWorkplaceModuleWorkplacePriority(BuildingType type, out int priority)
+    {
+        if(modules.TryGetValue(type, out IBuildingModule bModule) && bModule is IWorkplaceModule workplaceModule)
+        {
+            priority = workplaceModule.GetCurrentWorkplacePriority();
+            return true;
+        }
+        priority = -1;
+        return false;
+    }
+
+    public void Execute(CitizenEntity citizen)
+    {
+        foreach (IBuildingModule module in modules.Values)
+        {
+            module.Execute(citizen);
+        }
+    }
+
+    public void TakeUnmaintainedDMG()
+    {
+        //TODO
+    }
+
+    public void RemoveBuilding()
+    {
+        foreach(IBuildingModule module in modules.Values)
+        {
+            module.OnDestroy();
+        }
+        localEvents.InvokeBuildingDestroyed(this);
+        IsValid = false;
+    }
+
+    public override string ToString()
+    {
+        string desc = $"Building: {BuildingData.BuildingName}, OwnerID: {OwnerID} Modules: ";
+        foreach (IBuildingModule module in modules.Values)
+        {
+            desc += $" {module.ToString()}";
+        }
+        return desc;
+    }
+
+    //UI TEST
+
+    public string CollectionDisplayName => "Building Entity Collection";
+
+    public List<IUIDisplay> GetUICollection()
+    {
+        List<IUIDisplay> list = new List<IUIDisplay>();
+        list.Add(this);
+
+        for(int i = 0; i < modules.Count;i++)
+        {
+            list.Add(modules.ElementAt(i).Value);
+        }
+
+        return list;
+    }
+
+    public string DisplayName => "Building Entity";
+    public Dictionary<string, string> GetUIStats()
+    {
+        Dictionary<string, string> stats = new Dictionary<string, string>();
+        stats.Add("Building Name: ", BuildingData.BuildingName);
+
+        stats.Add("OwnerID: ", OwnerID.ToString());
+        stats.Add("Position: ", Position.ToString());
+
+        //foreach(var kvp in modules)
+        //{
+        //    stats.Add(kvp.Value.DisplayName, "");
+        //    stats.AddRange(kvp.Value.GetUIStats());
+        //}
+
+        return stats;
     }
 }
