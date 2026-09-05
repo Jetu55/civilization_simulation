@@ -6,3 +6,6 @@
 !Packages/**
 !ProjectSettings/**
 !.gitignore
+
+Assets/CoInspector/
+Assets/Hierarchy Designer/
