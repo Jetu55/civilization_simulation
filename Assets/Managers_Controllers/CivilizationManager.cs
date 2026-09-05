@@ -6,9 +6,7 @@ public class CivilizationManager : MonoBehaviour
 {
     [SerializeField] private CitizenRaceSO race;
     [SerializeField] private int initialPopulation;
-
-    [SerializeField] private BuildingVisualizer buildingVisualizer;
-    [SerializeField] private TerritoryVisualizer territoryVisualizer;
+    [Inject] TerritoryVisualizer territoryVisualizer;
 
     [SerializeField] private List<BuildingDataSO> defaultBuildingsList;
 
@@ -22,32 +20,29 @@ public class CivilizationManager : MonoBehaviour
     private ByteIDProvider idProvider = new ByteIDProvider();
 
     private GridSystem gridSystem;
-    private GridEvents gridEvents;
+    [Inject] GridEvents gridEvents;
     private float gridSize;
     private SpatialEntityRegistry entityRegistry;
     private IPathFinding pathFinding;
-    private ILogger logger;
+    [Inject] ILogger logger;
     private Transform civParentHolder;
 
+    //Ez nekem gyanús hogy GC
     public List<Civilization> Civilizations => civilizations;
 
-    public void Init(GridSystem gridSystem, GridEvents gridEvents, float gridSize,
-        SpatialEntityRegistry entityRegistry, IPathFinding pathFinding, Transform civParentHolder, ILogger logger)
+    public void Init(GridSystem gridSystem, float gridSize,
+        SpatialEntityRegistry entityRegistry, IPathFinding pathFinding, Transform civParentHolder)
     {
         if (gridSystem == null) throw new ArgumentNullException(nameof(gridSystem));
-        if (gridEvents == null) throw new ArgumentNullException(nameof(gridEvents));
         if (entityRegistry == null) throw new ArgumentNullException(nameof(entityRegistry));
         if (pathFinding == null) throw new ArgumentNullException(nameof(pathFinding));
         if (civParentHolder == null) throw new ArgumentNullException(nameof(civParentHolder));
-        if (logger == null) throw new ArgumentNullException(nameof(logger));
 
         this.gridSystem = gridSystem;
-        this.gridEvents = gridEvents;
         this.gridSize = gridSize;
         this.entityRegistry = entityRegistry;
         this.pathFinding = pathFinding;
         this.civParentHolder = civParentHolder;
-        this.logger = logger;
 
         territoryVisualizer.Init(gridSystem, gridSize);
         //civEvents.OnSettlementFounded += OnSettlementFounded;

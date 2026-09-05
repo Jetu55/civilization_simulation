@@ -8,7 +8,7 @@ public class WorldController : MonoBehaviour
     [SerializeField] GameObject chunkPrefab;
     [SerializeField] List<BiomeDataSO> biomeList;
     [SerializeField] Transform chunkHolder;
-    [SerializeField] ResourceVisualizer resourceVisualizer;
+    [Inject] ResourceVisualizer resourceVisualizer;
     [SerializeField] Texture2D heightMap;
 
     [Header("World Parameters")]
@@ -21,17 +21,13 @@ public class WorldController : MonoBehaviour
     [SerializeField] float resourceNumberMulitplier;
     public int GridSize => gridSize;
 
-    GridEvents gridEvents;
+    [Inject] GridEvents gridEvents;
     public GridSystem GridSystem { get; private set; }
-    List<ChunkVisualizer> chunkVisualizers = new List<ChunkVisualizer>();
-    ILogger logger;
+    [Inject] ILogger logger;
 
     //Called by GameManager in Awake
-    public void Init(ILogger logger, GridEvents gridEvents) //Basically awake
+    public void Init()
     {
-        if (logger == null) throw new ArgumentNullException(nameof(logger));
-        this.logger = logger;
-        this.gridEvents = gridEvents;
         GridSystem = new GridSystem(worldWidth, worldHeight, gridEvents, GridSize, logger, biomeList);
         resourceVisualizer.Init(gridEvents, worldWidth, worldHeight, chunkSize, GridSize);
     }
@@ -68,7 +64,6 @@ public class WorldController : MonoBehaviour
                 chunkVisualizer.Init(GridSystem, gridEvents, chunkSize, chunkSize, GridSize, x * chunkSize, z * chunkSize, heightArray);
                 chunk.transform.position = new Vector3(x * chunkSize * gridSize, 0, z * chunkSize * gridSize);
                 chunk.transform.SetParent(chunkHolder);
-                chunkVisualizers.Add(chunkVisualizer);
             }
         }
 

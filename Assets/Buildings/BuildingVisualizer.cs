@@ -4,12 +4,12 @@ using UnityEngine;
 
 public class BuildingVisualizer : MonoBehaviour
 {
-    private GridEvents gridEvents;
-    private float gridSize;
+    [Inject] GridEvents gridEvents;
+    float gridSize;
 
-    private Dictionary<BuildingEntity, GameObject> buildings = new Dictionary<BuildingEntity, GameObject>();
+    Dictionary<BuildingEntity, GameObject> buildings = new Dictionary<BuildingEntity, GameObject>();
 
-    [SerializeField] private Material material;
+    [SerializeField] Material material;
 
     void OnDestroy()
     {
@@ -17,11 +17,8 @@ public class BuildingVisualizer : MonoBehaviour
         gridEvents.OnEntityRemoved -= HandleEntityRemoved;
     }
 
-    public void Init(GridEvents gridEvents, float gridSize)
+    public void Init(float gridSize)
     {
-        if (gridEvents == null) throw new System.ArgumentNullException(nameof(gridEvents));
-
-        this.gridEvents = gridEvents;
         this.gridSize = gridSize;
 
         gridEvents.OnEntityAdded += HandleEntityAdded;

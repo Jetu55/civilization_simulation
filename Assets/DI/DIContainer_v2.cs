@@ -77,6 +77,7 @@ public class DIContainer_v2
 
             if (instances.ContainsKey(dependencyType)) continue;
             if (typeof(MonoBehaviour).IsAssignableFrom(dependencyType)) continue;
+            if (typeof(ScriptableObject).IsAssignableFrom(dependencyType)) continue;
             if (dependencyType.IsInterface || dependencyType.IsAbstract) continue;
 
             try

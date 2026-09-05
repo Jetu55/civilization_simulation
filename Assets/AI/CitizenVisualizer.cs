@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class CitizenVisualizer : MonoBehaviour
 {
-    private CivilizationManager civilizationManager;
+    [Inject] CivilizationManager civilizationManager;
 
     private class DynamicRenderGroup
     {
@@ -65,12 +65,6 @@ public class CitizenVisualizer : MonoBehaviour
     }
 
     private Dictionary<GameObject, DynamicRenderGroup> renderGroups = new Dictionary<GameObject, DynamicRenderGroup>();
-
-    public void Init(CivilizationManager manager)
-    {
-        if (manager == null) throw new ArgumentNullException(nameof(manager));
-        this.civilizationManager = manager;
-    }
 
     private void Update()
     {

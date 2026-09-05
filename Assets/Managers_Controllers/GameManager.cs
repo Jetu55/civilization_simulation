@@ -2,12 +2,12 @@ using UnityEngine;
 
 public class GameManager : MonoBehaviour, IDIInitializer
 {
-    ILogger logger;
+    [Inject] ILogger logger;
     [Header("Controller References")]
     [Inject] WorldController worldController;
     [Inject] PlayerController playerController;
     [Inject] CivilizationManager civilizationManager;
-    [Inject] CitizenVisualizer citizenVisualizer;
+    //[Inject] CitizenVisualizer citizenVisualizer;
     [Inject] BuildingVisualizer buildingVisualizer;
 
     [Header("References")]
@@ -24,24 +24,21 @@ public class GameManager : MonoBehaviour, IDIInitializer
         {
             gridEvents,
             gameEvents,
+            new Logger(),
         };
     }
 
     void Awake()
     {
-
         SpatialEntityRegistry registry = new SpatialEntityRegistry(gridEvents);
-        logger = new Logger();
 
-        worldController.Init(logger, gridEvents);
-        playerController.Init(logger, worldController, gameSettings.ControlsSettings);
+        worldController.Init();
+        playerController.Init(worldController, gameSettings.ControlsSettings);
         dayNightCycle.Init(gameSettings.VisualSettings, gameEvents);
 
         IPathFinding pathFinding = new GreedyPathFinding(worldController.GridSystem);
 
-        buildingVisualizer.Init(gridEvents, worldController.GridSize);
-        civilizationManager.Init(worldController.GridSystem, gridEvents, worldController.GridSize, registry, pathFinding, civParentHolder, logger);
-
-        citizenVisualizer.Init(civilizationManager);
+        buildingVisualizer.Init(worldController.GridSize);
+        civilizationManager.Init(worldController.GridSystem, worldController.GridSize, registry, pathFinding, civParentHolder);
     }
 }
