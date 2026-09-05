@@ -21,4 +21,4 @@ MonoBehaviour:
     Weight: 1
   - Resource: {fileID: 11400000, guid: 9c138b625875d1749acd652d3e1b2a0f, type: 2}
     Weight: 3
-  resourceSpawnChance: 0.09
+  resourceSpawnChance: 0.59

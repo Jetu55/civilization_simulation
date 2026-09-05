@@ -2,6 +2,7 @@ Shader "Custom/IndirectVertexColorLit"
 {
     Properties
     {
+        _MaxShadowDistance ("Max Shadow Distance", Float) = 70.0
     }
     SubShader
     {
@@ -16,6 +17,8 @@ Shader "Custom/IndirectVertexColorLit"
         #ifdef UNITY_PROCEDURAL_INSTANCING_ENABLED
         StructuredBuffer<float4x4> _MatrixBuffer;
         #endif
+
+        float _MaxShadowDistance;
 
         void setup()
         {
@@ -52,6 +55,7 @@ Shader "Custom/IndirectVertexColorLit"
                 float4 positionCS   : SV_POSITION;
                 float3 positionWS   : TEXCOORD0;
                 float3 normalWS     : TEXCOORD1;
+                half3  ambient      : TEXCOORD2;
                 float4 color        : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -72,6 +76,10 @@ Shader "Custom/IndirectVertexColorLit"
 
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.color = input.color;
+
+                // Optimalizáció: Ambient fény kiszámítása Vertexenként (nem pixelenként!)
+                output.ambient = SampleSH(output.normalWS);
+
                 return output;
             }
 
@@ -81,27 +89,23 @@ Shader "Custom/IndirectVertexColorLit"
 
                 float3 normalWS = normalize(input.normalWS);
 
-                // Árnyék koordináták és Fő fény (Nap) lekérése
+                // Árnyékmintavételezés és napfény
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 Light mainLight = GetMainLight(shadowCoord);
 
-                // Diffúz Lambert + Árnyékcsillapítás
                 half shadowAttenuation = mainLight.shadowAttenuation;
                 half NdotL = saturate(dot(normalWS, mainLight.direction));
                 half3 directLighting = mainLight.color * (NdotL * shadowAttenuation);
 
-                // Környezeti fény (Skybox / Ambient)
-                half3 ambient = SampleSH(normalWS);
-
-                // Végső szín: Vertex Color x (Napfény + Környezeti fény)
-                half3 finalRGB = input.color.rgb * (ambient + directLighting);
+                // Vertex shaderből átvett ambient
+                half3 finalRGB = input.color.rgb * (input.ambient + directLighting);
 
                 return float4(finalRGB, 1.0);
             }
             ENDHLSL
         }
 
-        // 2. PASS: Árnyékvetés (Hogy a fák vessenek árnyékot a talajra)a
+        // 2. PASS: Árnyékvetés távolsági levágással
         Pass
         {
             Name "ShadowCaster"
@@ -145,6 +149,13 @@ Shader "Custom/IndirectVertexColorLit"
                 float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
                 #endif
+
+                // OPTIMALIZÁCIÓ: Ha a kamera magasan van vagy a fa messze van, elvetjük a geometriát
+                if (distance(positionWS, _WorldSpaceCameraPos) > _MaxShadowDistance)
+                {
+                    output.positionCS = 0;
+                    return output;
+                }
 
                 float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, _LightDirection));
 

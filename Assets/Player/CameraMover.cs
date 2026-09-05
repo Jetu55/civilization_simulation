@@ -4,6 +4,7 @@ using System;
 public class CameraMover
 {
     readonly Camera cam;
+    readonly Transform camTransform;
     readonly ILogger logger;
     readonly ControlsSettings settings;
 
@@ -33,17 +34,30 @@ public class CameraMover
         this.cam = camera;
         this.settings = settings;
         FOV = settings.DefaultFov;
+        camTransform = camera.transform;
     }
+
+    //public void Zoom(float input, float deltaTime)
+    //{
+    //    if (input < 0)
+    //    {
+    //        FOV -= settings.FovSpeed * deltaTime;
+    //    }
+    //    else if (input > 0)
+    //    {
+    //        FOV += settings.FovSpeed * deltaTime;
+    //    }
+    //}
 
     public void Zoom(float input, float deltaTime)
     {
         if(input < 0)
         {
-            FOV -= settings.FovSpeed * deltaTime;
+            camTransform.position -= new Vector3(0, 3, -3) * (deltaTime * settings.FovSpeed);
         }
         else if (input > 0)
         {
-            FOV += settings.FovSpeed * deltaTime;
+            camTransform.position += new Vector3(0, 3, -3) * (deltaTime * settings.FovSpeed);
         }
     }
 
