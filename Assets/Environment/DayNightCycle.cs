@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Rendering.HighDefinition;
 
 public class DayNightCycle : MonoBehaviour
 {
@@ -22,9 +21,6 @@ public class DayNightCycle : MonoBehaviour
         if (IsDay) return sunIntensity;
         else return moonIntensity;
     }
-
-    private HDAdditionalLightData sunHD;
-    private HDAdditionalLightData moonHD;
 
     private float currentRotation = 0f;
 
@@ -64,8 +60,8 @@ public class DayNightCycle : MonoBehaviour
 
     private void UpdateShadowsSettings()
     {
-        sunHD.EnableShadows(IsDay);
-        moonHD.EnableShadows(!IsDay);
+        //sunHD.EnableShadows(IsDay);
+        //moonHD.EnableShadows(!IsDay);
 
         sunLight.shadows = IsDay ? LightShadows.Soft : LightShadows.None;
         moonLight.shadows = IsDay ? LightShadows.None : LightShadows.Hard;
@@ -93,8 +89,8 @@ public class DayNightCycle : MonoBehaviour
     {
         while (true)
         {
-            if (IsDay) sunHD.RequestShadowMapRendering();
-            else moonHD.RequestShadowMapRendering();
+            //if (IsDay) sunHD.RequestShadowMapRendering();
+            //else moonHD.RequestShadowMapRendering();
 
             yield return waitForUpdateTime;
         }
@@ -107,8 +103,8 @@ public class DayNightCycle : MonoBehaviour
 
         waitForUpdateTime = new WaitForSeconds(updateFrameTime);
         currentRotation = sun.eulerAngles.x;
-        sunHD = sun.GetComponent<HDAdditionalLightData>();
-        moonHD = moon.GetComponent<HDAdditionalLightData>();
+        //sunHD = sun.GetComponent<HDAdditionalLightData>();
+        //moonHD = moon.GetComponent<HDAdditionalLightData>();
 
         UpdateShadowsSettings();
         StartCoroutine(RotateSunAndMoon());

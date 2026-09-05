@@ -85,11 +85,11 @@ public class CivilizationManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        foreach (Civilization civilization in civilizations)
+        for (int i = 0; i < civilizations.Count; i++)
         {
             //call faction.Update
-            civilization.CitizenManager.UpdateCitizens();
-            civilization.UpdateCivilization();
+            civilizations[i].CitizenManager.UpdateCitizens();
+            civilizations[i].UpdateCivilization();
             //if (Time.frameCount % 1000 == 0) civilization.Buildings.TestRemoveBuilding();
         }
     }

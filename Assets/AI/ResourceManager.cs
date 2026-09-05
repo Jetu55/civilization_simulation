@@ -266,12 +266,12 @@ public class ResourceManager : IDisposable, IResourceManager
 
     private void Log()
     {
-        string log = $"Id: {id} ";
-        foreach (var kvp in GlobalResources)
-        {
-            log += $"{kvp.Key}: <color=green><b>{kvp.Value.Stored}</b></color> (P:<b><i>{kvp.Value.PendingResources}</i></b>) / {kvp.Value.MaxStorage} (P:{kvp.Value.PendingMaxStorage}), ";
-        }
-        Debug.Log(log);
+        //string log = $"Id: {id} ";
+        //foreach (var kvp in GlobalResources)
+        //{
+        //    log += $"{kvp.Key}: <color=green><b>{kvp.Value.Stored}</b></color> (P:<b><i>{kvp.Value.PendingResources}</i></b>) / {kvp.Value.MaxStorage} (P:{kvp.Value.PendingMaxStorage}), ";
+        //}
+        //Debug.Log(log);
     }
 
     private void FancyLog()
