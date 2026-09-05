@@ -8,25 +8,20 @@ using UnityEngine;
 using Random = Unity.Mathematics.Random;
 using URandom = UnityEngine.Random;
 
-public class GridGenerator
+public static class GridGenerator
 {
-    List<BiomeDataSO> biomeList;
     const int CIRCLE_COUNT = 140;
     const int MIN_CIRCLE_RADIUS = 35;
     const int MAX_CIRCLE_RADIUS = 115;
     const int DISTORTION_PASSES = 10;
     const int DISTORTION_CHANCE = 2;
 
-    public GridGenerator(List<BiomeDataSO> biomeList)
-    {
-        this.biomeList = biomeList;
-    }
-    public void GenerateBiomes(GridSystem gridSystem, GridEvents gridEvents)
+    public static void GenerateBiomes(List<BiomeDataSO> biomeList, GridSystem gridSystem, GridEvents gridEvents, float resourceChanceModifier)
     {
         int width = gridSystem.Width;
         int height = gridSystem.Height;
-        int[] map = DistortedCircleMapGenerationMultiThread(gridSystem);
-        IGridEntity[] entities = GenerateResources(gridSystem, map, gridEvents);
+        int[] map = DistortedCircleMapGenerationMultiThread(biomeList, gridSystem);
+        IGridEntity[] entities = GenerateResources(biomeList, gridSystem, map, gridEvents, resourceChanceModifier);
 
         for (int z = 0; z < height; z++)
         {
@@ -42,7 +37,7 @@ public class GridGenerator
 
     }
 
-    private IGridEntity[] GenerateResources(GridSystem gridSystem, int[] biomeMap, GridEvents gridEvents)
+    private static IGridEntity[] GenerateResources(List<BiomeDataSO> biomeList, GridSystem gridSystem, int[] biomeMap, GridEvents gridEvents, float resourceChanceModifier)
     {
         int width = gridSystem.Width;
         int height = gridSystem.Height;
@@ -57,7 +52,7 @@ public class GridGenerator
                 int index = x + z * width;
                 float random = URandom.Range(0f, 1f);
                 BiomeDataSO biome = biomeList[biomeMap[index]];
-                if (random <= biome.ResourceSpawnChance && biome.SpawnableResources != null && biome.SpawnableResources.Any())
+                if (random <= biome.ResourceSpawnChance * resourceChanceModifier && biome.SpawnableResources != null && biome.SpawnableResources.Any())
                 {
                     CustomRandom customRandom = new CustomRandom(biome.GetResourceWeightList());
                     int selectedResourceIndex = customRandom.GetRandom();
@@ -74,7 +69,7 @@ public class GridGenerator
         return entities;
     }
 
-    private int[] DistortedCircleMapGenerationMultiThread(GridSystem gridSystem)
+    private static int[] DistortedCircleMapGenerationMultiThread(List<BiomeDataSO> biomeList, GridSystem gridSystem)
     {
         int width = gridSystem.Width;
         int height = gridSystem.Height;

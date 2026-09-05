@@ -1,24 +1,35 @@
 using UnityEngine;
 
-public class GameManager : MonoBehaviour
+public class GameManager : MonoBehaviour, IDIInitializer
 {
     ILogger logger;
     [Header("Controller References")]
-    [SerializeField] WorldController worldController;
-    [SerializeField] PlayerController playerController;
-    [SerializeField] CivilizationManager civilizationManager;
-    [SerializeField] CitizenVisualizer citizenVisualizer;
-    [SerializeField] BuildingVisualizer buildingVisualizer;
+    [Inject] WorldController worldController;
+    [Inject] PlayerController playerController;
+    [Inject] CivilizationManager civilizationManager;
+    [Inject] CitizenVisualizer citizenVisualizer;
+    [Inject] BuildingVisualizer buildingVisualizer;
 
     [Header("References")]
     [SerializeField] GameSettings gameSettings;
     [SerializeField] Transform civParentHolder;
     [SerializeField] DayNightCycle dayNightCycle;
 
+    GridEvents gridEvents = new GridEvents();
+    GameEvents gameEvents = new GameEvents();
+
+    public object[] InitializeDI()
+    {
+        return new object[]
+        {
+            gridEvents,
+            gameEvents,
+        };
+    }
+
     void Awake()
     {
-        GridEvents gridEvents = new GridEvents();
-        GameEvents gameEvents = new GameEvents();
+
         SpatialEntityRegistry registry = new SpatialEntityRegistry(gridEvents);
         logger = new Logger();
 

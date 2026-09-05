@@ -17,11 +17,12 @@ public class WorldController : MonoBehaviour
     [SerializeField] int chunkSize;
     [SerializeField] int gridSize;
     [SerializeField] bool useHeightMap;
+    [Range(0f, 10f)]
+    [SerializeField] float resourceNumberMulitplier;
     public int GridSize => gridSize;
 
     GridEvents gridEvents;
     public GridSystem GridSystem { get; private set; }
-    GridGenerator gridGenerator;
     List<ChunkVisualizer> chunkVisualizers = new List<ChunkVisualizer>();
     ILogger logger;
 
@@ -32,7 +33,6 @@ public class WorldController : MonoBehaviour
         this.logger = logger;
         this.gridEvents = gridEvents;
         GridSystem = new GridSystem(worldWidth, worldHeight, gridEvents, GridSize, logger, biomeList);
-        gridGenerator = new GridGenerator(biomeList);
         resourceVisualizer.Init(gridEvents, worldWidth, worldHeight, chunkSize, GridSize);
     }
     void OnDestroy()
@@ -42,7 +42,7 @@ public class WorldController : MonoBehaviour
 
     void Start()
     {
-        gridGenerator.GenerateBiomes(GridSystem, gridEvents);
+        GridGenerator.GenerateBiomes(biomeList, GridSystem, gridEvents, resourceNumberMulitplier);
         if (chunkPrefab == null) throw new ArgumentNullException(nameof(chunkPrefab));
 
         BuildChunks();
