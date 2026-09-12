@@ -248,14 +248,14 @@ public class ResourceManager : IDisposable, IResourceManager
     private void HandleBlueprintPending(BlueprintEntity blueprint, bool isAdding)
     {
         int multiplier = isAdding ? 1 : -1;
-        if (blueprint.BuildingDataSO.TryGetService(out StorageServiceDataSO storageService))
+        if (blueprint.BuildingData.TryGetService(out StorageServiceDataSO storageService))
         {
             for (int i = 0; i < GlobalResources.Count; i++)
             {
                 GlobalResources.ElementAt(i).Value.DefPendingMaxStorage += (storageService.MaxCapacity * multiplier);
             }
         }
-        if (blueprint.BuildingDataSO.TryGetService(out ResourceGenerationServiceDataSO generator))
+        if (blueprint.BuildingData.TryGetService(out ResourceGenerationServiceDataSO generator))
         {
             for (int i = 0; i < generator.ResourceYields.Count; i++)
             {

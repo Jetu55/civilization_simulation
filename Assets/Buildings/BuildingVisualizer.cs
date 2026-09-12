@@ -7,9 +7,11 @@ public class BuildingVisualizer : MonoBehaviour
     [Inject] GridEvents gridEvents;
     float gridSize;
 
+    Dictionary<BlueprintEntity, GameObject> blueprints = new Dictionary<BlueprintEntity, GameObject>();
     Dictionary<BuildingEntity, GameObject> buildings = new Dictionary<BuildingEntity, GameObject>();
 
     [SerializeField] Material material;
+    [SerializeField] Material blueprintMaterial;
 
     void OnDestroy()
     {
@@ -27,14 +29,22 @@ public class BuildingVisualizer : MonoBehaviour
 
     private void HandleEntityAdded(IGridEntity entity)
     {
-        if(entity is BuildingEntity building)
+        if(entity is BlueprintEntity blueprint)
+        {
+            Vector3 worldPos = new Vector3(blueprint.Position.x * gridSize, 0, blueprint.Position.y * gridSize);
+            GameObject blueprintGO = Instantiate(blueprint.BuildingData.Prefab, worldPos, Quaternion.identity);
+            blueprintGO.GetComponent<Renderer>().sharedMaterial = blueprintMaterial;
+            blueprints[blueprint] = blueprintGO;
+
+        Debug.LogWarning("Asd");
+        }
+        else if(entity is BuildingEntity building)
         {
             Vector3 worldPos = new Vector3(building.Position.x * gridSize, 0, building.Position.y * gridSize);
             GameObject buildingGO = Instantiate(building.BuildingData.Prefab, worldPos, Quaternion.identity);
+            buildings[building] = buildingGO;
 
-            buildings.Add(building, buildingGO);
-
-            DrawSimpleTerritory(building, buildingGO);
+            //DrawSimpleTerritory(building, buildingGO);
         }
     }
 
@@ -48,12 +58,19 @@ public class BuildingVisualizer : MonoBehaviour
                 buildings.Remove(building);
             }
         }
+        else if (entity is BlueprintEntity blueprint)
+        {
+            if (blueprints.TryGetValue(blueprint, out GameObject buildingGO))
+            {
+                Destroy(buildingGO);
+                blueprints.Remove(blueprint);
+            }
+        }
     }
 
     //Debug territory drawer
     private void DrawSimpleTerritory(BuildingEntity building, GameObject buildingGO)
-    {   
-        /*
+    {
         int radius = building.BuildingData.TerritoryRadius;
 
         Vector3 center = new Vector3(building.Position.x * gridSize + building.Width * gridSize / 2, 0.01f, building.Position.y * gridSize + building.Height * gridSize / 2);
@@ -72,6 +89,5 @@ public class BuildingVisualizer : MonoBehaviour
 
         territoryGO.GetComponent<Renderer>().material = material;
         Destroy(territoryGO.GetComponent<Collider>());
-        */
     }
 }

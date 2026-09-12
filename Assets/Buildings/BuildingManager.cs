@@ -22,8 +22,7 @@ public class BuildingManager : IDisposable
     private readonly Dictionary<BuildingDataSO, BuildingCounts> buildingsLimits = new Dictionary<BuildingDataSO, BuildingCounts>();
     private readonly Dictionary<ICitizenTask, BlueprintEntity> activeConstructions = new Dictionary<ICitizenTask, BlueprintEntity>();
 
-    private readonly BuildingManagerQueries queries;
-    public BuildingManagerQueries Queries => queries;
+    public BuildingManagerQueries Queries { get; }
     private readonly BuildingManagerConstruction construction;
 
     const int TERRITORY_EXPANDER_EXTRA_RANGE = 10;
@@ -52,13 +51,13 @@ public class BuildingManager : IDisposable
 
         buildingRegistry.InitWithBuildingManager();
 
-        queries = new BuildingManagerQueries(buildings, buildingRegistry, buildingsLimits, activeConstructions);
+        Queries = new BuildingManagerQueries(buildings, buildingRegistry, buildingsLimits, activeConstructions);
         construction = new BuildingManagerConstruction(buildingsLimits, gridSystem);
     }
 
     public bool ForcePlaceBuilding(BuildingType service, Vector2Int startPos)
     {
-        if (!queries.TryGetBuildingForConstruction(service, out BuildingDataSO buildingData)) return false;
+        if (!Queries.TryGetBuildingForConstruction(service, out BuildingDataSO buildingData)) return false;
         if (!construction.CanPlaceBuilding(buildingData, startPos, civID)) return false;
 
         gridSystem.ForceRemoveEntitiesInArea(startPos.x, startPos.y, buildingData.Width, buildingData.Height);
@@ -155,7 +154,7 @@ public class BuildingManager : IDisposable
             if (result != TaskResult.Success)
             {
                 Debug.LogError("Ez nem error, csak jelzés, hogy volt olyan épület aminek Failed lett a ConstructionQueue-ja");
-                UpdateBuildingLimits(blueprint.BuildingDataSO, 0, 0, -1);
+                UpdateBuildingLimits(blueprint.BuildingData, 0, 0, -1);
                 gridSystem.RemoveBlueprint(blueprint);
             }
             activeConstructions.Remove(task);
@@ -226,7 +225,7 @@ public class BuildingManager : IDisposable
     private void OnBlueprintCompleted(BlueprintEntity blueprintEntity)
     {
         gridSystem.RemoveBlueprint(blueprintEntity);
-        FinalizeBuilding(blueprintEntity.BuildingDataSO, blueprintEntity.Position);
+        FinalizeBuilding(blueprintEntity.BuildingData, blueprintEntity.Position);
     }
 
     public void TestRemoveBuilding()

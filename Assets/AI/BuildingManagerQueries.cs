@@ -104,7 +104,7 @@ public class BuildingManagerQueries
     public int CurrentBuildingsCountByType(BuildingType type)
     {
         int count = buildings.Count(b => b.HasModule(type));
-        count += activeConstructions.Count(b => b.Value.BuildingDataSO.HasBuildingType(type));
+        count += activeConstructions.Count(b => b.Value.BuildingData.HasBuildingType(type));
         return count;
     }
 }

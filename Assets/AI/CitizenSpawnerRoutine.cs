@@ -9,8 +9,6 @@ public class CitizenSpawnerRoutine : IRoutine
     private byte civId;
     public float RunFrequency => 5f;
 
-    int TESTCOUNTER = 0;
-
     public CitizenSpawnerRoutine(CitizenRaceSO raceSO, CivilizationCombinedBonus civCombinedBonus, LocalCivilizationEvents localEvents,
         Vector3 spawnPos, byte civId)
     {
@@ -40,8 +38,6 @@ public class CitizenSpawnerRoutine : IRoutine
 
     public void AddCitizen()
     {
-        TESTCOUNTER++;
         CitizenEntity newCitizen = new CitizenEntity(race, civCombinedBonus, localEvents, spawnPos, civId);
-        Debug.LogWarning($"CitizenAdded {TESTCOUNTER}");
     }
 }
