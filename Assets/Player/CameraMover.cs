@@ -4,7 +4,6 @@ using System;
 public class CameraMover
 {
     readonly GameEvents gameEvents;
-    readonly Camera cam;
     readonly Transform camTransform;
     readonly ControlsSettings settings;
     readonly float worldWidth;
@@ -33,7 +32,6 @@ public class CameraMover
 
     public CameraMover(Camera camera, ControlsSettings settings, GameEvents gameEvents, float worldWidth, float worldHeight)
     {
-        cam = camera != null ? camera : throw new ArgumentNullException(nameof(camera));
         this.settings = settings != null ? settings : throw new ArgumentNullException(nameof(settings));
         this.gameEvents = gameEvents ?? throw new ArgumentNullException(nameof(gameEvents));
 
@@ -90,7 +88,7 @@ public class CameraMover
         float z = camPos.z - Height;
 
         camTransform.position = new Vector3(x, y, z);
-        if (Height < 50)
+        if (Height < 100)
         {
             gameEvents.InvokeCameraPositionChanged(CameraPosition.CLOSE);
         }

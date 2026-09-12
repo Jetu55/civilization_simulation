@@ -1,7 +1,7 @@
 using UnityEngine;
 using System;
 
-public class PlayerController : MonoBehaviour
+public class PlayerController : ValidatedMonoBehaviour
 {
     [Header("Visuals")]
     [SerializeField] Transform selectionHighlightPrefab;

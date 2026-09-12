@@ -3,7 +3,7 @@ using UnityEngine;
 using System;
 using Unity.Profiling;
 
-public class CivilizationManager : MonoBehaviour
+public class CivilizationManager : ValidatedMonoBehaviour
 {
     [SerializeField] private CitizenRaceSO race;
     [SerializeField] private int initialPopulation;
