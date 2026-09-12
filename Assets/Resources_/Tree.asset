@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: Tree
   m_EditorClassIdentifier: 
   prefabVariations:
-  - {fileID: 2147235856816406347, guid: 881ef9e1a83a45b4aaea9ef420ae9f51, type: 3}
-  - {fileID: 313835012968081397, guid: 31394b2326e5b8a4f9032cbcabe9a0b3, type: 3}
-  - {fileID: 5796539184147329077, guid: 995009ab021ae9542ab0d818ab5bfb86, type: 3}
+  - {fileID: 210022664650945734, guid: 1eafc846eabd42e499c933f26e317ac6, type: 3}
+  - {fileID: 5194232274776880889, guid: 5806a23385831ec4f848d4a97b08c6f1, type: 3}
   resourceName: Oak Tree
   resourceGroup: 0
   amountPerGather: 1

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BerryBush
   m_EditorClassIdentifier: 
   prefabVariations:
-  - {fileID: 2214689328164063780, guid: 7313f12500407044895da48eccccfeed, type: 3}
+  - {fileID: 3283896364546703900, guid: b5f030c32e2fe464cbc853937b191059, type: 3}
   resourceName: Berry Bush
   resourceGroup: 3
   amountPerGather: 2

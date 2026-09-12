@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class GameManager : MonoBehaviour, IDIInitializer
+public class GameManager : ValidatedMonoBehaviour, IDIInitializer
 {
     [Inject] ILogger logger;
     [Header("Controller References")]
@@ -28,7 +28,7 @@ public class GameManager : MonoBehaviour, IDIInitializer
         };
     }
 
-    void Awake()
+    protected override void Awake_()
     {
         SpatialEntityRegistry registry = new SpatialEntityRegistry(gridEvents);
 

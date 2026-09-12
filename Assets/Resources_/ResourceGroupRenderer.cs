@@ -22,14 +22,13 @@ public class ResourceGroupRenderer : IDisposable
 
     public int Count => matrices.Count;
 
-    public ResourceGroupRenderer(GameObject prefab)
+    public ResourceGroupRenderer(MeshRenderer meshRenderer)
     {
-        MeshFilter meshFilter = prefab.GetComponentInChildren<MeshFilter>();
-        MeshRenderer meshRenderer = prefab.GetComponentInChildren<MeshRenderer>();
+        MeshFilter meshFilter = meshRenderer.GetComponentInChildren<MeshFilter>();
 
         if (meshFilter == null || meshRenderer == null)
         {
-            Debug.LogError($"[ResourceGroupRenderer] Hiányzó komponens: {prefab.name}");
+            Debug.LogError($"[ResourceGroupRenderer] Hiányzó komponens: {meshRenderer.gameObject.name}");
             return;
         }
 
