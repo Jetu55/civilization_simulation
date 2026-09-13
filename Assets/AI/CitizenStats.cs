@@ -10,6 +10,9 @@ public struct CitizenBaseStats
     [SerializeField] float moveSpeed;
     public readonly float MoveSpeed => moveSpeed;
 
+    [SerializeField] float happinesPerMinute;
+    public readonly float HappinesPerMinute => happinesPerMinute;
+
     [SerializeField] int strength;
     public readonly int Strength => strength;
 
@@ -55,16 +58,9 @@ public class CitizenStats
 
     private readonly CitizenAttributeBonusesSO citizenAttributeBonusesSO;
 
-    //HP
-    private float hp;
-    private readonly float baseMaxHP;
-    private float maxHP;
-
     public CitizenStats(CitizenBaseStats baseStats, CitizenAttributeBonusesSO citizenAttributeBonusesSO)
     {
-        if(citizenAttributeBonusesSO == null) throw new ArgumentNullException(nameof(citizenAttributeBonusesSO));
-
-        this.citizenAttributeBonusesSO = citizenAttributeBonusesSO;
+        this.citizenAttributeBonusesSO = citizenAttributeBonusesSO != null ? citizenAttributeBonusesSO : throw new ArgumentNullException(nameof(citizenAttributeBonusesSO));
 
         BaseDMG = citizenAttributeBonusesSO.BaseDmg;
         MovementSpeedAgilityAdditiveBonus = citizenAttributeBonusesSO.MovementSpeedAgilityAdditiveBonus;
@@ -81,6 +77,8 @@ public class CitizenStats
         HP = MaxHP;
         dmg = BaseDMG;
         movementSpeed = baseStats.MoveSpeed;
+        happinessPerSec = baseStats.HappinesPerMinute * MIN_TO_SEC;
+        Happiness = 100;
 
         Strength = baseStats.Strength;
         Agility = baseStats.Agility;
@@ -95,6 +93,11 @@ public class CitizenStats
         hungerRatePerSec = baseStats.HungerRatePerMinute * MIN_TO_SEC;
         dmgPerSecForStarving = baseStats.DMGPerMinForStarving * MIN_TO_SEC;
     }
+
+    //HP
+    private float hp;
+    private readonly float baseMaxHP;
+    private float maxHP;
 
     public float MaxHP
     {
@@ -123,6 +126,20 @@ public class CitizenStats
             hp = Mathf.Min(value, maxHP);
         }
     }
+
+    //Happiness
+    private float happiness;
+    public float Happiness
+    {
+        get => happiness;
+        set
+        {
+            happiness = Mathf.Clamp(value, 0, 100);
+        }
+    }
+
+    private float happinessPerSec;
+    public float HappinessPerSec => happinessPerSec;
 
     //DMG
     private float dmg;
@@ -275,6 +292,7 @@ public class CitizenStats
             $"HP: {HP} / {MaxHP}\n" +
             $"DMG: {DMG}\n" +
             $"Movement Speed: {MovementSpeed}\n" +
+            $"Happiness: {Happiness} / 100\n" +
             $"Strength: {Strength}\n" +
             $"Agility: {Agility}\n" +
             $"Intelligence: {Intelligence}\n" +

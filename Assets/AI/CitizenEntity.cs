@@ -6,6 +6,7 @@ using Random = UnityEngine.Random;
 
 public class CitizenEntity : IStoreMerged
 {
+    const float MIN_TO_SEC = 1f / 60f;
     const float STRENGTH_ACCUMULATION_TO_LEVEL_UP = 10f;
     const float AGILITY_ACCUMULATION_TO_LEVEL_UP = 10f;
     const float INTELLIGENCE_ACCUMULATION_TO_LEVEL_UP = 10f;
@@ -64,6 +65,8 @@ public class CitizenEntity : IStoreMerged
     private float agilityAccumulation;
     private float intelligenceAccumulation;
 
+    private float biomeHappinessPerSec; //The happiness the biome - the citizen currently stands on - provides, can be - +
+
     #region Internal Task Assignment
     //EatTask
     private AutoTimedAction eatAction;
@@ -95,16 +98,17 @@ public class CitizenEntity : IStoreMerged
             {
                 eatAction.Run();
             }
-
         }
 
         if (stats.DoHunger(HungerRate))
         {
             TakeDMG(DMGRateForStarving);
         }
+
+        CalcHappiness();
     }
 
-    public void MoveAlongPath()
+    public void MoveAlongPath(GridSystem gridSystem)
     {
         WorldPosition = Vector3.MoveTowards(
             WorldPosition,
@@ -117,6 +121,13 @@ public class CitizenEntity : IStoreMerged
             WorldPosition = TargetWorldPosition;
 
             CurrentPathIndex++;
+
+            GridNodeData node = gridSystem.GetNode(GridPosition);
+            float happinessReduction = Race.GetBiomeHappiness(node.BiomeIndex);
+
+            Debug.LogWarning($"Type id: {node.BiomeIndex}, happiness modifier: {happinessReduction}");
+
+            biomeHappinessPerSec = Race.GetBiomeHappiness(gridSystem.GetNode(GridPosition).BiomeIndex) * MIN_TO_SEC;
 
             if (HasActivePath)
             {
@@ -189,6 +200,7 @@ public class CitizenEntity : IStoreMerged
         return removedAmount;
     }
 
+    //TODO Lehetne ide egy AddAttributeAccumulation ami egyben kezeli az összeset, gyorsabb lenne ha több van
     public void AddStrengthAccumulation(float amount)
     {
         strengthAccumulation += amount;
@@ -271,6 +283,14 @@ public class CitizenEntity : IStoreMerged
             CitizenDied();
         }
     }
+
+    private void CalcHappiness()
+    {
+        float happinessChange = biomeHappinessPerSec + stats.HappinessPerSec;
+        AddHappiness(happinessChange * Time.deltaTime);
+    }
+
+    public void AddHappiness(float amount) => stats.Happiness += amount;
 
     public void WriteCitizenStats()
     {

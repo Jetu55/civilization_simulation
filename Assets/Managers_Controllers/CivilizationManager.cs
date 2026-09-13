@@ -5,14 +5,12 @@ using Unity.Profiling;
 
 public class CivilizationManager : ValidatedMonoBehaviour
 {
-    [SerializeField] private CitizenRaceSO race;
     [SerializeField] private int initialPopulation;
     [Inject] TerritoryVisualizer territoryVisualizer;
 
     [SerializeField] private List<BuildingDataSO> defaultBuildingsList;
 
     [SerializeField] private int civilizationCount;
-    [SerializeField] private CivilizationBaseNeedsSO civBaseNeedsSO;
 
     [SerializeField] private bool startWithMaxResources;
 
@@ -27,23 +25,20 @@ public class CivilizationManager : ValidatedMonoBehaviour
     private IPathFinding pathFinding;
     [Inject] ILogger logger;
     private Transform civParentHolder;
-
-    //Ez nekem gyanús hogy GC
+    private List<CitizenRaceSO> citizenRaceList;
     public List<Civilization> Civilizations => civilizations;
 
     public void Init(GridSystem gridSystem, float gridSize,
-        SpatialEntityRegistry entityRegistry, IPathFinding pathFinding, Transform civParentHolder)
+        SpatialEntityRegistry entityRegistry, IPathFinding pathFinding, Transform civParentHolder,
+        List<CitizenRaceSO> citizenRaceList)
     {
-        if (gridSystem == null) throw new ArgumentNullException(nameof(gridSystem));
-        if (entityRegistry == null) throw new ArgumentNullException(nameof(entityRegistry));
-        if (pathFinding == null) throw new ArgumentNullException(nameof(pathFinding));
-        if (civParentHolder == null) throw new ArgumentNullException(nameof(civParentHolder));
+        this.gridSystem = gridSystem ?? throw new ArgumentNullException(nameof(gridSystem));
+        this.entityRegistry = entityRegistry ?? throw new ArgumentNullException(nameof(entityRegistry));
+        this.pathFinding = pathFinding ?? throw new ArgumentNullException(nameof(pathFinding));
+        this.civParentHolder = civParentHolder != null ? civParentHolder : throw new ArgumentNullException(nameof(civParentHolder));
+        this.citizenRaceList = citizenRaceList ?? throw new ArgumentNullException(nameof(citizenRaceList));
 
-        this.gridSystem = gridSystem;
         this.gridSize = gridSize;
-        this.entityRegistry = entityRegistry;
-        this.pathFinding = pathFinding;
-        this.civParentHolder = civParentHolder;
 
         territoryVisualizer.Init(gridSystem, gridSize);
         //civEvents.OnSettlementFounded += OnSettlementFounded;
@@ -110,7 +105,7 @@ public class CivilizationManager : ValidatedMonoBehaviour
         }
         LocalCivilizationEvents localCivEvents = new LocalCivilizationEvents();
         BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, localCivEvents);
-        Civilization civ = new Civilization(ID, race, gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry, territoryVisualizer, initialPopulation, localCivEvents, logger, civBaseNeedsSO, startWithMaxResources);
+        Civilization civ = new Civilization(ID, citizenRaceList[0], gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry, territoryVisualizer, initialPopulation, localCivEvents, logger, citizenRaceList[0].BaseNeedsSO, startWithMaxResources);
         civilizations.Add(civ);
     }
 

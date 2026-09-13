@@ -6,7 +6,6 @@ public class WorldController : ValidatedMonoBehaviour
 {
     [Header("References")]
     [SerializeField] GameObject chunkPrefab;
-    [SerializeField] List<BiomeDataSO> biomeList;
     [SerializeField] Transform chunkHolder;
     [Inject] ResourceVisualizer resourceVisualizer;
     [SerializeField] Texture2D heightMap;
@@ -25,9 +24,12 @@ public class WorldController : ValidatedMonoBehaviour
     public GridSystem GridSystem { get; private set; }
     [Inject] ILogger logger;
 
+    List<BiomeDataSO> biomeList;
+
     //Called by GameManager in Awake
-    public void Init()
+    public void Init(List<BiomeDataSO> biomeList)
     {
+        this.biomeList = biomeList;
         GridSystem = new GridSystem(worldWidth, worldHeight, gridEvents, GridSize, logger, biomeList);
         resourceVisualizer.Init(worldWidth, worldHeight, chunkSize, GridSize);
     }
