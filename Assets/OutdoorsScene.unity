@@ -594,112 +594,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 880719676}
   m_CullTransparentMesh: 1
---- !u!1 &1046424528
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1046424529}
-  - component: {fileID: 1046424532}
-  - component: {fileID: 1046424531}
-  - component: {fileID: 1046424530}
-  m_Layer: 0
-  m_Name: Blur
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!4 &1046424529
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1046424528}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -2, y: -0, z: 2.77}
-  m_LocalScale: {x: 0.12, y: 0.04, z: 0.19}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1823688467}
-  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
---- !u!64 &1046424530
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1046424528}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
---- !u!23 &1046424531
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1046424528}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RenderingLayerMask: 257
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 0b056966310fa7b49bfbaee236556cb3, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &1046424532
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1046424528}
-  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &1104897680
 GameObject:
   m_ObjectHideFlags: 0
@@ -1211,7 +1105,7 @@ Canvas:
   m_GameObject: {fileID: 1432803297}
   m_Enabled: 1
   serializedVersion: 3
-  m_RenderMode: 1
+  m_RenderMode: 0
   m_Camera: {fileID: 1823688466}
   m_PlaneDistance: 100
   m_PixelPerfect: 0
@@ -1479,11 +1373,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   chunkPrefab: {fileID: 9052157074373458048, guid: e56d6f546bab0da48813131a588c0c64,
     type: 3}
-  biomeList:
-  - {fileID: 11400000, guid: 43aa3e3ca346d0e428ab53bd9934f515, type: 2}
-  - {fileID: 11400000, guid: 40cada3ec579dd4438fccbd93e02216d, type: 2}
-  - {fileID: 11400000, guid: 1cd880551f7b96242977604c15c77d5d, type: 2}
-  - {fileID: 11400000, guid: 9b6eb38d42e06d447b32846f2768abad, type: 2}
   chunkHolder: {fileID: 1839879664}
   heightMap: {fileID: 2800000, guid: 8ee621bbbda212340a50fd9421445722, type: 3}
   worldWidth: 1000
@@ -1491,7 +1380,7 @@ MonoBehaviour:
   chunkSize: 100
   gridSize: 1
   useHeightMap: 0
-  resourceNumberMulitplier: 1
+  resourceNumberMulitplier: 0.58
 --- !u!4 &1498867075
 Transform:
   m_ObjectHideFlags: 0
@@ -1537,6 +1426,13 @@ MonoBehaviour:
   gameSettings: {fileID: 11400000, guid: 37c171abc1c81f847afeacdb4ce01e99, type: 2}
   civParentHolder: {fileID: 700466559}
   dayNightCycle: {fileID: 1120112780}
+  biomeList:
+  - {fileID: 11400000, guid: 43aa3e3ca346d0e428ab53bd9934f515, type: 2}
+  - {fileID: 11400000, guid: 40cada3ec579dd4438fccbd93e02216d, type: 2}
+  - {fileID: 11400000, guid: 1cd880551f7b96242977604c15c77d5d, type: 2}
+  - {fileID: 11400000, guid: 9b6eb38d42e06d447b32846f2768abad, type: 2}
+  citizenRaceList:
+  - {fileID: 11400000, guid: aaf1060b52dc8054db205eabe4dccb79, type: 2}
 --- !u!114 &1498867082
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1549,8 +1445,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eb4c99641e9b21343ac7c4ac77af70b5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  race: {fileID: 11400000, guid: aaf1060b52dc8054db205eabe4dccb79, type: 2}
-  initialPopulation: 1
+  initialPopulation: 20
   defaultBuildingsList:
   - {fileID: 11400000, guid: 94dfab3131e62a74584722ba1ed627e0, type: 2}
   - {fileID: 11400000, guid: 6d392fc25c5f9834f8c239ce2242a1e5, type: 2}
@@ -1559,7 +1454,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 256468f6f909b9f4a982a545bd5df434, type: 2}
   - {fileID: 11400000, guid: c68fdff4a19bec7499070a21cf277a3c, type: 2}
   civilizationCount: 20
-  civBaseNeedsSO: {fileID: 11400000, guid: 94e07cf78326dce4998d6d292039520e, type: 2}
   startWithMaxResources: 1
 --- !u!114 &1498867083
 MonoBehaviour:
@@ -1675,8 +1569,7 @@ Transform:
   m_LocalPosition: {x: 500, y: 257.2, z: 222.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1046424529}
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 50, y: 0, z: 0}
 --- !u!114 &1823688469

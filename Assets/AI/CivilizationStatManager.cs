@@ -31,7 +31,7 @@ public class CivilizationStatManager : IDisposable
     public int TotalStrength
     {
         get => totalStrength;
-        set
+        private set
         {
             totalStrength = value;
 
@@ -69,27 +69,41 @@ public class CivilizationStatManager : IDisposable
         }
     }
     public int TotalIntelligence { get; private set; }
+    public readonly EventProperty<float> Happiness;
+
+    #region TimedActions
+    AutoTimedAction UpdateHappiness;
+    void HappinessCalc()
+    {
+        float sum = 0;
+        for(int i = 0; i < CitizenCount; i++)
+        {
+            sum += citizens[i].Happiness;
+        }
+        Happiness.Value = sum / CitizenCount;
+    }
+    #endregion
+
 
     public CivilizationStatManager(CivilizationBaseNeedsSO baseNeeds, LocalCivilizationEvents localEvents, List<CitizenEntity> citizens, CitizenRaceSO race)
     {
-        if (baseNeeds == null) throw new ArgumentNullException(nameof(baseNeeds));
-        if (localEvents == null) throw new ArgumentNullException(nameof(localEvents));
-        if (citizens == null) throw new ArgumentNullException(nameof(citizens));
-        if (race == null) throw new ArgumentNullException(nameof(race));
+        this.baseNeeds = baseNeeds ? baseNeeds : throw new ArgumentNullException(nameof(baseNeeds));
+        this.localEvents = localEvents ?? throw new ArgumentNullException(nameof(localEvents));
+        this.citizens = citizens ?? throw new ArgumentNullException(nameof(citizens));
+        this.race = race ? race : throw new ArgumentNullException(nameof(race));
 
-        this.localEvents = localEvents;
-        this.baseNeeds = baseNeeds;
-        this.citizens = citizens;
+        Happiness = new EventProperty<float>(100);
+
+        UpdateHappiness = new AutoTimedAction(HappinessCalc, 10, 1, 1.25f);
 
         localEvents.Citizen.CitizenAdded += OnCitizenAdded;
         localEvents.Citizen.CitizenRemoved += OnCitizenRemoved;
         localEvents.Citizen.CitizenAttributesChanged += OnCitizenAttributesChanged;
-        this.race = race;
     }
 
     public void UpdateStats()
     {
-        
+        UpdateHappiness.Run();
     }
 
     public void Dispose()

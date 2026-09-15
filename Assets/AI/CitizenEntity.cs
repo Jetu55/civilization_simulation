@@ -58,6 +58,7 @@ public class CitizenEntity : IStoreMerged
 
     public float HungerRate => stats.HungerRatePerSec * Time.deltaTime;
     public float DMGRateForStarving => stats.DMGPerSecForStarving * Time.deltaTime;
+    public float Happiness => stats.Happiness;
     public byte OwnerID { get; set; }
     private bool isDead = false;
 
@@ -124,8 +125,6 @@ public class CitizenEntity : IStoreMerged
 
             GridNodeData node = gridSystem.GetNode(GridPosition);
             float happinessReduction = Race.GetBiomeHappiness(node.BiomeIndex);
-
-            Debug.LogWarning($"Type id: {node.BiomeIndex}, happiness modifier: {happinessReduction}");
 
             biomeHappinessPerSec = Race.GetBiomeHappiness(gridSystem.GetNode(GridPosition).BiomeIndex) * MIN_TO_SEC;
 

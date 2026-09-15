@@ -17,11 +17,11 @@ MonoBehaviour:
   attributeBonusesSO: {fileID: 11400000, guid: def720efd12bf6842bf5cff48a5f193b, type: 2}
   biomeHappiness:
   - biomeSO: {fileID: 11400000, guid: 43aa3e3ca346d0e428ab53bd9934f515, type: 2}
-    biomeHappiness: 0.85
+    biomeHappiness: -5
   - biomeSO: {fileID: 11400000, guid: 9b6eb38d42e06d447b32846f2768abad, type: 2}
-    biomeHappiness: 0.75
+    biomeHappiness: -6
   - biomeSO: {fileID: 11400000, guid: 1cd880551f7b96242977604c15c77d5d, type: 2}
-    biomeHappiness: 1.2
+    biomeHappiness: 2
   prefabVariations:
   - {fileID: 7312721926943274743, guid: 174aedade3a91e74e9c85b3ce33390c3, type: 3}
   - {fileID: 8704189309862478513, guid: 409dc21eeec81f149ac42f68fd471442, type: 3}
@@ -29,6 +29,7 @@ MonoBehaviour:
   stats:
     maxHP: 100
     moveSpeed: 12
+    happinesPerMinute: -1
     strength: 0
     agility: 0
     intelligence: 0

@@ -15,14 +15,14 @@ public class Civilization : IDisposable
     public WorkplaceManager WorkplaceManager { get; private set; }
 
     CivilizationCombinedBonus civCombinedBonus;
-    private CivilizationStatManager civStatManager;
-    private CitizenResearchBonusProvider citizenResearchBonuses;
-    private CivilizationResearchBonusProvider civResearchBonuses;
-    private CivilizationBuildingBonusProvider civBuildingBonusProvider;
-    private CitizenSpawnerRoutine citizenSpawner;
-    private bool startWithMaxResources;
+    CivilizationStatManager civStatManager;
+    CitizenResearchBonusProvider citizenResearchBonuses;
+    CivilizationResearchBonusProvider civResearchBonuses;
+    CivilizationBuildingBonusProvider civBuildingBonusProvider;
+    CitizenSpawnerRoutine citizenSpawner;
+    bool startWithMaxResources;
 
-    readonly List<AutoTimedAction> routineActions = new List<AutoTimedAction>();
+    readonly List<TimedAction> routineActions = new List<TimedAction>();
 
     public Civilization(byte id, CitizenRaceSO citizenRaceSO, GridSystem gridSystem,
         SpatialEntityRegistry entityRegistry, float gridSize, GridEvents gridEvents,
@@ -34,15 +34,22 @@ public class Civilization : IDisposable
         //
         ConstructionOrchestrator constructionOrchestrator = new ConstructionOrchestrator();
 
-        //bonus providers
+        #region Civilization Bonuses
+
+        #region Bonus Prodivers
+
         citizenResearchBonuses = new CitizenResearchBonusProvider(localCivEvents);
         civResearchBonuses = new CivilizationResearchBonusProvider(localCivEvents);
         civBuildingBonusProvider = new CivilizationBuildingBonusProvider(localCivEvents);
-        //bonus providers end
+
+        #endregion
+
         civCombinedBonus = new CivilizationCombinedBonus();
         civCombinedBonus.AddBonusProvider(citizenResearchBonuses);
         civCombinedBonus.AddBonusProvider(civResearchBonuses);
         civCombinedBonus.AddBonusProvider(civBuildingBonusProvider);
+
+        #endregion
 
         TaskManager = new TaskManager();
         ResourceManager = new ResourceManager(localCivEvents, id, startWithMaxResources, civCombinedBonus);
@@ -82,21 +89,26 @@ public class Civilization : IDisposable
         //TEST
         //constructionOrchestrator.TryConstruct(BuildingType.ResourceGenerator, out var rask);
 
-        //executors
+        #region Director Setup
+
+        #region Executors
         ResourceCollectionExecutor resourceCollectionExecutor = new ResourceCollectionExecutor(ResourceManager, TaskManager, civStatManager, id, entityRegistry, BuildingManager, gridSystem);
         WorkplaceAssignerExecutor workplaceAssignerExecutor = new WorkplaceAssignerExecutor(WorkplaceManager, TaskManager);
-        //executors end
+        #endregion
 
-        //monitors
+        Director = new CivilizationDirector(BuildingManager, LocalEvents, resourceCollectionExecutor, constructionOrchestrator, workplaceAssignerExecutor);
+
+        #region Monitors
+
+        // - Monitors creation
         ResourceMonitor resourceMonitor = new ResourceMonitor(ResourceManager, LocalEvents);
         ResourceStorageMonitor resourceStorageMonitor = new ResourceStorageMonitor(ResourceManager, LocalEvents, civStatManager);
         ExpansionMonitor expansionMonitor = new ExpansionMonitor(civStatManager, BuildingManager.Queries, LocalEvents);
         WorkplaceMonitor workplaceMonitor = new WorkplaceMonitor(WorkplaceManager, LocalEvents);
         ResourceGenerationWorkplaceMonitor resourceGenerationWorkplaceMonitor = new ResourceGenerationWorkplaceMonitor(ResourceManager, LocalEvents);
         ResidencyMonitor residencyMonitor = new ResidencyMonitor(LocalEvents, BuildingManager.Queries, civStatManager);
-        //monitors end
 
-        Director = new CivilizationDirector(BuildingManager, LocalEvents, resourceCollectionExecutor, constructionOrchestrator, workplaceAssignerExecutor);
+        // - Monitors assignment
         Director.AddMonitor(resourceMonitor);
         Director.AddMonitor(resourceStorageMonitor);
         Director.AddMonitor(expansionMonitor);
@@ -104,26 +116,34 @@ public class Civilization : IDisposable
         Director.AddMonitor(resourceGenerationWorkplaceMonitor);
         Director.AddMonitor(residencyMonitor);
 
-        List<IRoutine> routines = new List<IRoutine>();
+        #endregion
+        #endregion
+
         Vector3 citizenStartPos = new Vector3(startPos.x+0.5f, 0f, startPos.y-0.5f);
-        //Routines
+
+        #region Routines
+        List<IRoutine> routines = new List<IRoutine>();
+
+        // - Routines creation
         citizenSpawner = new CitizenSpawnerRoutine(citizenRaceSO, civCombinedBonus, LocalEvents, citizenStartPos, id);
 
         routines.Add(citizenSpawner);
         routines.Add(new MaintenanceRoutine(BuildingManager.Queries, ResourceManager));
-        //Routines end
 
-        SpawnInitialPopulation(this, initialPopulation);
-
+        // - Routines assignment
         foreach (IRoutine routine in routines)
         {
             routineActions.Add(new AutoTimedAction(routine.RunRoutine, routine.RunFrequency));
         }
+        #endregion
+
+        SpawnInitialPopulation(this, initialPopulation);
     }
 
     public void UpdateCivilization()
     {
         Director.RunMonitors();
+        civStatManager.UpdateStats();
         for(int i = 0; i < routineActions.Count; i++)
         {
             routineActions[i].Run();

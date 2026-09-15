@@ -3,7 +3,7 @@ using System;
 public class ManualTimedAction : TimedAction
 {
     private bool canRun = false;
-    public ManualTimedAction(Action action, float secondsToWaitBetweenActions) : base(action, secondsToWaitBetweenActions)
+    public ManualTimedAction(Action action, float secondsToWaitBetweenActions, float minRandomMultiplier = MIN_RANDOM_MULTIPLIER, float maxRandomMultiplier = MAX_RANDOM_MULTIPLIER) : base(action, secondsToWaitBetweenActions, minRandomMultiplier, maxRandomMultiplier)
     { }
 
     public override bool Run()
