@@ -21,6 +21,11 @@ public class GameManager : ValidatedMonoBehaviour, IDIInitializer
     GridEvents gridEvents = new GridEvents();
     GameEvents gameEvents = new GameEvents();
 
+    void OnApplicationQuit()
+    {
+        Debug.Log(PerformanceLogger.GetRuntimeInfoLog());
+    }
+
     public object[] InitializeDI()
     {
         return new object[]

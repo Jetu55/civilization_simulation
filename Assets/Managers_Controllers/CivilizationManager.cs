@@ -73,19 +73,15 @@ public class CivilizationManager : ValidatedMonoBehaviour
         //civEvents.OnSettlementFounded -= OnSettlementFounded;
     }
 
-    static readonly ProfilerMarker CitizenMarker = new ProfilerMarker("CitizenManager.Update ----");
-
-    static readonly ProfilerMarker CivilizationMarker = new ProfilerMarker("CivilizationManager.Update ----");
-
     // Update is called once per frame
     void Update()
     {
         for (int i = 0; i < civilizations.Count; i++)
         {
             //call faction.Update
-            using(CitizenMarker.Auto()) civilizations[i].CitizenManager.UpdateCitizens();
+            using(PerformanceLogger.Sample("CivilizationManager.Citizen.Update")) civilizations[i].CitizenManager.UpdateCitizens();
 
-            using (CivilizationMarker.Auto()) civilizations[i].UpdateCivilization();
+            using (PerformanceLogger.Sample("CivilizationManager.Civilizatoin.Update")) civilizations[i].UpdateCivilization();
 
             //if(i % 3 == Time.frameCount % 3)
             //{
