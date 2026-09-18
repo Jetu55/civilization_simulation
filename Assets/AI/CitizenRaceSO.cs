@@ -6,20 +6,22 @@ using System.Collections.Generic;
 [CreateAssetMenu(fileName = "CitizenRaceSO", menuName = "AI/CitizenRaceData")]
 public class CitizenRaceSO : ScriptableObject
 {
-    [SerializeField] private string raceName;
-    [SerializeField] private CivilizationBaseNeedsSO baseNeedsSO;
-    [SerializeField] private CitizenAttributeBonusesSO attributeBonusesSO;
-    [SerializeField] private List<CitizenBiomeHappinessPair> biomeHappiness;
+    [SerializeField] string raceName;
+    [SerializeField] CivilizationBaseNeedsSO baseNeedsSO;
+    [SerializeField] CitizenAttributeBonusesSO attributeBonusesSO;
+    [SerializeField] List<CitizenBiomeHappinessPair> biomeHappiness;
 
     [Header("Visuals")]
-    [SerializeField] private GameObject[] prefabVariations;
+    [SerializeField] GameObject[] prefabVariations;
+    [SerializeField] BuildingVisualThemeSO buildingsVisualTheme;
 
-    [SerializeField] private CitizenBaseStats stats;
-    private float[] happinessPerBiome;
+    [SerializeField] CitizenBaseStats stats;
+    float[] happinessPerBiome;
     public string RaceName => raceName;
-    public GameObject GetPrefab()
+    public BuildingVisualThemeSO BuildingVisuals => buildingsVisualTheme;
+    public GameObject GetCitizenPrefab()
     {
-        if (prefabVariations == null || prefabVariations.Length == 0) throw new ArgumentException(nameof(prefabVariations) + " it is null or empty");
+        if (prefabVariations == null || prefabVariations.Length == 0) throw new ArgumentException("[CitizenRaceSO]" + nameof(prefabVariations) + " it is null or empty");
         return prefabVariations[Random.Range(0, prefabVariations.Length)];
     }
 

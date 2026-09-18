@@ -155,7 +155,7 @@ public class CitizenEntity : IStoreMerged
         if (civEvents == null) throw new ArgumentNullException(nameof(civEvents));
 
         Race = race;
-        VisualPrefab = race.GetPrefab();
+        VisualPrefab = race.GetCitizenPrefab();
         WorldPosition = startPos;
         TargetWorldPosition = startPos;
         OwnerID = ownerID;

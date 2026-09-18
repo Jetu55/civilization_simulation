@@ -9,6 +9,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
     private readonly Dictionary<BuildingType, IBuildingModule> modules = new Dictionary<BuildingType, IBuildingModule>();
 
     private readonly LocalCivilizationEvents localEvents;
+    public GameObject Prefab { get; }
 
     public bool IsWalkable => false;
     public int Width => BuildingData.Width;
@@ -24,13 +25,14 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
 
     public bool IsValid { get; private set; } = true;
 
-    public BuildingEntity(BuildingDataSO data, Vector2Int position, byte ownerID, BuildingContext buildingContext)
+    public BuildingEntity(BuildingDataSO data, GameObject prefab, Vector2Int position, byte ownerID, BuildingContext buildingContext)
     {
         localEvents = buildingContext.LocalEvents;
         BuildingData = data;
         Position = position;
         InteractPosition = new Vector3(position.x + 0.5f, 0, position.y-0.5f);
         OwnerID = ownerID;
+        Prefab = prefab;
 
         foreach (BuildingServiceDataSO serviceData in data.Services)
         {

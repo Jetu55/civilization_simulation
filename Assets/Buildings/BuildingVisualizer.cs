@@ -32,16 +32,14 @@ public class BuildingVisualizer : MonoBehaviour
         if(entity is BlueprintEntity blueprint)
         {
             Vector3 worldPos = new Vector3(blueprint.Position.x * gridSize, 0, blueprint.Position.y * gridSize);
-            GameObject blueprintGO = Instantiate(blueprint.BuildingData.Prefab, worldPos, Quaternion.identity);
+            GameObject blueprintGO = Instantiate(blueprint.Prefab, worldPos, Quaternion.identity);
             blueprintGO.GetComponent<Renderer>().sharedMaterial = blueprintMaterial;
             blueprints[blueprint] = blueprintGO;
-
-        Debug.LogWarning("Asd");
         }
         else if(entity is BuildingEntity building)
         {
             Vector3 worldPos = new Vector3(building.Position.x * gridSize, 0, building.Position.y * gridSize);
-            GameObject buildingGO = Instantiate(building.BuildingData.Prefab, worldPos, Quaternion.identity);
+            GameObject buildingGO = Instantiate(building.Prefab, worldPos, Quaternion.identity);
             buildings[building] = buildingGO;
 
             //DrawSimpleTerritory(building, buildingGO);

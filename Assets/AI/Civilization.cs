@@ -55,7 +55,7 @@ public class Civilization : IDisposable
         ResourceManager = new ResourceManager(localCivEvents, id, startWithMaxResources, civCombinedBonus);
 
         BuildingContext _buildingContext = new BuildingContext(localCivEvents, ResourceManager, civCombinedBonus);
-        BuildingManager = new BuildingManager(buildingRegistry, territoryVisualizer, id, gridSystem, Color.green, localCivEvents, TaskManager, _buildingContext);
+        BuildingManager = new BuildingManager(buildingRegistry, territoryVisualizer, id, gridSystem, Color.green, localCivEvents, TaskManager, _buildingContext, citizenRaceSO.BuildingVisuals);
 
         List<CitizenEntity> citizens = new List<CitizenEntity>();
 

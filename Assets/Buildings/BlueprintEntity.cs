@@ -12,6 +12,7 @@ public class BlueprintEntity : IGridEntity, ILockGrid
     public int LockRadius { get; private set; }
     public Vector2Int Position { get; private set; }
     public Vector3 InteractPosition { get; private set; }
+    public GameObject Prefab { get; }
 
     public bool IsValid => !IsCompleted;
     public bool IsCompleted => currentWork >= requiredWork;
@@ -23,13 +24,15 @@ public class BlueprintEntity : IGridEntity, ILockGrid
 
     public Action<BlueprintEntity> InvokeBlueprintCompleted;
 
-    public BlueprintEntity(BuildingDataSO buildingDataSO, Vector2Int position, Action<BlueprintEntity> InvokeBlueprintCompleted)
+    public BlueprintEntity(BuildingDataSO buildingDataSO, GameObject prefab, Vector2Int position, Action<BlueprintEntity> InvokeBlueprintCompleted)
     {
         BuildingData = buildingDataSO;
         Position = position;
         Width = buildingDataSO.Width;
         Height = buildingDataSO.Height;
         LockRadius = buildingDataSO.LockRadius;
+        Prefab = prefab;
+
         requiredWork = buildingDataSO.ResourceCostSum;
         this.InvokeBlueprintCompleted = InvokeBlueprintCompleted;
         currentWork = 0;

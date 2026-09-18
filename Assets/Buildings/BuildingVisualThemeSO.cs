@@ -2,20 +2,16 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+[CreateAssetMenu(fileName = "BuildingVisualTheme", menuName = "Civilization/BuildingTheme")]
 public class BuildingVisualThemeSO : ScriptableObject
 {
+    [SerializeField] string themeName;
     [SerializeField] List<BuildingSkin> buildingSkins = new();
     [SerializeField] GameObject fallbackPrefab;
 
     private Dictionary<BuildingDataSO, GameObject> skinDict;
 
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="buildingDataSO">The building we are searching for</param>
-    /// <param name="prefab">The gameobject prefab</param>
-    /// <returns>True if the gameobject was found in the buildingSkins, false if it returns with the fallback prefab</returns>
-    public bool GetPrefab(BuildingDataSO buildingDataSO, out GameObject prefab)
+    public GameObject GetPrefab(BuildingDataSO buildingDataSO)
     {
         if (fallbackPrefab == null) throw new ArgumentNullException("[BuildingVisualThemeSO] fallbackPrefab is null");
         if(skinDict == null)
@@ -29,11 +25,11 @@ public class BuildingVisualThemeSO : ScriptableObject
             }
         }
 
-        if (skinDict.TryGetValue(buildingDataSO, out prefab)) return true;
+        if (skinDict.TryGetValue(buildingDataSO, out GameObject prefab)) return prefab;
 
-        prefab = fallbackPrefab;
+        Debug.LogWarning($"[BuildingVisualThemeSO] In {themeName} prefab was not found for {buildingDataSO}, fallback was used instead");
 
-        return false;
+        return fallbackPrefab;
     }
 
     [Serializable]

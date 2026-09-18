@@ -6,7 +6,6 @@ using UnityEngine;
 public class BuildingDataSO : ScriptableObject
 {
     [SerializeField] private string buildingName;
-    [SerializeField] private GameObject prefab;
 
     [SerializeField] private List<BuildingServiceDataSO> services = new List<BuildingServiceDataSO>();
     [SerializeField] private List<ResourceGroupValuePair> resourceCosts = new List<ResourceGroupValuePair>();
@@ -27,7 +26,6 @@ public class BuildingDataSO : ScriptableObject
     public List<ResourceGroupValuePair> MaintenanceCosts => maintenanceCosts;
 
     public string BuildingName => buildingName;
-    public GameObject Prefab => prefab;
     public int Width => width;
     public int Height => height;
     public int LockRadius => lockRadius;

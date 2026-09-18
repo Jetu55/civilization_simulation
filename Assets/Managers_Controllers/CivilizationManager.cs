@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using System;
-using Unity.Profiling;
+using Random = UnityEngine.Random;
 
 public class CivilizationManager : ValidatedMonoBehaviour
 {
@@ -93,15 +93,15 @@ public class CivilizationManager : ValidatedMonoBehaviour
 
     private void CreateCivilization()
     {
-        byte ID;
-        if(!idProvider.TryGetID(out ID))
+        if(!idProvider.TryGetID(out byte ID))
         {
             Debug.LogWarning("Maximum number of civilizations reached, no more IDs available.");
             return;
         }
+        int randomIndex = Random.Range(0, citizenRaceList.Count - 1);
         LocalCivilizationEvents localCivEvents = new LocalCivilizationEvents();
         BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, localCivEvents);
-        Civilization civ = new Civilization(ID, citizenRaceList[0], gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry, territoryVisualizer, initialPopulation, localCivEvents, logger, citizenRaceList[0].BaseNeedsSO, startWithMaxResources);
+        Civilization civ = new Civilization(ID, citizenRaceList[randomIndex], gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry, territoryVisualizer, initialPopulation, localCivEvents, logger, citizenRaceList[randomIndex].BaseNeedsSO, startWithMaxResources);
         civilizations.Add(civ);
     }
 
