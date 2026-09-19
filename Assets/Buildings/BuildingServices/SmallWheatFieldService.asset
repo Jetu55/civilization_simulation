@@ -20,7 +20,7 @@ MonoBehaviour:
   neededWork: 100
   resourceYields:
   - Type: 3
-    Value: 50
+    Value: 75
   minimumTimeBetween: 0
   accumulationDataPerSec:
     StrengthAccumulation: 0

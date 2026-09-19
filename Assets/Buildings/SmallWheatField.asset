@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: SmallWheatField
   m_EditorClassIdentifier: 
   buildingName: Small Wheat Field
-  prefab: {fileID: 6493995290163730682, guid: 6fcf379bb9574c64e8051a7f9576e4c9, type: 3}
   services:
   - {fileID: 11400000, guid: 48ec5353e8c9ec64ca1109cd0b1ccee9, type: 2}
   resourceCosts:
@@ -22,8 +21,8 @@ MonoBehaviour:
   maintenanceCosts:
   - Type: 0
     Value: 2
-  width: 3
-  height: 3
+  width: 6
+  height: 6
   lockRadius: 1
   territoryRadius: 0
   baseMaxBuilding: 10

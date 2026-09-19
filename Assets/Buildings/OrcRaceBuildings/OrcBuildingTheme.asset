@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e846e7a86975944c8e3b925ceb43661, type: 3}
+  m_Name: OrcBuildingTheme
+  m_EditorClassIdentifier: 
+  themeName: OrcTheme
+  buildingSkins:
+  - buildingData: {fileID: 11400000, guid: c68fdff4a19bec7499070a21cf277a3c, type: 2}
+    prefab: {fileID: 1833461696348961194, guid: ba603deba9364ff4590b39dfaa6565b5,
+      type: 3}
+  - buildingData: {fileID: 11400000, guid: 94dfab3131e62a74584722ba1ed627e0, type: 2}
+    prefab: {fileID: 1636108725822353200, guid: df47cd05d9faec944a87050c7f212bee,
+      type: 3}
+  - buildingData: {fileID: 11400000, guid: 6d392fc25c5f9834f8c239ce2242a1e5, type: 2}
+    prefab: {fileID: 5108480604090100721, guid: 1a25afec1dbd75f419e55408e8638a0d,
+      type: 3}
+  - buildingData: {fileID: 11400000, guid: 256468f6f909b9f4a982a545bd5df434, type: 2}
+    prefab: {fileID: 3280557008360904442, guid: 7e6015ab9c499d64d999c283a559384e,
+      type: 3}
+  - buildingData: {fileID: 11400000, guid: ae9ed3a721892764dbf921f690240bad, type: 2}
+    prefab: {fileID: 1415194519592434826, guid: a6158e103c13f6d4b8b5459f57770d20,
+      type: 3}
+  - buildingData: {fileID: 11400000, guid: 324b8994ef4e5d348b082b82c88c3e6a, type: 2}
+    prefab: {fileID: 906282838844072922, guid: 2bb9294a1673b6b42920d5388a7da94c, type: 3}
+  fallbackPrefab: {fileID: 3234935467572709957, guid: 08c4c161463968f4cab14986a51105e6,
+    type: 3}

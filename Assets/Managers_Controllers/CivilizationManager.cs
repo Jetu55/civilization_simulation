@@ -98,7 +98,7 @@ public class CivilizationManager : ValidatedMonoBehaviour
             Debug.LogWarning("Maximum number of civilizations reached, no more IDs available.");
             return;
         }
-        int randomIndex = Random.Range(0, citizenRaceList.Count - 1);
+        int randomIndex = Random.Range(0, citizenRaceList.Count);
         LocalCivilizationEvents localCivEvents = new LocalCivilizationEvents();
         BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, localCivEvents);
         Civilization civ = new Civilization(ID, citizenRaceList[randomIndex], gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry, territoryVisualizer, initialPopulation, localCivEvents, logger, citizenRaceList[randomIndex].BaseNeedsSO, startWithMaxResources);

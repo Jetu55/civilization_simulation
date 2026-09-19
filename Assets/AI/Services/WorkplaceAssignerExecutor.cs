@@ -17,31 +17,34 @@ public class WorkplaceAssignerExecutor
 
     public void CreateWorkplaceTask((BuildingEntity, BuildingType) pair)
     {
-        if (!wm.Workplaces.TryGetValue(pair, out var workplaceData)) return;
-        for (int i = 0; i < workplaceData.RemainingSpace; i++)
+        using(PerformanceLogger.Sample("WorkplaceAssignerExecutor.CreateWorkplaceTask"))
         {
-            if(pair.Item1.TryGetModule(pair.Item2, out IWorkplaceModule module))
+            if (!wm.Workplaces.TryGetValue(pair, out var workplaceData)) return;
+            for (int i = 0; i < workplaceData.RemainingSpace; i++)
             {
-                if (module.IsReadyForWorker())
+                if (pair.Item1.TryGetModule(pair.Item2, out IWorkplaceModule module))
                 {
-                    int prio = module.GetCurrentWorkplacePriority();
-                    if (prio <= 0)
+                    if (module.IsReadyForWorker())
                     {
-                        if (prio == 0) Debug.LogWarning($"WorkplaceAssignerExecutorban a munkahely priority 0 ({pair.Item1.BuildingData.BuildingName}), ezt ki kéne szórni már a monitorban");
-                        if (prio < 0) Debug.LogWarning($"WorkplaceAssignerExecutorban a munkahely priority negatív ({pair.Item1.BuildingData.BuildingName}), nincs elég anyag a használathoz.");
+                        int prio = module.GetCurrentWorkplacePriority();
+                        if (prio <= 0)
+                        {
+                            if (prio == 0) Debug.LogWarning($"WorkplaceAssignerExecutorban a munkahely priority 0 ({pair.Item1.BuildingData.BuildingName}), ezt ki kéne szórni már a monitorban");
+                            if (prio < 0) Debug.LogWarning($"WorkplaceAssignerExecutorban a munkahely priority negatív ({pair.Item1.BuildingData.BuildingName}), nincs elég anyag a használathoz.");
+                            continue;
+                        }
+                        module.PayUsageCost();
+                        WorkAtBuildingTask task = new WorkAtBuildingTask(pair.Item2, pair.Item1, prio);
+                        SubmitTask(task, pair);
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"Nincs elég anyag a használathoz.");
                         continue;
                     }
-                    module.PayUsageCost();
-                    WorkAtBuildingTask task = new WorkAtBuildingTask(pair.Item2, pair.Item1, prio);
-                    SubmitTask(task, pair);
                 }
-                else
-                {
-                    Debug.LogWarning($"Nincs elég anyag a használathoz.");
-                    continue;
-                }
+                else Debug.LogError($"Ilyen nem lehetne, nincs ilyen workplace module a BuildingEntityn\n {pair.Item1.BuildingData.BuildingName}");
             }
-            else Debug.LogError($"Ilyen nem lehetne, nincs ilyen workplace module a BuildingEntityn\n {pair.Item1.BuildingData.BuildingName}");
         }
     }
 

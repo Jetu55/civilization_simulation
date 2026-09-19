@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 685281a2e37bc664999469e6e215da08, type: 3}
+  m_Name: OrcRace
+  m_EditorClassIdentifier: 
+  raceName: 
+  baseNeedsSO: {fileID: 0}
+  attributeBonusesSO: {fileID: 0}
+  biomeHappiness: []
+  prefabVariations: []
+  buildingsVisualTheme: {fileID: 0}
+  stats:
+    maxHP: 0
+    moveSpeed: 0
+    happinesPerMinute: 0
+    strength: 0
+    agility: 0
+    intelligence: 0
+    resourceCapacity: 0
+    resourceGatherSpeedMultiplier: 0
+    constructionSpeed: 0
+    maxHunger: 0
+    hungerRatePerMinute: 0
+    dmgPerMinForStarving: 0
