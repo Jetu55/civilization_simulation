@@ -14,20 +14,20 @@ public class ResourceManager : IDisposable, IResourceManager
         public float Stored; //currently in storage
 
         public float DefProduction; //the default amount earned per minute without bonuses
-        public float Production => DefProduction * bonus.CivBonusData.ResourceGenerationMultiplier; //how much is earned per minute with bonuses
+        public float Production => DefProduction * bonus.CivilizationBonus.Value.ResourceGenerationMultiplier; //how much is earned per minute with bonuses
         public float DefProductionPending;
-        public float ProductionPending => DefProductionPending * bonus.CivBonusData.ResourceGenerationMultiplier;
+        public float ProductionPending => DefProductionPending * bonus.CivilizationBonus.Value.ResourceGenerationMultiplier;
 
         public float DefConsumption; //the default amount consumed per minute without bonuses
         public float Consumption => DefConsumption; //how much is consumed per minute with bonuses
         public float DefConsumptionPending;
-        public float ConsumptionPending => DefConsumptionPending * bonus.CivBonusData.ResourceGenerationMultiplier;
+        public float ConsumptionPending => DefConsumptionPending * bonus.CivilizationBonus.Value.ResourceGenerationMultiplier;
 
         public float DefMaxStorage; //maximum capacity without bonuses
-        public float MaxStorage => DefMaxStorage * bonus.CivBonusData.StorageCapacityMultiplier; //maximum capacity with bonuses
+        public float MaxStorage => DefMaxStorage * bonus.CivilizationBonus.Value.StorageCapacityMultiplier; //maximum capacity with bonuses
         public float PendingResources; //currently anticipated resources that are on the way to the storage
         public float DefPendingMaxStorage; //anticipated maximum capacity with the storages currently under contruction without bonuses
-        public float PendingMaxStorage => DefPendingMaxStorage * bonus.CivBonusData.StorageCapacityMultiplier; //anticipated maximum capacity with the storages currently under contruction with bonuses
+        public float PendingMaxStorage => DefPendingMaxStorage * bonus.CivilizationBonus.Value.StorageCapacityMultiplier; //anticipated maximum capacity with the storages currently under contruction with bonuses
     
         public ResourceStats(CivilizationCombinedBonus bonus)
         {

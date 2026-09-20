@@ -40,6 +40,7 @@ public class BuildingVisualizer : MonoBehaviour
         {
             Vector3 worldPos = new Vector3(building.Position.x * gridSize, 0, building.Position.y * gridSize);
             GameObject buildingGO = Instantiate(building.Prefab, worldPos, Quaternion.identity);
+            building.BuildingDeterioration.AddRenderer(buildingGO.GetComponent<Renderer>());
             buildings[building] = buildingGO;
 
             //DrawSimpleTerritory(building, buildingGO);

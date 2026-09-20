@@ -62,6 +62,7 @@ public class Health : IHealth, IDisposable
 
     private void OnMaxHPChanged(float value)
     {
+        HP = HP;
         MaxHPChanged?.Invoke(value);
     }
 }

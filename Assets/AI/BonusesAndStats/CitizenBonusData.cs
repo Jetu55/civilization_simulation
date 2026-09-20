@@ -30,5 +30,6 @@ public readonly struct CitizenBonusData
     }
 
     public static CitizenBonusData Zero => new CitizenBonusData(0, 0, 0);
+    public static CitizenBonusData One => new CitizenBonusData(1, 1, 1);
 }
 

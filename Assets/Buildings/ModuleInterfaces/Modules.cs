@@ -177,7 +177,7 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
 
             foreach (ResourceGroupValuePair resource in resourceYields)
             {
-                resourceManager.AddResource(resource.Type, resource.Value * civBonus.CivBonusData.ResourceGenerationMultiplier);
+                resourceManager.AddResource(resource.Type, resource.Value * civBonus.CivilizationBonus.Value.ResourceGenerationMultiplier);
             }
         }
     }

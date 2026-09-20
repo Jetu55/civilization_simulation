@@ -4,9 +4,9 @@ using UnityEngine;
 
 public class CivilizationCombinedBonus : IDisposable
 {
-    public EventProperty<CitizenBonusData> CitizenBonusData { get; private set; }
+    public EventProperty<CitizenBonusData> CitizenBonus { get; private set; }
 
-    public EventProperty<CivilizationBonusData> CivilizationBonusData { get; private set; }
+    public EventProperty<CivilizationBonusData> CivilizationBonus { get; private set; }
 
     readonly LocalCivilizationEvents localEvents;
 
@@ -14,13 +14,16 @@ public class CivilizationCombinedBonus : IDisposable
     {
         this.localEvents = localEvents;
 
-        CitizenBonusData.OnValueChanged += OnCitizenDataChanged;
-        CivilizationBonusData.OnValueChanged += OnCivilizationDataChanged;
+        CitizenBonus = new EventProperty<CitizenBonusData>(CitizenBonusData.One);
+        CivilizationBonus = new EventProperty<CivilizationBonusData>(CivilizationBonusData.One);
+
+        CitizenBonus.OnValueChanged += OnCitizenDataChanged;
+        CivilizationBonus.OnValueChanged += OnCivilizationDataChanged;
     }
 
     public void AddBonusProvider(ICitizenBonusProvider provider)
     {
-        CitizenBonusData.Value += provider.CitizenBonusData;
+        CitizenBonus.Value += provider.CitizenBonusData;
 
         provider.BonusChanged += OnCitizenBonusChanged;
         provider.Disposed += OnCitizenProviderDisposed;
@@ -28,7 +31,7 @@ public class CivilizationCombinedBonus : IDisposable
 
     public void AddBonusProvider(ICivilizationBonusProvider provider)
     {
-        CivilizationBonusData.Value += provider.CivBonusData;
+        CivilizationBonus.Value += provider.CivBonusData;
 
         provider.BonusChanged += OnCivBonusChanged;
         provider.Disposed += OnCivProviderDisposed;
@@ -36,17 +39,17 @@ public class CivilizationCombinedBonus : IDisposable
 
     public void OnCivBonusChanged(CivilizationBonusData change)
     {
-        CivilizationBonusData.Value += change;
+        CivilizationBonus.Value += change;
     }
 
     public void OnCitizenBonusChanged(CitizenBonusData change)
     {
-        CitizenBonusData.Value += change;
+        CitizenBonus.Value += change;
     }
 
     public void OnCivProviderDisposed(ICivilizationBonusProvider provider)
     {
-        CivilizationBonusData.Value -= provider.CivBonusData;
+        CivilizationBonus.Value -= provider.CivBonusData;
 
         provider.BonusChanged -= OnCivBonusChanged;
         provider.Disposed -= OnCivProviderDisposed;
@@ -54,7 +57,7 @@ public class CivilizationCombinedBonus : IDisposable
 
     public void OnCitizenProviderDisposed(ICitizenBonusProvider provider)
     {
-        CitizenBonusData.Value -= provider.CitizenBonusData;
+        CitizenBonus.Value -= provider.CitizenBonusData;
 
         provider.BonusChanged -= OnCitizenBonusChanged;
         provider.Disposed -= OnCitizenProviderDisposed;
@@ -62,10 +65,10 @@ public class CivilizationCombinedBonus : IDisposable
 
     public void Dispose()
     {
-        CitizenBonusData.OnValueChanged -= OnCitizenDataChanged;
-        CivilizationBonusData.OnValueChanged -= OnCivilizationDataChanged;
+        CitizenBonus.OnValueChanged -= OnCitizenDataChanged;
+        CivilizationBonus.OnValueChanged -= OnCivilizationDataChanged;
     }
 
-    void OnCitizenDataChanged(CitizenBonusData bonus) => localEvents.Research.InvokeCitizenBonusChanged(bonus);
-    void OnCivilizationDataChanged(CivilizationBonusData bonus) => localEvents.Research.InvokeCivilizationBonusChanged(bonus);
+    void OnCitizenDataChanged(CitizenBonusData bonus) => localEvents.General.InvokeCitizenBonusChanged(bonus);
+    void OnCivilizationDataChanged(CivilizationBonusData bonus) => localEvents.General.InvokeCivilizationBonusChanged(bonus);
 }

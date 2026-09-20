@@ -47,11 +47,11 @@ public class CitizenEntity : IStoreMerged
 
     public float CurrentCapacity => StoredResources.Values.Sum();
 
-    public float MaximumCarriedResourceAmount => stats.ResourceCapacity * civCombinedBonuses.CitizenBonusData.CarryCapacityMultiplier;
+    public float MaximumCarriedResourceAmount => stats.ResourceCapacity * civCombinedBonuses.CitizenBonus.Value.CarryCapacityMultiplier;
 
-    public float ResourceGatherSpeed => stats.ResourceGatherSpeedMultiplier * civCombinedBonuses.CitizenBonusData.GatherSpeedMultiplier * Time.deltaTime;
+    public float ResourceGatherSpeed => stats.ResourceGatherSpeedMultiplier * civCombinedBonuses.CitizenBonus.Value.GatherSpeedMultiplier * Time.deltaTime;
 
-    public float ConstructionSpeed => stats.ConstructionSpeed * civCombinedBonuses.CitizenBonusData.ConstructionSpeedMultiplier * Time.deltaTime;
+    public float ConstructionSpeed => stats.ConstructionSpeed * civCombinedBonuses.CitizenBonus.Value.ConstructionSpeedMultiplier * Time.deltaTime;
 
     public float Hunger => stats.Hunger;
     public float GetHungerAmount => stats.MaximumHunger - stats.Hunger;

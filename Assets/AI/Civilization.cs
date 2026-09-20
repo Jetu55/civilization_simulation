@@ -44,7 +44,7 @@ public class Civilization : IDisposable
 
         #endregion
 
-        civCombinedBonus = new CivilizationCombinedBonus();
+        civCombinedBonus = new CivilizationCombinedBonus(localCivEvents);
         civCombinedBonus.AddBonusProvider(citizenResearchBonuses);
         civCombinedBonus.AddBonusProvider(civResearchBonuses);
         civCombinedBonus.AddBonusProvider(civBuildingBonusProvider);

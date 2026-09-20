@@ -6,6 +6,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
 {
     public BuildingDataSO BuildingData { get; private set; }
     public BuildingHP HP { get; private set; }
+    public BuildingDeteriorationVisualizer BuildingDeterioration { get; private set; }
 
     private readonly Dictionary<BuildingType, IBuildingModule> modules = new Dictionary<BuildingType, IBuildingModule>();
 
@@ -35,6 +36,8 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
         OwnerID = ownerID;
         Prefab = prefab;
         HP = new BuildingHP(data.BaseMaxHealth, buildingContext);
+        Debug.LogWarning("HP: " + HP.Health.HP.ToString());
+        BuildingDeterioration = new BuildingDeteriorationVisualizer(HP);
 
         foreach (BuildingServiceDataSO serviceData in data.Services)
         {
@@ -101,6 +104,10 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
         {
             module.OnDestroy();
         }
+
+        HP.Dispose();
+        BuildingDeterioration.Dispose();
+
         localEvents.InvokeBuildingDestroyed(this);
         IsValid = false;
     }
@@ -140,6 +147,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
 
         stats.Add("OwnerID: ", OwnerID.ToString());
         stats.Add("Position: ", Position.ToString());
+        stats.Add("Health: ", HP.Health.HP.ToString());
 
         //foreach(var kvp in modules)
         //{
