@@ -86,6 +86,14 @@ public class LocalCivilizationEvents
         
         public event Action<CitizenBonusData> CitizenBonusResearchCompleted;
         public void InvokeCitizenBonusResearchCompleted(CitizenBonusData bonus) => CitizenBonusResearchCompleted?.Invoke(bonus);
+
+
+        public event Action<CivilizationBonusData> CivilizationBonusChanged;
+        public void InvokeCivilizationBonusChanged(CivilizationBonusData bonus) => CivilizationBonusChanged?.Invoke(bonus);
+
+
+        public event Action<CitizenBonusData> CitizenBonusChanged;
+        public void InvokeCitizenBonusChanged(CitizenBonusData bonus) => CitizenBonusChanged?.Invoke(bonus);
     }
 
     //Internal civilization signals

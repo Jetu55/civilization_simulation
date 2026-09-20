@@ -1433,6 +1433,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9b6eb38d42e06d447b32846f2768abad, type: 2}
   citizenRaceList:
   - {fileID: 11400000, guid: aaf1060b52dc8054db205eabe4dccb79, type: 2}
+  - {fileID: 11400000, guid: 909b37aca7d08034b91a507767b143df, type: 2}
 --- !u!114 &1498867082
 MonoBehaviour:
   m_ObjectHideFlags: 0

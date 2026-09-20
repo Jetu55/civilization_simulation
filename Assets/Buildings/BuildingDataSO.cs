@@ -22,6 +22,9 @@ public class BuildingDataSO : ScriptableObject
     [Header("MaxNumber")]
     [SerializeField] private int baseMaxBuilding;
 
+    [Header("Other Stats")]
+    [SerializeField] float baseMaxHealth;
+
     public List<ResourceGroupValuePair> ResourceCosts => resourceCosts;
     public List<ResourceGroupValuePair> MaintenanceCosts => maintenanceCosts;
 
@@ -33,6 +36,7 @@ public class BuildingDataSO : ScriptableObject
     public bool IsTerritoryExpander => territoryRadius > 0;
     public float ResourceCostSum => ResourceCosts.Sum(rc => rc.Value);
     public int MaxBuildingNumber => baseMaxBuilding;
+    public float BaseMaxHealth => baseMaxHealth;
 
     public IReadOnlyList<BuildingServiceDataSO> Services => services.AsReadOnly();
 

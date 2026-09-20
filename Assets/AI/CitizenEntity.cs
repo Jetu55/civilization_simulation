@@ -10,7 +10,7 @@ public class CitizenEntity : IStoreMerged
     const float STRENGTH_ACCUMULATION_TO_LEVEL_UP = 10f;
     const float AGILITY_ACCUMULATION_TO_LEVEL_UP = 10f;
     const float INTELLIGENCE_ACCUMULATION_TO_LEVEL_UP = 10f;
-    const float TARGET_POSITION_RANDOMIZATION = 0.3f;
+    const float TARGET_POSITION_RANDOMIZATION = 0.35f;
 
     private readonly CitizenStats stats;
     private readonly CivilizationCombinedBonus civCombinedBonuses;

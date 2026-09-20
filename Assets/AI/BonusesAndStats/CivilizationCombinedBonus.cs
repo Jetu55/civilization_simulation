@@ -1,97 +1,71 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class CivilizationCombinedBonus
+public class CivilizationCombinedBonus : IDisposable
 {
-    //private List<ICitizenBonusProvider> citizenBonusProviders = new List<ICitizenBonusProvider>();
-    //private List<ICivilizationBonusProvider> civilizationBonusProviders = new List<ICivilizationBonusProvider>();
+    public EventProperty<CitizenBonusData> CitizenBonusData { get; private set; }
 
-    private CitizenBonusData citizenChange = CitizenBonusData.Zero;
-    private CitizenBonusData citizenBonusData = new CitizenBonusData(1, 1, 1);
-    private bool isCitizenDirty = false;
-    public CitizenBonusData CitizenBonusData
-    {
-        get
-        {
-            if (isCitizenDirty) RecalculateCitizenBonuses();
-            return citizenBonusData;
-        }
-        private set
-        {
-            citizenBonusData = value;
-        }
-    }
+    public EventProperty<CivilizationBonusData> CivilizationBonusData { get; private set; }
 
-    private CivilizationBonusData civChange = CivilizationBonusData.Zero;
-    private CivilizationBonusData civBonusData = new CivilizationBonusData(1, 1, 1, 1);
-    private bool isCivilizationDirty = false;
-    public CivilizationBonusData CivBonusData
+    readonly LocalCivilizationEvents localEvents;
+
+    public CivilizationCombinedBonus(LocalCivilizationEvents localEvents)
     {
-        get
-        {
-            if (isCivilizationDirty) RecalculateCivilizationBonuses();
-            return civBonusData;
-        }
-        private set
-        {
-            civBonusData = value;
-        }
+        this.localEvents = localEvents;
+
+        CitizenBonusData.OnValueChanged += OnCitizenDataChanged;
+        CivilizationBonusData.OnValueChanged += OnCivilizationDataChanged;
     }
 
     public void AddBonusProvider(ICitizenBonusProvider provider)
     {
+        CitizenBonusData.Value += provider.CitizenBonusData;
+
         provider.BonusChanged += OnCitizenBonusChanged;
         provider.Disposed += OnCitizenProviderDisposed;
-        isCitizenDirty = true;
     }
 
     public void AddBonusProvider(ICivilizationBonusProvider provider)
     {
+        CivilizationBonusData.Value += provider.CivBonusData;
+
         provider.BonusChanged += OnCivBonusChanged;
         provider.Disposed += OnCivProviderDisposed;
-        isCivilizationDirty = true;
-    }
-
-    public void RecalculateCitizenBonuses()
-    {
-        citizenBonusData += citizenChange;
-        citizenChange = CitizenBonusData.Zero;
-        isCitizenDirty = false;
-    }
-
-    public void RecalculateCivilizationBonuses()
-    {
-        civBonusData += civChange;
-        civChange = CivilizationBonusData.Zero;
-        isCivilizationDirty = false;
     }
 
     public void OnCivBonusChanged(CivilizationBonusData change)
     {
-        civChange += change;
-        isCivilizationDirty = true;
+        CivilizationBonusData.Value += change;
     }
 
     public void OnCitizenBonusChanged(CitizenBonusData change)
     {
-        citizenChange += change;
-        isCitizenDirty = true;
+        CitizenBonusData.Value += change;
     }
 
     public void OnCivProviderDisposed(ICivilizationBonusProvider provider)
     {
-        civChange -= provider.CivBonusData;
+        CivilizationBonusData.Value -= provider.CivBonusData;
+
         provider.BonusChanged -= OnCivBonusChanged;
         provider.Disposed -= OnCivProviderDisposed;
-        isCivilizationDirty = true;
     }
 
     public void OnCitizenProviderDisposed(ICitizenBonusProvider provider)
     {
-        citizenChange -= provider.CitizenBonusData;
+        CitizenBonusData.Value -= provider.CitizenBonusData;
 
         provider.BonusChanged -= OnCitizenBonusChanged;
         provider.Disposed -= OnCitizenProviderDisposed;
-        isCitizenDirty = true;
     }
+
+    public void Dispose()
+    {
+        CitizenBonusData.OnValueChanged -= OnCitizenDataChanged;
+        CivilizationBonusData.OnValueChanged -= OnCivilizationDataChanged;
+    }
+
+    void OnCitizenDataChanged(CitizenBonusData bonus) => localEvents.Research.InvokeCitizenBonusChanged(bonus);
+    void OnCivilizationDataChanged(CivilizationBonusData bonus) => localEvents.Research.InvokeCivilizationBonusChanged(bonus);
 }

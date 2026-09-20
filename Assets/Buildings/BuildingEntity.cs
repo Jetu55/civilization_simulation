@@ -5,6 +5,7 @@ using UnityEngine;
 public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
 {
     public BuildingDataSO BuildingData { get; private set; }
+    public BuildingHP HP { get; private set; }
 
     private readonly Dictionary<BuildingType, IBuildingModule> modules = new Dictionary<BuildingType, IBuildingModule>();
 
@@ -33,6 +34,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
         InteractPosition = new Vector3(position.x + 0.5f, 0, position.y-0.5f);
         OwnerID = ownerID;
         Prefab = prefab;
+        HP = new BuildingHP(data.BaseMaxHealth, buildingContext);
 
         foreach (BuildingServiceDataSO serviceData in data.Services)
         {
@@ -85,7 +87,12 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
 
     public void TakeUnmaintainedDMG()
     {
-        //TODO
+        if (HP.TakeDamage(HP.Health.MaxHealth.Value * 0.1f)) RemoveBuilding();
+    }
+
+    public void Repair()
+    {
+        HP.AddHP(HP.Health.MaxHealth.Value * 0.2f);
     }
 
     public void RemoveBuilding()
