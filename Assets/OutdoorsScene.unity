@@ -1446,7 +1446,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eb4c99641e9b21343ac7c4ac77af70b5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  initialPopulation: 20
+  initialPopulation: 5
   defaultBuildingsList:
   - {fileID: 11400000, guid: 94dfab3131e62a74584722ba1ed627e0, type: 2}
   - {fileID: 11400000, guid: 6d392fc25c5f9834f8c239ce2242a1e5, type: 2}
@@ -1454,7 +1454,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ae9ed3a721892764dbf921f690240bad, type: 2}
   - {fileID: 11400000, guid: 256468f6f909b9f4a982a545bd5df434, type: 2}
   - {fileID: 11400000, guid: c68fdff4a19bec7499070a21cf277a3c, type: 2}
-  civilizationCount: 40
+  civilizationCount: 1
   startWithMaxResources: 1
 --- !u!114 &1498867083
 MonoBehaviour:

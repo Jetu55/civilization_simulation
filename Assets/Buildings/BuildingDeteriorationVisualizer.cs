@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using System;
 
@@ -17,6 +15,8 @@ public class BuildingDeteriorationVisualizer : IDisposable
         hp.Health.HPChanged += OnHPChanged;
 
         mpb ??= new MaterialPropertyBlock();
+
+        SetShaderProperty(hp.Health.HP);
     }
 
     public void AddRenderer(Renderer renderer)
@@ -29,6 +29,11 @@ public class BuildingDeteriorationVisualizer : IDisposable
     {
         if (renderer == null) Debug.LogError("Renderer is null. Call AddRenderer when the Gameobject instantiates");
 
+        SetShaderProperty(hp);
+    }
+
+    void SetShaderProperty(float hp)
+    {
         float ratio = 1F - Mathf.Clamp01(hp / this.hp.Health.MaxHP);
 
         renderer.GetPropertyBlock(mpb);

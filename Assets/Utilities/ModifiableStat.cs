@@ -7,9 +7,17 @@ public class ModifiableStat
 {
     public float BaseValue { get; private set; }
 
-    private float cachedValue;
+    /// <summary>
+    /// Value is equal to to (BaseDamage + AllAdditives) * AllMultiplicativeBonuses + AllFlatAdditives
+    /// Value is cached, only recalculated if the modifiers changed
+    /// </summary>
+    public float Value => cachedValue;
 
-    private readonly Dictionary<string, float> multipliers = new Dictionary<string, float>();
+    float cachedValue;
+
+    readonly Dictionary<string, float> multipliers = new Dictionary<string, float>();
+    readonly Dictionary<string, float> additives = new Dictionary<string, float>();
+    readonly Dictionary<string, float> flatAdditives = new Dictionary<string, float>();
 
     public event Action<float> ValueChanged;
 
@@ -24,33 +32,41 @@ public class ModifiableStat
         CalcValue();
     }
 
-    public void SetMultiplier(string id, float value)
-    {
-        if (multipliers.TryGetValue(id, out float currentValue) && currentValue == value) return;
+    public void SetMultiplier(string id, float value) => AddBonus(multipliers, id, value);
 
-        multipliers[id] = value;
+    public void RemoveMultiplier(string id) => RemoveBonus(multipliers, id);
+
+    public void SetAdditive(string id, float value) => AddBonus(additives, id, value);
+
+    public void RemoveAdditive(string id) => RemoveBonus(additives, id);
+
+    public void SetFlatAdditive(string id, float value) => AddBonus(flatAdditives, id, value);
+
+    public void RemoveFlatAdditive(string id) => RemoveBonus(flatAdditives, id);
+
+    void AddBonus(Dictionary<string, float> dict, string id, float value)
+    {
+        if (dict.TryGetValue(id, out float currentValue) && currentValue == value) return;
+
+        dict[id] = value;
         CalcValue();
     }
 
-    public void RemoveMultiplier(string id)
+    void RemoveBonus(Dictionary<string, float> dict, string id)
     {
-        if (multipliers.Remove(id))
-        {
-            CalcValue();
-        }
+        if (dict.Remove(id)) CalcValue();
     }
-
-    public float Value => cachedValue;
 
     private void CalcValue()
     {
         float tempCached = cachedValue;
         cachedValue = BaseValue;
 
-        foreach (float mult in multipliers.Values)
-        {
-            cachedValue *= mult;
-        }
+        foreach (float add in additives.Values) cachedValue += add;
+
+        foreach (float mult in multipliers.Values) cachedValue *= mult;
+
+        foreach (float flat in multipliers.Values) cachedValue += flat;
 
         if(tempCached != cachedValue) ValueChanged?.Invoke(cachedValue);
     }
@@ -61,69 +77,6 @@ public class ModifiableStat
         for(int i = 0; i < multipliers.Count; i++)
         {
             sb.Append($"<color=green>{multipliers.ElementAt(i).Key}: {multipliers.ElementAt(i).Value}</color> |");
-        }
-        return sb.ToString();
-    }
-}
-
-public class ModifiableStatInt
-{
-    public int BaseValue { get; private set; }
-
-    private int cachedValue;
-
-    private readonly Dictionary<string, int> additives = new Dictionary<string, int>();
-
-    public event Action<int> ValueChanged;
-
-    public ModifiableStatInt(int baseValue)
-    {
-        SetBaseValue(baseValue);
-    }
-
-    public void SetBaseValue(int baseValue)
-    {
-        BaseValue = baseValue;
-        CalcValue();
-    }
-
-    public void SetAdditive(string id, int value)
-    {
-        if (additives.TryGetValue(id, out int currentValue) && currentValue == value) return;
-
-        additives[id] = value;
-        CalcValue();
-    }
-
-    public void RemoveAdditive(string id)
-    {
-        if (additives.Remove(id))
-        {
-            CalcValue();
-        }
-    }
-
-    public int Value => cachedValue;
-
-    private void CalcValue()
-    {
-        int tempCached = cachedValue;
-        cachedValue = BaseValue;
-
-        foreach (int add in additives.Values)
-        {
-            cachedValue += add;
-        }
-
-        if (tempCached != cachedValue) ValueChanged?.Invoke(cachedValue);
-    }
-
-    public string Stringify()
-    {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < additives.Count; i++)
-        {
-            sb.Append($"<color=green>{additives.ElementAt(i).Key}: {additives.ElementAt(i).Value}</color> |");
         }
         return sb.ToString();
     }

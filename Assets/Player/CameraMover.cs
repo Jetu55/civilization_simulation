@@ -52,12 +52,12 @@ public class CameraMover
     {
         if(input < 0)
         {
-            float movement = -deltaTime * settings.ZoomSpeed;
+            float movement = deltaTime * settings.ZoomSpeed;
             Height += movement;
         }
         else if (input > 0)
         {
-            float movement = deltaTime * settings.ZoomSpeed;
+            float movement = -deltaTime * settings.ZoomSpeed;
             Height += movement;
         }
     }

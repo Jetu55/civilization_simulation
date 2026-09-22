@@ -7,8 +7,9 @@ public class BuildingVisualizer : MonoBehaviour
     [Inject] GridEvents gridEvents;
     float gridSize;
 
-    Dictionary<BlueprintEntity, GameObject> blueprints = new Dictionary<BlueprintEntity, GameObject>();
-    Dictionary<BuildingEntity, GameObject> buildings = new Dictionary<BuildingEntity, GameObject>();
+    readonly Dictionary<BlueprintEntity, GameObject> blueprints = new Dictionary<BlueprintEntity, GameObject>();
+    readonly Dictionary<BuildingEntity, GameObject> buildings = new Dictionary<BuildingEntity, GameObject>();
+    readonly Dictionary<BuildingEntity, BuildingDeteriorationVisualizer> deteriorationVisualizers = new Dictionary<BuildingEntity, BuildingDeteriorationVisualizer>();
 
     [SerializeField] Material material;
     [SerializeField] Material blueprintMaterial;
@@ -17,6 +18,10 @@ public class BuildingVisualizer : MonoBehaviour
     {
         gridEvents.OnEntityAdded -= HandleEntityAdded;
         gridEvents.OnEntityRemoved -= HandleEntityRemoved;
+        foreach(BuildingDeteriorationVisualizer visualizer in  deteriorationVisualizers.Values )
+        {
+            visualizer.Dispose();
+        }
     }
 
     public void Init(float gridSize)
@@ -40,7 +45,9 @@ public class BuildingVisualizer : MonoBehaviour
         {
             Vector3 worldPos = new Vector3(building.Position.x * gridSize, 0, building.Position.y * gridSize);
             GameObject buildingGO = Instantiate(building.Prefab, worldPos, Quaternion.identity);
-            building.BuildingDeterioration.AddRenderer(buildingGO.GetComponent<Renderer>());
+            BuildingDeteriorationVisualizer visualizer = new BuildingDeteriorationVisualizer(building.HP);
+            visualizer.AddRenderer(buildingGO.GetComponent<Renderer>());
+            deteriorationVisualizers[building] = visualizer;
             buildings[building] = buildingGO;
 
             //DrawSimpleTerritory(building, buildingGO);
@@ -55,6 +62,8 @@ public class BuildingVisualizer : MonoBehaviour
             {
                 Destroy(buildingGO);
                 buildings.Remove(building);
+                deteriorationVisualizers[building].Dispose();
+                deteriorationVisualizers.Remove(building);
             }
         }
         else if (entity is BlueprintEntity blueprint)

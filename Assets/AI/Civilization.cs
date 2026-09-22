@@ -14,13 +14,13 @@ public class Civilization : IDisposable
     public CivilizationDirector Director { get; private set; }
     public WorkplaceManager WorkplaceManager { get; private set; }
 
-    CivilizationCombinedBonus civCombinedBonus;
-    CivilizationStatManager civStatManager;
-    CitizenResearchBonusProvider citizenResearchBonuses;
-    CivilizationResearchBonusProvider civResearchBonuses;
-    CivilizationBuildingBonusProvider civBuildingBonusProvider;
-    CitizenSpawnerRoutine citizenSpawner;
-    bool startWithMaxResources;
+    readonly CivilizationCombinedBonus civCombinedBonus;
+    readonly CivilizationStatManager civStatManager;
+    readonly CitizenResearchBonusProvider citizenResearchBonuses;
+    readonly CivilizationResearchBonusProvider civResearchBonuses;
+    readonly CivilizationBuildingBonusProvider civBuildingBonusProvider;
+    readonly CitizenSpawnerRoutine citizenSpawner;
+    readonly bool startWithMaxResources;
 
     readonly List<TimedAction> routineActions = new List<TimedAction>();
 
@@ -157,6 +157,8 @@ public class Civilization : IDisposable
         Director.Dispose();
         citizenResearchBonuses.Dispose();
         civResearchBonuses.Dispose();
+        civBuildingBonusProvider.Dispose();
+        civCombinedBonus.Dispose();
         //workplaceManager
     }
 
