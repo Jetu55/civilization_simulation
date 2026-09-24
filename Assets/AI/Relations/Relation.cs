@@ -5,11 +5,13 @@ using System;
 
 public class Relation : IDisposable
 {
-    public ValidatedEventProperty<float> RelationProperty { get; private set; }
+    public ValidatedEventProperty<float> RelationProperty { get; }
+    public CitizenRaceSO TargetRace { get; }
+    public byte TargetId { get; }
     public float RelationValue { get; private set; }
     public RelationStatus RelationStatus { get; private set; }
+
     readonly LocalCivilizationEvents localEvents;
-    readonly CitizenRaceSO otherRace;
 
     const float ENEMY_REL = -600;
     const float OPPONENT_REL = -200;
@@ -17,10 +19,12 @@ public class Relation : IDisposable
     const float GOOD_REL = 600;
     const float FRIENDSHIP_REL = 1000;
 
-    public Relation(float defaultRelationValue, LocalCivilizationEvents localEvents, CitizenRaceSO otherRace)
+    public Relation(float defaultRelationValue, LocalCivilizationEvents localEvents, CivilizationData data)
     {
         this.localEvents = localEvents ?? throw new ArgumentNullException(nameof(localEvents));
-        this.otherRace = otherRace == null ? throw new ArgumentNullException(nameof(otherRace)) : otherRace;
+        if(data == null) throw new ArgumentNullException(nameof(data));
+        TargetRace = data.RaceSO;
+        TargetId = data.ID;
 
         RelationProperty = new ValidatedEventProperty<float>(defaultRelationValue, RelationPropertyValidation);
         RelationProperty.OnValueChanged += OnRelationChanged;

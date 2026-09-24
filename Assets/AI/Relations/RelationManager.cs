@@ -3,16 +3,19 @@ using System.Collections.Generic;
 
 public class RelationManager : IDisposable
 {
-    public Dictionary<Civilization, Relation> Relations { get; private set; } = new();
+    public Dictionary<byte, Relation> Relations { get; } = new();
     readonly CitizenRaceSO ownRace;
     readonly GlobalCivilizationEvents globalEvents;
     readonly LocalCivilizationEvents localEvents;
+    readonly byte ownId;
 
-    public RelationManager(List<Civilization> civList, CitizenRaceSO race, GlobalCivilizationEvents globalEvents, LocalCivilizationEvents localEvents)
+    public RelationManager(List<Civilization> civList, CivilizationData civData, GlobalCivilizationEvents globalEvents, LocalCivilizationEvents localEvents)
     {
-        this.ownRace = race == null ? throw new ArgumentNullException(nameof(race)) : race;
+        if (civData == null) throw new ArgumentNullException(nameof(civData));
+        this.ownRace = civData.RaceSO;
         this.globalEvents = globalEvents ?? throw new ArgumentNullException(nameof(globalEvents));
         this.localEvents = localEvents ?? throw new ArgumentNullException(nameof(localEvents));
+        ownId = civData.ID;
 
         foreach (Civilization otherCiv in civList) InitCivilizationRelations(otherCiv);
 
@@ -22,7 +25,8 @@ public class RelationManager : IDisposable
 
     void InitCivilizationRelations(Civilization otherCiv)
     {
-        Relations[otherCiv] = new Relation(ownRace.GetDefaultRaceRelations(otherCiv.Data.RaceSO), localEvents, otherCiv.Data.RaceSO);
+        if (otherCiv.Data.ID == ownId) return;
+        Relations[otherCiv.Data.ID] = new Relation(ownRace.GetDefaultRaceRelations(otherCiv.Data.RaceSO), localEvents, otherCiv.Data);
     }
 
     void OnCivilizationCreated(Civilization civ)
@@ -32,9 +36,11 @@ public class RelationManager : IDisposable
 
     void OnCivilizationDisposed(Civilization civ)
     {
-        Relations.TryGetValue(civ, out Relation relations);
-        relations.Dispose();
-        Relations.Remove(civ);
+        if (Relations.TryGetValue(civ.Data.ID, out Relation relations))
+        {
+            relations.Dispose();
+            Relations.Remove(civ.Data.ID);
+        }
     }
 
     public void Dispose()

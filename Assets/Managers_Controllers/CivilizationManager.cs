@@ -15,7 +15,7 @@ public class CivilizationManager : ValidatedMonoBehaviour
     [SerializeField] private bool startWithMaxResources;
 
     private readonly List<Civilization> civilizations = new List<Civilization>();
-    private readonly GlobalCivilizationEvents civEvents = new GlobalCivilizationEvents();
+    private readonly GlobalCivilizationEvents globalEvents = new GlobalCivilizationEvents();
     private readonly ByteIDProvider idProvider = new ByteIDProvider();
 
     private GridSystem gridSystem;
@@ -44,7 +44,7 @@ public class CivilizationManager : ValidatedMonoBehaviour
 
         territoryVisualizer.Init(gridSystem, gridSize);
 
-        factory = new CivilizationFactory(Civilizations, defaultBuildingsList, civEvents, entityRegistry);
+        factory = new CivilizationFactory(Civilizations, defaultBuildingsList, globalEvents, entityRegistry, territoryVisualizer, gridSystem);
     }
 
     private void Start()
@@ -84,9 +84,7 @@ public class CivilizationManager : ValidatedMonoBehaviour
             return;
         }
         int randomIndex = Random.Range(0, citizenRaceList.Count);
-        LocalCivilizationEvents localCivEvents = new LocalCivilizationEvents();
-        BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, localCivEvents);
-        Civilization civ = new Civilization(ID, citizenRaceList[randomIndex], gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry, territoryVisualizer, initialPopulation, localCivEvents, logger, citizenRaceList[randomIndex].BaseNeedsSO, startWithMaxResources, factory);
+        Civilization civ = new Civilization(ID, citizenRaceList[randomIndex], gridSystem, gridSize, gridEvents, pathFinding, initialPopulation, logger, citizenRaceList[randomIndex].BaseNeedsSO, startWithMaxResources, factory);
         civilizations.Add(civ);
     }
 

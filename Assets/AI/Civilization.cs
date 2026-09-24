@@ -21,58 +21,58 @@ public class Civilization : IDisposable
     readonly CivilizationResearchBonusProvider civResearchBonuses;
     readonly CivilizationBuildingBonusProvider civBuildingBonusProvider;
     readonly CitizenSpawnerRoutine citizenSpawner;
+    readonly GlobalCivilizationEvents globalEvents;
     readonly bool startWithMaxResources;
 
     readonly List<TimedAction> routineActions = new List<TimedAction>();
 
-    public Civilization(byte id, CitizenRaceSO citizenRaceSO, GridSystem gridSystem,
-        SpatialEntityRegistry entityRegistry, float gridSize, GridEvents gridEvents,
-        IPathFinding pathFinding, BuildingRegistry buildingRegistry, TerritoryVisualizer territoryVisualizer, float initialPopulation,
-        LocalCivilizationEvents localCivEvents, ILogger logger, CivilizationBaseNeedsSO baseNeedsSO, bool startWithMaxResources,
+    public Civilization(byte id, CitizenRaceSO citizenRaceSO, GridSystem gridSystem, float gridSize, GridEvents gridEvents,
+        IPathFinding pathFinding, float initialPopulation,
+        ILogger logger, CivilizationBaseNeedsSO baseNeedsSO, bool startWithMaxResources,
         CivilizationFactory factory)
     {
         // TEST SETTINGS
         this.startWithMaxResources = startWithMaxResources;
         //
         ConstructionOrchestrator constructionOrchestrator = new ConstructionOrchestrator();
+        Data = new CivilizationData(Color.red, id, citizenRaceSO);
+        LocalEvents = new LocalCivilizationEvents();
 
         #region Civilization Bonuses
 
         #region Bonus Prodivers
 
-        citizenResearchBonuses = new CitizenResearchBonusProvider(localCivEvents);
-        civResearchBonuses = new CivilizationResearchBonusProvider(localCivEvents);
-        civBuildingBonusProvider = new CivilizationBuildingBonusProvider(localCivEvents);
+        citizenResearchBonuses = new CitizenResearchBonusProvider(LocalEvents);
+        civResearchBonuses = new CivilizationResearchBonusProvider(LocalEvents);
+        civBuildingBonusProvider = new CivilizationBuildingBonusProvider(LocalEvents);
 
         #endregion
 
-        civCombinedBonus = new CivilizationCombinedBonus(localCivEvents);
+        civCombinedBonus = new CivilizationCombinedBonus(LocalEvents);
         civCombinedBonus.AddBonusProvider(citizenResearchBonuses);
         civCombinedBonus.AddBonusProvider(civResearchBonuses);
         civCombinedBonus.AddBonusProvider(civBuildingBonusProvider);
 
         #endregion
 
-        RelationManager = factory.CreateRelationManager(citizenRaceSO, localCivEvents);
+        RelationManager = factory.CreateRelationManager(Data, LocalEvents);
         TaskManager = new TaskManager();
-        ResourceManager = new ResourceManager(localCivEvents, id, startWithMaxResources, civCombinedBonus);
+        ResourceManager = new ResourceManager(LocalEvents, id, startWithMaxResources, civCombinedBonus);
 
-        BuildingContext _buildingContext = new BuildingContext(localCivEvents, ResourceManager, civCombinedBonus);
-        BuildingManager = new BuildingManager(buildingRegistry, territoryVisualizer, id, gridSystem, Color.green, localCivEvents, TaskManager, _buildingContext, citizenRaceSO.BuildingVisuals);
+        BuildingContext _buildingContext = new BuildingContext(LocalEvents, ResourceManager, civCombinedBonus);
+        BuildingManager = factory.CreateBuildingManager(id, Color.green, LocalEvents, TaskManager, _buildingContext, citizenRaceSO.BuildingVisuals);
 
         List<CitizenEntity> citizens = new List<CitizenEntity>();
 
-        civStatManager = new CivilizationStatManager(baseNeedsSO, localCivEvents, citizens, citizenRaceSO);
+        civStatManager = new CivilizationStatManager(baseNeedsSO, LocalEvents, citizens, citizenRaceSO);
 
-        CivilizationContext _civContext = new CivilizationContext(Color.yellow, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localCivEvents, TaskManager, TaskManager, ResourceManager, logger, civCombinedBonus, BuildingManager.Queries);
+        CivilizationContext _civContext = new CivilizationContext(Color.yellow, id, citizenRaceSO, gridSystem, factory.EntityRegistry, gridEvents, pathFinding, LocalEvents, TaskManager, TaskManager, ResourceManager, logger, civCombinedBonus, BuildingManager.Queries);
         
-        Data = new CivilizationData(Color.red, id, citizenRaceSO);
         CitizenManager = new CitizenManager(_civContext, citizens);
-        WorkplaceManager = new WorkplaceManager(localCivEvents);
+        WorkplaceManager = new WorkplaceManager(LocalEvents);
 
         constructionOrchestrator.Init(ResourceManager, BuildingManager);
 
-        LocalEvents = localCivEvents;
 
         //TEST START POS
         int x = Random.Range(50, 950);
@@ -95,7 +95,7 @@ public class Civilization : IDisposable
         #region Director Setup
 
         #region Executors
-        ResourceCollectionExecutor resourceCollectionExecutor = new ResourceCollectionExecutor(ResourceManager, TaskManager, civStatManager, id, entityRegistry, BuildingManager, gridSystem);
+        ResourceCollectionExecutor resourceCollectionExecutor = new ResourceCollectionExecutor(ResourceManager, TaskManager, civStatManager, id, factory.EntityRegistry, BuildingManager, gridSystem);
         WorkplaceAssignerExecutor workplaceAssignerExecutor = new WorkplaceAssignerExecutor(WorkplaceManager, TaskManager);
         #endregion
 
@@ -141,6 +141,10 @@ public class Civilization : IDisposable
         #endregion
 
         SpawnInitialPopulation(this, initialPopulation);
+
+        //TODO Ezt majd a globális kezeléshez kell adni nem helyileg
+        globalEvents = factory.GlobalEvents;
+        globalEvents.InvokeCivilizationCreated(this);
     }
 
     public void UpdateCivilization()
@@ -162,7 +166,11 @@ public class Civilization : IDisposable
         civResearchBonuses.Dispose();
         civBuildingBonusProvider.Dispose();
         civCombinedBonus.Dispose();
-        //workplaceManager
+        WorkplaceManager.Dispose();
+        RelationManager.Dispose();
+
+        //TODO Ezt majd a globális kezeléshez kell adni nem helyileg
+        globalEvents.InvokeCivilizationDisposed(this);
     }
 
     private void SpawnInitialPopulation(Civilization civilization, float initialPopulation)

@@ -43,7 +43,7 @@ public class ValidatedEventProperty<T>
 
     public ValidatedEventProperty(T value, Func<T, T> validation)
     {
-        _value = value;
         _validation = validation;
+        Value = value;
     }
 }
