@@ -14,9 +14,9 @@ public class CivilizationManager : ValidatedMonoBehaviour
 
     [SerializeField] private bool startWithMaxResources;
 
-    private List<Civilization> civilizations = new List<Civilization>();
-    private GlobalCivilizationEvents civEvents = new GlobalCivilizationEvents();
-    private ByteIDProvider idProvider = new ByteIDProvider();
+    private readonly List<Civilization> civilizations = new List<Civilization>();
+    private readonly GlobalCivilizationEvents civEvents = new GlobalCivilizationEvents();
+    private readonly ByteIDProvider idProvider = new ByteIDProvider();
 
     private GridSystem gridSystem;
     [Inject] GridEvents gridEvents;
@@ -27,6 +27,8 @@ public class CivilizationManager : ValidatedMonoBehaviour
     private Transform civParentHolder;
     private List<CitizenRaceSO> citizenRaceList;
     public List<Civilization> Civilizations => civilizations;
+
+    CivilizationFactory factory;
 
     public void Init(GridSystem gridSystem, float gridSize,
         SpatialEntityRegistry entityRegistry, IPathFinding pathFinding, Transform civParentHolder,
@@ -41,26 +43,18 @@ public class CivilizationManager : ValidatedMonoBehaviour
         this.gridSize = gridSize;
 
         territoryVisualizer.Init(gridSystem, gridSize);
-        //civEvents.OnSettlementFounded += OnSettlementFounded;
+
+        factory = new CivilizationFactory(Civilizations, defaultBuildingsList, civEvents, entityRegistry);
     }
 
     private void Start()
     {
         //lefoglaljuk a neutrális ID-t, hogy a többi civ ne kaphassa meg
-        byte id;
-        idProvider.TryGetID(out id);
+        idProvider.TryGetID(out byte _);
 
         for (int i = 0; i < civilizationCount; i++)
         {
             CreateCivilization();
-        }
-
-        for (int i = 0; i < civilizationCount; i++)
-        {
-            
-            //civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(25, 75));
-            //civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(90, 110));
-            //civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(100, 110));
         }
     }
 
@@ -70,24 +64,15 @@ public class CivilizationManager : ValidatedMonoBehaviour
         {
             civ.Dispose();
         }
-        //civEvents.OnSettlementFounded -= OnSettlementFounded;
     }
 
-    // Update is called once per frame
     void Update()
     {
         for (int i = 0; i < civilizations.Count; i++)
         {
-            //call faction.Update
             using(PerformanceLogger.Sample("CivilizationManager.Citizen.Update")) civilizations[i].CitizenManager.UpdateCitizens();
 
             using (PerformanceLogger.Sample("CivilizationManager.Civilizatoin.Update")) civilizations[i].UpdateCivilization();
-
-            //if(i % 3 == Time.frameCount % 3)
-            //{
-
-            //}
-            //if (Time.frameCount % 1000 == 0) civilization.Buildings.TestRemoveBuilding();
         }
     }
 
@@ -101,7 +86,7 @@ public class CivilizationManager : ValidatedMonoBehaviour
         int randomIndex = Random.Range(0, citizenRaceList.Count);
         LocalCivilizationEvents localCivEvents = new LocalCivilizationEvents();
         BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, localCivEvents);
-        Civilization civ = new Civilization(ID, citizenRaceList[randomIndex], gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry, territoryVisualizer, initialPopulation, localCivEvents, logger, citizenRaceList[randomIndex].BaseNeedsSO, startWithMaxResources);
+        Civilization civ = new Civilization(ID, citizenRaceList[randomIndex], gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry, territoryVisualizer, initialPopulation, localCivEvents, logger, citizenRaceList[randomIndex].BaseNeedsSO, startWithMaxResources, factory);
         civilizations.Add(civ);
     }
 

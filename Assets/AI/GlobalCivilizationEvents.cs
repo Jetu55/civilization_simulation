@@ -1,14 +1,11 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
 
 public class GlobalCivilizationEvents
 {
-    public event Action<List<CitizenEntity>> OnSettlementFounded;
+    public event Action<Civilization> CivilizationCreated;
+    public void InvokeCivilizationCreated(Civilization civ) => CivilizationCreated?.Invoke(civ);
 
-    public void InvokeOnSettlementFounded(List<CitizenEntity> list)
-    {
-        OnSettlementFounded?.Invoke(list);
-    }
+
+    public event Action<Civilization> CivilizationDisposed;
+    public void InvokeCivilizationDisposed(Civilization civ) => CivilizationDisposed?.Invoke(civ);
 }

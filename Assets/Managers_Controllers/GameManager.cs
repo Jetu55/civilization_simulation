@@ -53,6 +53,6 @@ public class GameManager : ValidatedMonoBehaviour, IDIInitializer
 
     void InitCitizenSO()
     {
-        foreach(CitizenRaceSO citizenRaceSO in citizenRaceList) citizenRaceSO.InitHappinessMultipliers(biomeList);
+        foreach(CitizenRaceSO citizenRaceSO in citizenRaceList) citizenRaceSO.Init(biomeList);
     }
 }

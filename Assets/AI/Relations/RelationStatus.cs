@@ -1,4 +1,4 @@
-public enum Relations
+public enum RelationStatus
 {
     Enemy, Opponent, Neutral, Good, Friendship
 }

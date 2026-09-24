@@ -45,8 +45,7 @@ public class BuildingVisualizer : MonoBehaviour
         {
             Vector3 worldPos = new Vector3(building.Position.x * gridSize, 0, building.Position.y * gridSize);
             GameObject buildingGO = Instantiate(building.Prefab, worldPos, Quaternion.identity);
-            BuildingDeteriorationVisualizer visualizer = new BuildingDeteriorationVisualizer(building.HP);
-            visualizer.AddRenderer(buildingGO.GetComponent<Renderer>());
+            BuildingDeteriorationVisualizer visualizer = new BuildingDeteriorationVisualizer(building.HP, buildingGO.GetComponent<Renderer>());
             deteriorationVisualizers[building] = visualizer;
             buildings[building] = buildingGO;
 

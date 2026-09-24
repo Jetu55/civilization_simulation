@@ -3,26 +3,22 @@ using System;
 
 public class BuildingDeteriorationVisualizer : IDisposable
 {
-    Renderer renderer;
+    readonly Renderer renderer;
     static MaterialPropertyBlock mpb;
     static readonly int PropertyID = Shader.PropertyToID("_HPRatio");
     readonly BuildingHP hp;
 
-    public BuildingDeteriorationVisualizer(BuildingHP hp)
+    public BuildingDeteriorationVisualizer(BuildingHP hp, Renderer renderer)
     {
         this.hp = hp ?? throw new ArgumentNullException(nameof(hp));
+
+        this.renderer = renderer == null ? throw new ArgumentNullException(nameof(renderer)) : renderer;
 
         hp.Health.HPChanged += OnHPChanged;
 
         mpb ??= new MaterialPropertyBlock();
 
         SetShaderProperty(hp.Health.HP);
-    }
-
-    public void AddRenderer(Renderer renderer)
-    {
-        if (renderer == null) Debug.LogError("Renderer not found on GameObject");
-        else this.renderer = renderer;
     }
 
     void OnHPChanged(float hp)

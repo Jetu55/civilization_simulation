@@ -13,6 +13,7 @@ public class Civilization : IDisposable
     public LocalCivilizationEvents LocalEvents { get; private set; }
     public CivilizationDirector Director { get; private set; }
     public WorkplaceManager WorkplaceManager { get; private set; }
+    public RelationManager RelationManager { get; private set; }
 
     readonly CivilizationCombinedBonus civCombinedBonus;
     readonly CivilizationStatManager civStatManager;
@@ -27,7 +28,8 @@ public class Civilization : IDisposable
     public Civilization(byte id, CitizenRaceSO citizenRaceSO, GridSystem gridSystem,
         SpatialEntityRegistry entityRegistry, float gridSize, GridEvents gridEvents,
         IPathFinding pathFinding, BuildingRegistry buildingRegistry, TerritoryVisualizer territoryVisualizer, float initialPopulation,
-        LocalCivilizationEvents localCivEvents, ILogger logger, CivilizationBaseNeedsSO baseNeedsSO, bool startWithMaxResources)
+        LocalCivilizationEvents localCivEvents, ILogger logger, CivilizationBaseNeedsSO baseNeedsSO, bool startWithMaxResources,
+        CivilizationFactory factory)
     {
         // TEST SETTINGS
         this.startWithMaxResources = startWithMaxResources;
@@ -51,6 +53,7 @@ public class Civilization : IDisposable
 
         #endregion
 
+        RelationManager = factory.CreateRelationManager(citizenRaceSO, localCivEvents);
         TaskManager = new TaskManager();
         ResourceManager = new ResourceManager(localCivEvents, id, startWithMaxResources, civCombinedBonus);
 

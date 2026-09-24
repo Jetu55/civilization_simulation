@@ -54,6 +54,14 @@ public class LocalCivilizationEvents
         public void InvokeCitizenBonusChanged(CitizenBonusData bonus) => CitizenBonusChanged?.Invoke(bonus);
     }
 
+
+    public _RelationEvents RelationEvents = new _RelationEvents();
+    public class _RelationEvents
+    {
+        public event Action<Relation> RelationChanged;
+        public void InvokeRelationChanged(Relation relation) => RelationChanged?.Invoke(relation);
+    }
+
     //Resource events
     public ResourceEvents Resource = new ResourceEvents();
 

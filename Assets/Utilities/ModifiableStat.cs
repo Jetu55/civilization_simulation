@@ -66,7 +66,7 @@ public class ModifiableStat
 
         foreach (float mult in multipliers.Values) cachedValue *= mult;
 
-        foreach (float flat in multipliers.Values) cachedValue += flat;
+        foreach (float flat in flatAdditives.Values) cachedValue += flat;
 
         if(tempCached != cachedValue) ValueChanged?.Invoke(cachedValue);
     }

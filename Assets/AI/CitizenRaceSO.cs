@@ -16,7 +16,11 @@ public class CitizenRaceSO : ScriptableObject
     [SerializeField] BuildingVisualThemeSO buildingsVisualTheme;
 
     [SerializeField] CitizenBaseStats stats;
+    [SerializeField] List<RaceRelationPair> raceRelationPairs = new();
+
     float[] happinessPerBiome;
+    Dictionary<CitizenRaceSO, float> defaultRelationValueDict = new();
+
     public string RaceName => raceName;
     public BuildingVisualThemeSO BuildingVisuals => buildingsVisualTheme;
     public GameObject GetCitizenPrefab()
@@ -30,8 +34,11 @@ public class CitizenRaceSO : ScriptableObject
     public CitizenAttributeBonusesSO AttributeBonusesSO => attributeBonusesSO;
     public float GetBiomeHappiness(byte biomeIndex) => happinessPerBiome[biomeIndex];
 
-    public void InitHappinessMultipliers(List<BiomeDataSO> biomeList)
+    public float GetDefaultRaceRelations(CitizenRaceSO race) => defaultRelationValueDict.TryGetValue(race, out float value) ? value : 0;
+
+    public void Init(List<BiomeDataSO> biomeList)
     {
+        //Biome happiness init
         if(biomeList == null || biomeList.Count == 0)
         {
             Debug.LogError("[CitizenRaceSO] BiomeList is empty or null, cannot initialize biome happiness.");
@@ -50,6 +57,13 @@ public class CitizenRaceSO : ScriptableObject
                     break;
                 }
             }
+        }
+
+        //default Race relation
+        defaultRelationValueDict.Clear();
+        foreach(RaceRelationPair pair in raceRelationPairs)
+        {
+            defaultRelationValueDict[pair.TargetRace] = pair.DefaultRelation;
         }
     }
 }
