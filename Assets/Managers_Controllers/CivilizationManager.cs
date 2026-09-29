@@ -44,7 +44,17 @@ public class CivilizationManager : ValidatedMonoBehaviour
 
         territoryVisualizer.Init(gridSystem, gridSize);
 
-        factory = new CivilizationFactory(Civilizations, defaultBuildingsList, globalEvents, entityRegistry, territoryVisualizer, gridSystem);
+        factory = new CivilizationFactory(
+            Civilizations,
+            defaultBuildingsList,
+            globalEvents,
+            entityRegistry,
+            territoryVisualizer,
+            gridSystem,
+            gridEvents,
+            pathFinding,
+            logger
+            );
     }
 
     private void Start()
@@ -70,7 +80,7 @@ public class CivilizationManager : ValidatedMonoBehaviour
     {
         for (int i = 0; i < civilizations.Count; i++)
         {
-            using(PerformanceLogger.Sample("CivilizationManager.Citizen.Update")) civilizations[i].CitizenManager.UpdateCitizens();
+            using (PerformanceLogger.Sample("CivilizationManager.Citizen.Update")) civilizations[i].CitizenManager.UpdateCitizens();
 
             using (PerformanceLogger.Sample("CivilizationManager.Civilizatoin.Update")) civilizations[i].UpdateCivilization();
         }
@@ -84,8 +94,8 @@ public class CivilizationManager : ValidatedMonoBehaviour
             return;
         }
         int randomIndex = Random.Range(0, citizenRaceList.Count);
-        Civilization civ = new Civilization(ID, citizenRaceList[randomIndex], gridSystem, gridSize, gridEvents, pathFinding, initialPopulation, logger, citizenRaceList[randomIndex].BaseNeedsSO, startWithMaxResources, factory);
-        civilizations.Add(civ);
+
+        factory.CreateCivilization(ID, citizenRaceList[randomIndex], initialPopulation, startWithMaxResources);
     }
 
     [ContextMenu("Print 1. Civs RM Log")]
@@ -94,8 +104,8 @@ public class CivilizationManager : ValidatedMonoBehaviour
         civilizations[0].ResourceManager.TESTLog();
     }
 
-    [ContextMenu("Print 1. Civs 1. CitizenStats")]
-    private void TESTPrintCitizenStats()
+    [ContextMenu("Print 1. Civs 1. Citizen Stats")]
+    private void TESTPrintCitizenLog()
     {
         civilizations[0].CitizenManager.Citizens[0].WriteCitizenStats();
     }

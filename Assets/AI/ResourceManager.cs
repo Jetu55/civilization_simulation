@@ -28,7 +28,9 @@ public class ResourceManager : IDisposable, IResourceManager
         public float PendingResources; //currently anticipated resources that are on the way to the storage
         public float DefPendingMaxStorage; //anticipated maximum capacity with the storages currently under contruction without bonuses
         public float PendingMaxStorage => DefPendingMaxStorage * bonus.CivilizationBonus.Value.StorageCapacityMultiplier; //anticipated maximum capacity with the storages currently under contruction with bonuses
-    
+
+        public float Reserved;
+
         public ResourceStats(CivilizationCombinedBonus bonus)
         {
             this.bonus = bonus;
@@ -189,6 +191,38 @@ public class ResourceManager : IDisposable, IResourceManager
             }
         }
         return true;
+    }
+
+    public bool TryReserveResource(ResourceGroup reservedType, float reservedAmount)
+    {
+        if(GlobalResources.TryGetValue(reservedType, out ResourceStats resourceStat))
+        {
+            if(resourceStat.Stored >= reservedAmount)
+            {
+                resourceStat.Stored -= reservedAmount;
+                resourceStat.Reserved += reservedAmount;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void ReleaseReservedResource(ResourceGroup type, float amount)
+    {
+        if (GlobalResources.TryGetValue(type, out ResourceStats stats))
+        {
+            float released = Mathf.Min(stats.Reserved, amount);
+            stats.Reserved -= released;
+            stats.Stored += released;
+        }
+    }
+
+    public void ConsumeReservedResource(ResourceGroup type, float amount)
+    {
+        if (GlobalResources.TryGetValue(type, out ResourceStats stats))
+        {
+            stats.Reserved = Mathf.Max(0f, stats.Reserved - amount);
+        }
     }
 
     private void OnResourceChanged(ResourceGroup resGroup, float amount)

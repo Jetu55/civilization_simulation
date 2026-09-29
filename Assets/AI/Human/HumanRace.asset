@@ -41,3 +41,6 @@ MonoBehaviour:
     maxHunger: 20
     hungerRatePerMinute: 5
     dmgPerMinForStarving: 33
+  raceRelationPairs:
+  - targetRace: {fileID: 11400000, guid: 909b37aca7d08034b91a507767b143df, type: 2}
+    defaultRelation: -200
