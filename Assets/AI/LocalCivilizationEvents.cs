@@ -131,6 +131,10 @@ public class LocalCivilizationEvents
 
         public event Action ResidencyRequired;
         public void InvokeResidencyRequired() => ResidencyRequired?.Invoke();
+
+
+        public event Action NewBountyOnBoard;
+        public void InvokeNewBountyOnBoard() => NewBountyOnBoard?.Invoke();
     }
 
     //Citizen events

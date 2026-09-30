@@ -4,15 +4,16 @@ using UnityEngine;
 
 public class CivilizationDirector : IDisposable
 {
-    private readonly LocalCivilizationEvents localEvents;
-    private readonly ResourceCollectionExecutor resourceCollectionExecutor;
-    private readonly WorkplaceAssignerExecutor workplaceAssignerExecutor;
-    private readonly ConstructionOrchestrator constructionOrchestrator;
+    readonly LocalCivilizationEvents localEvents;
+    readonly ResourceCollectionExecutor resourceCollectionExecutor;
+    readonly WorkplaceAssignerExecutor workplaceAssignerExecutor;
+    readonly BountyBidExecutor bountyBidExecutor; //TODO ctorba bekérni
+    readonly ResourceTraderExecutor resourceTraderExecutor; //TODO ctorba bekérni
+    readonly ConstructionOrchestrator constructionOrchestrator;
 
-    private readonly BuildingManager buildingManager;
+    readonly BuildingManager buildingManager;
 
-    //private readonly List<IMonitor> monitors = new List<IMonitor>();
-    private readonly List<AutoTimedAction> monitorActions = new List<AutoTimedAction>();
+    readonly List<TimedAction> monitorActions = new List<TimedAction>();
 
     public CivilizationDirector(BuildingManager buildingManager, LocalCivilizationEvents localEvents, ResourceCollectionExecutor resourceCollectionExecutor,
         ConstructionOrchestrator constructionOrchestrator, WorkplaceAssignerExecutor workplaceAssignerExecutor)
@@ -35,6 +36,7 @@ public class CivilizationDirector : IDisposable
         localEvents.Signals.WorkerNeededForWorkplace += OnWorkerNeededForWorkplace;
         localEvents.Signals.InsufficientProduction += OnInsufficientProduction;
         localEvents.Signals.ResidencyRequired += OnResidencyRequired;
+        localEvents.Signals.NewBountyOnBoard += OnNewBountyOnBoard;
     }
 
     public void Dispose()
@@ -44,7 +46,8 @@ public class CivilizationDirector : IDisposable
         localEvents.Signals.ExpanderRequired -= OnExpanderRequired;
         localEvents.Signals.WorkerNeededForWorkplace -= OnWorkerNeededForWorkplace;
         localEvents.Signals.InsufficientProduction -= OnInsufficientProduction;
-        localEvents.Signals.ResidencyRequired += OnResidencyRequired;
+        localEvents.Signals.ResidencyRequired -= OnResidencyRequired;
+        localEvents.Signals.NewBountyOnBoard -= OnNewBountyOnBoard;
     }
 
     public void AddMonitor(IMonitor monitor)
@@ -63,7 +66,7 @@ public class CivilizationDirector : IDisposable
     private void OnInsufficientResource(ResourceGroup resGroup)
     {
         if (resourceCollectionExecutor.TryExecute(resGroup)) return;
-        // itt kell majd a tradinget hívni
+        if (resourceTraderExecutor.TryPlaceResourceBounty(resGroup)) return;
     }
 
     private void OnResourceStorageCapacityInsufficient()
@@ -95,4 +98,6 @@ public class CivilizationDirector : IDisposable
     {
         constructionOrchestrator.TryConstruct(BuildingType.Residential, out ICitizenTask task);
     }
+
+    void OnNewBountyOnBoard() => bountyBidExecutor.HandleBounties();
 }

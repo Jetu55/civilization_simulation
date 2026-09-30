@@ -9,3 +9,21 @@ public class ResourceGroupValuePair
         return $"{Type}: {Value} ";
     }
 }
+
+[System.Serializable]
+public readonly struct ResourceGroupValuePairStruct
+{
+    public readonly ResourceGroup Group;
+    public readonly float Value;
+
+    public ResourceGroupValuePairStruct(ResourceGroup group, float value)
+    {
+        this.Group = group;
+        this.Value = value;
+    }
+
+    public string String()
+    {
+        return $"{Group}: {Value} ";
+    }
+}

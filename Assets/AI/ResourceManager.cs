@@ -68,6 +68,21 @@ public class ResourceManager : IDisposable, IResourceManager
         localCivEvents.BlueprintDestroyed -= OnBlueprintDestroyed;
     }
 
+    public ResourceGroupValuePairStruct GetMostResourcePair()
+    {
+        ResourceGroup maxGroup = ResourceGroup.Wood;
+        float maxValue = -1;
+        foreach(var kvp in GlobalResources)
+        {
+            if(kvp.Value.Stored > maxValue)
+            {
+                maxValue = kvp.Value.Stored;
+                maxGroup = kvp.Key;
+            }
+        }
+        return new ResourceGroupValuePairStruct(maxGroup, maxValue);
+    }
+
     public StorageLevel GetStorageLevel(ResourceGroup resGroup)
     {
         if (!GlobalResources.TryGetValue(resGroup, out ResourceStats stats))
@@ -141,6 +156,22 @@ public class ResourceManager : IDisposable, IResourceManager
         {
             AddResource(cost.Type, cost.Value);
         }
+    }
+
+    public bool TryRemoveResource(ResourceGroup group, float amount)
+    {
+        if (!GlobalResources.TryGetValue(group, out ResourceStats stats))
+        {
+            Debug.LogError($"Nincs inicializálva egy Resource: {group}");
+            return false;
+        }
+        if (amount > stats.Stored)
+        {
+            return false;
+        }
+
+        RemoveResource(group, amount);
+        return true;
     }
 
     public bool TryRemoveResources(List<ResourceGroupValuePair> costs)
