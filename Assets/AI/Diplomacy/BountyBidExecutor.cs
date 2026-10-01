@@ -17,9 +17,16 @@ public class BountyBidExecutor
     public void HandleBounties()
     {
         int index = bountyManager.BountyBoardService.GlobalBoard.GetLastSeenRequestIndex(bountyManager.LastSeenId);
-        for(int i = index; i < bountyManager.BountyBoardService.GlobalBoard.Requests.Count; i++)
+        if (index < 0) return;
+
+        IReadOnlyList<BountyRequest> requests = bountyManager.BountyBoardService.GlobalBoard.Requests;
+        if (requests.Count == 0) return;
+
+        for(; index < requests.Count; index++)
         {
-            bountyManager.BountyBoardService.GlobalBoard.Requests[i].DirectBidSubmission(bountyBidHandler);
+            requests[index].DirectBidSubmission(bountyBidHandler);
         }
+
+        bountyManager.LastSeenId = requests[requests.Count-1].Id;
     }
 }

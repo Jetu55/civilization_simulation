@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -10,8 +9,6 @@ public class ResourceBountyRequest : BountyRequest
 
     readonly List<ResourceBountyBid> bids = new List<ResourceBountyBid>();
     public IReadOnlyList<ResourceBountyBid> Bids => bids;
-
-    List<ResourceBountyBid> rejectedBids;
 
     public ResourceBountyRequest(byte creatorCivId, ResourceGroup offeredType, float offeredAmount,
         ResourceGroup requestedType, float durationSec)
@@ -32,6 +29,11 @@ public class ResourceBountyRequest : BountyRequest
         if (bid is ResourceBountyBid resourceBid)
         {
             if (resourceBid.BidderCivId == CreatorCivId) return false;
+            if (resourceBid.OfferedAmount <= 0)
+            {
+                Debug.LogWarning("[ResourceBountyRequest] OfferedAmount is <= 0");
+                return false;
+            }
             bids.Add(resourceBid);
             return true;
         }
@@ -51,87 +53,88 @@ public class ResourceBountyRequest : BountyRequest
         HandleBids(creator, context);
     }
 
-    void HandleRejectedBids(IBountyResolutionContext context)
+    void HandleRejectedBid(ResourceBountyBid bid, IBountyResolutionContext context)
     {
-        foreach (ResourceBountyBid bid in rejectedBids)
-        {
-            Civilization bidder = context.GetCivilization(bid.BidderCivId);
-            bidder.ResourceManager.ReleaseReservedResource(RequestedType, bid.OfferedAmount);
+        Civilization bidder = context.GetCivilization(bid.BidderCivId);
+        bidder.ResourceManager.ReleaseReservedResource(RequestedType, bid.OfferedAmount);
 
-            bidder.RelationManager.TryAddRelationValue(CreatorCivId, -20);
-        }
+        bidder.RelationManager.TryAddRelationValue(CreatorCivId, -20);
     }
 
-    void HandleAcceptedBid(ResourceBountyBid acceptedBid, Civilization creator, IBountyResolutionContext context)
+    void HandleInitialAcceptedBid(ResourceBountyBid acceptedBid, Civilization creator, IBountyResolutionContext context)
     {
         creator.ResourceManager.ConsumeReservedResource(OfferedType, OfferedAmount);
 
-        Civilization bidder = context.GetCivilization(acceptedBid.BidderCivId);
-        bidder.ResourceManager.ConsumeReservedResource(RequestedType, acceptedBid.OfferedAmount);
-
-        creator.RelationManager.TryAddRelationValue(acceptedBid.BidderCivId, 50);
-        bidder.RelationManager.TryAddRelationValue(CreatorCivId, 50);
+        AcceptBid(acceptedBid, creator, context);
     }
 
     bool HandleAdditionalAcceptedBid(ResourceBountyBid acceptedBid, Civilization creator, IBountyResolutionContext context)
     {
-        if(creator.ResourceManager.TryRemoveResource(OfferedType, OfferedAmount))
+        if (creator.ResourceManager.GetStorageLevel(OfferedType) >= StorageLevel.LT70 &&
+            creator.ResourceManager.TryRemoveResource(OfferedType, OfferedAmount))
         {
-            Civilization bidder = context.GetCivilization(acceptedBid.BidderCivId);
-            bidder.ResourceManager.ConsumeReservedResource(RequestedType, acceptedBid.OfferedAmount);
-
-            creator.RelationManager.TryAddRelationValue(acceptedBid.BidderCivId, 50);
-            bidder.RelationManager.TryAddRelationValue(CreatorCivId, 50);
+            AcceptBid(acceptedBid, creator, context);
 
             return true;
         }
         return false;
     }
 
-    void AllBidsRejected(Civilization creator)
+    void AcceptBid(ResourceBountyBid acceptedBid, Civilization creator, IBountyResolutionContext context)
     {
-        creator.ResourceManager.ReleaseReservedResource(OfferedType, OfferedAmount);
+        Civilization bidder = context.GetCivilization(acceptedBid.BidderCivId);
+        bidder.ResourceManager.ConsumeReservedResource(RequestedType, acceptedBid.OfferedAmount);
+
+        creator.ResourceManager.AddResource(RequestedType, acceptedBid.OfferedAmount);
+        bidder.ResourceManager.AddResource(OfferedType, OfferedAmount);
+
+        creator.RelationManager.TryAddRelationValue(acceptedBid.BidderCivId, 50);
+        bidder.RelationManager.TryAddRelationValue(CreatorCivId, 50);
     }
 
     void HandleBids(Civilization creator, IBountyResolutionContext context)
     {
-        List<BidValue> bidValues = EvaluateBids(creator);
-        if (bidValues.Count == 0)
+        if (Bids.Count == 0)
         {
-            AllBidsRejected(creator);
-            HandleRejectedBids(context);
+            creator.ResourceManager.ReleaseReservedResource(OfferedType, OfferedAmount);
             return;
         }
 
-        HandleAcceptedBid(bidValues[0].Bid, creator, context);
+        List<BidValue> bidValues = EvaluateBids(creator, context);
 
-        int index;
-        for(index = 1; index < bidValues.Count; index++)
+        if (bidValues.Count == 0)
         {
-            if (creator.ResourceManager.GetStorageLevel(OfferedType) < StorageLevel.LT70) break;
+            creator.ResourceManager.ReleaseReservedResource(OfferedType, OfferedAmount);
+            return;
+        }
+
+        HandleInitialAcceptedBid(bidValues[0].Bid, creator, context);
+
+        for(int index = 1; index < bidValues.Count; index++)
+        {
             if (!HandleAdditionalAcceptedBid(bidValues[index].Bid, creator, context))
             {
-                rejectedBids.Add(bidValues[index].Bid);
+                HandleRejectedBid(bidValues[index].Bid, context);
             }
         }
     }
 
-    List<BidValue> EvaluateBids(Civilization creator)
+    List<BidValue> EvaluateBids(Civilization creator, IBountyResolutionContext context)
     {
         List<BidValue> bidList = new();
         foreach (ResourceBountyBid bid in bids)
         {
             RelationStatus relation = creator.RelationManager.GetRelationStatus(bid.BidderCivId);
+
             if (relation == RelationStatus.Enemy)
             {
-                if (rejectedBids == null) rejectedBids = new();
-                rejectedBids.Add(bid);
+                HandleRejectedBid(bid, context);
                 continue;
             }
+
             float value = bid.OfferedAmount;
             value *= (int)relation * 1.05f;
-
-            bool success = false;
+            bool success = false; //if false, it will be placed at the back
             BidValue bidValue = new BidValue(bid, value);
             for (int i = 0; i < bidList.Count; i++)
             {

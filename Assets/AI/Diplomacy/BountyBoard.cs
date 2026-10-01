@@ -18,7 +18,7 @@ public class BountyBoard
         int index = -1;
         for(int i = requests.Count -1; i >= 0; i--)
         {
-            if (requests[i].Id < lastSeenId)
+            if (requests[i].Id <= lastSeenId)
             {
                 return index;
             }
