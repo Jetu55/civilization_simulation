@@ -1,4 +1,4 @@
 public enum HistoryType
 {
-    Economic, Military
+    Economy, Military
 }

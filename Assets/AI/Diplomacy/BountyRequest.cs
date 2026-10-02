@@ -28,5 +28,5 @@ public abstract class BountyRequest
 
     public abstract bool TrySubmitBid(IBountyBid bid);
 
-    public abstract void Resolve(IBountyResolutionContext context);
+    public abstract void Resolve(ICivilizationIdentifier context);
 }

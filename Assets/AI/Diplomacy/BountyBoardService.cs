@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using System;
 
-public class BountyBoardService : IBountyResolutionContext
+public class BountyBoardService : ICivilizationIdentifier
 {
     public BountyBoard GlobalBoard { get; } = new();
     readonly Dictionary<byte, Civilization> civDict;

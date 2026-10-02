@@ -107,6 +107,7 @@ public class ResourceManager : IDisposable, IResourceManager
 
         return (StorageLevel)level;
     }
+
     public float GetCurrentResourceNumber(ResourceGroup resGroup)
     {
         return GlobalResources[resGroup].Stored;

@@ -5,7 +5,8 @@ using Random = UnityEngine.Random;
 
 public class CivilizationFactory
 {
-    readonly List<Civilization> civList;
+    readonly Dictionary<byte, Civilization> civDict;
+    IReadOnlyCollection<Civilization> CivList => civDict.Values;
     readonly List<BuildingDataSO> defaultBuildingsList;
     readonly TerritoryVisualizer territoryVisualizer;
     readonly GridSystem gridSystem;
@@ -14,14 +15,15 @@ public class CivilizationFactory
     readonly GridEvents gridEvents;
     readonly IPathFinding pathFinding;
     readonly ILogger logger;
+    readonly BountyBoardService bountyBoardService;
 
-    public CivilizationFactory(List<Civilization> civList, List<BuildingDataSO> defaultBuildingsList,
+    public CivilizationFactory(Dictionary<byte, Civilization> civDict, List<BuildingDataSO> defaultBuildingsList,
         GlobalCivilizationEvents globalEvents, SpatialEntityRegistry entityRegistry,
         TerritoryVisualizer territoryVisualizer, GridSystem gridSystem, GridEvents gridEvents,
-        IPathFinding pathFinding, ILogger logger
+        IPathFinding pathFinding, ILogger logger, BountyBoardService bountyBoardService
         )
     {
-        this.civList = civList ?? throw new ArgumentNullException(nameof(civList));
+        this.civDict = civDict ?? throw new ArgumentNullException(nameof(civDict));
         this.defaultBuildingsList = defaultBuildingsList ?? throw new ArgumentNullException(nameof(defaultBuildingsList));
         this.globalEvents = globalEvents ?? throw new ArgumentNullException(nameof(globalEvents));
         this.entityRegistry = entityRegistry ?? throw new ArgumentNullException(nameof(entityRegistry));
@@ -30,9 +32,10 @@ public class CivilizationFactory
         this.gridEvents = gridEvents ?? throw new ArgumentNullException(nameof(gridEvents));
         this.pathFinding = pathFinding ?? throw new ArgumentNullException(nameof(pathFinding));
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        this.bountyBoardService = bountyBoardService ?? throw new ArgumentNullException(nameof(bountyBoardService));
     }
 
-    public Civilization CreateCivilization(byte id, CitizenRaceSO citizenRaceSO, float initialPopulation, bool startWithMaxResources)
+    public bool TryCreateCivilization(byte id, CitizenRaceSO citizenRaceSO, float initialPopulation, bool startWithMaxResources)
     {
         if (citizenRaceSO == null) throw new ArgumentNullException(nameof(citizenRaceSO));
 
@@ -49,13 +52,40 @@ public class CivilizationFactory
         civCombinedBonus.AddBonusProvider(civResearchBonuses);
         civCombinedBonus.AddBonusProvider(civBuildingBonusProvider);
 
-        RelationManager relationManager = new RelationManager(civList, data, globalEvents, localEvents);
         TaskManager taskManager = new TaskManager();
         ResourceManager resourceManager = new ResourceManager(localEvents, id, startWithMaxResources, civCombinedBonus);
 
         BuildingContext _buildingContext = new BuildingContext(localEvents, resourceManager, civCombinedBonus);
         BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, localEvents);
         BuildingManager buildingManager = new BuildingManager(buildingRegistry, territoryVisualizer, id, gridSystem, Color.green, localEvents, taskManager, _buildingContext, citizenRaceSO.BuildingVisuals);
+
+        //TEST CIV SPAWN
+        Vector2Int startPos = Vector2Int.zero;
+        bool success = false;
+        for (int i = 0; i < 10; i++)
+        {
+            int x = Random.Range(50, 950);
+            int y = Random.Range(50, 950);
+            startPos = new Vector2Int(x, y);
+
+            if (buildingManager.ForcePlaceBuilding(BuildingType.MainBuilding, startPos))
+            {
+                success = true;
+                break;
+            }
+        }
+
+        if (!success)
+        {
+            Debug.LogError("Couldnt place MainBuilding in multiple tries. Civ was not created");
+            return false;
+        }
+
+        //TEST CIV SPAWN END
+
+        RelationManager relationManager = new RelationManager(CivList, data, globalEvents, localEvents);
+        BountyManager bountyManager = new (bountyBoardService);
+        BountyBidHandler bountyBidHandler = new (id, resourceManager, relationManager);
 
         List<CitizenEntity> citizens = new List<CitizenEntity>();
 
@@ -68,19 +98,13 @@ public class CivilizationFactory
 
         constructionOrchestrator.Init(resourceManager, buildingManager);
 
-        int x = Random.Range(50, 950);
-        int y = Random.Range(50, 950);
-        Vector2Int startPos = new Vector2Int(x, y);
-
-        if (!buildingManager.ForcePlaceBuilding(BuildingType.MainBuilding, startPos))
-        {
-            Debug.LogError("Couldnt place MainBuilding");
-        }
-
         ResourceCollectionExecutor resourceCollectionExecutor = new ResourceCollectionExecutor(resourceManager, taskManager, civStatManager, id, entityRegistry, buildingManager, gridSystem);
         WorkplaceAssignerExecutor workplaceAssignerExecutor = new WorkplaceAssignerExecutor(workplaceManager, taskManager);
+        BountyBidExecutor bountyBidExecutor = new (bountyBidHandler, bountyManager);
+        ResourceTraderExecutor resourceTradeExecutor = new (id, resourceManager, bountyManager);
 
-        CivilizationDirector director = new CivilizationDirector(buildingManager, localEvents, resourceCollectionExecutor, constructionOrchestrator, workplaceAssignerExecutor);
+        CivilizationDirector director = new CivilizationDirector(buildingManager, localEvents, resourceCollectionExecutor,
+            constructionOrchestrator, workplaceAssignerExecutor, bountyBidExecutor, resourceTradeExecutor);
 
         ResourceMonitor resourceMonitor = new ResourceMonitor(resourceManager, localEvents);
         ResourceStorageMonitor resourceStorageMonitor = new ResourceStorageMonitor(resourceManager, localEvents, civStatManager);
@@ -88,6 +112,7 @@ public class CivilizationFactory
         WorkplaceMonitor workplaceMonitor = new WorkplaceMonitor(workplaceManager, localEvents);
         ResourceGenerationWorkplaceMonitor resourceGenerationWorkplaceMonitor = new ResourceGenerationWorkplaceMonitor(resourceManager, localEvents);
         ResidencyMonitor residencyMonitor = new ResidencyMonitor(localEvents, buildingManager.Queries, civStatManager);
+        BountyMonitor bountyMonitor = new BountyMonitor(bountyManager, localEvents);
 
         director.AddMonitor(resourceMonitor);
         director.AddMonitor(resourceStorageMonitor);
@@ -95,6 +120,7 @@ public class CivilizationFactory
         director.AddMonitor(workplaceMonitor);
         director.AddMonitor(resourceGenerationWorkplaceMonitor);
         director.AddMonitor(residencyMonitor);
+        director.AddMonitor(bountyMonitor);
 
         Vector3 citizenStartPos = new Vector3(startPos.x + 0.5f, 0f, startPos.y - 0.5f);
 
@@ -129,9 +155,9 @@ public class CivilizationFactory
             globalEvents,
             routineActions);
 
-        civList.Add(createdCiv);
+        civDict[id] = createdCiv;
 
         globalEvents.InvokeCivilizationCreated(createdCiv);
-        return createdCiv;
+        return true;
     }
 }

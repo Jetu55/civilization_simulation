@@ -1,14 +1,13 @@
 using System.Collections.Generic;
 using System;
-using UnityEngine;
 
 public class CivilizationDirector : IDisposable
 {
     readonly LocalCivilizationEvents localEvents;
     readonly ResourceCollectionExecutor resourceCollectionExecutor;
     readonly WorkplaceAssignerExecutor workplaceAssignerExecutor;
-    readonly BountyBidExecutor bountyBidExecutor; //TODO ctorba bekérni
-    readonly ResourceTraderExecutor resourceTraderExecutor; //TODO ctorba bekérni
+    readonly BountyBidExecutor bountyBidExecutor;
+    readonly ResourceTraderExecutor resourceTraderExecutor;
     readonly ConstructionOrchestrator constructionOrchestrator;
 
     readonly BuildingManager buildingManager;
@@ -16,19 +15,17 @@ public class CivilizationDirector : IDisposable
     readonly List<TimedAction> monitorActions = new List<TimedAction>();
 
     public CivilizationDirector(BuildingManager buildingManager, LocalCivilizationEvents localEvents, ResourceCollectionExecutor resourceCollectionExecutor,
-        ConstructionOrchestrator constructionOrchestrator, WorkplaceAssignerExecutor workplaceAssignerExecutor)
+        ConstructionOrchestrator constructionOrchestrator, WorkplaceAssignerExecutor workplaceAssignerExecutor, BountyBidExecutor bountyBidExecutor,
+        ResourceTraderExecutor resourceTraderExecutor
+        )
     {
-        if (buildingManager == null) throw new ArgumentNullException(nameof(buildingManager));
-        if (localEvents == null) throw new ArgumentNullException(nameof(localEvents));
-        if (resourceCollectionExecutor == null) throw new ArgumentNullException(nameof(resourceCollectionExecutor));
-        if (constructionOrchestrator == null) throw new ArgumentNullException(nameof(constructionOrchestrator));
-        if (workplaceAssignerExecutor == null) throw new ArgumentNullException(nameof(workplaceAssignerExecutor));
-
-        this.localEvents = localEvents;
-        this.resourceCollectionExecutor = resourceCollectionExecutor;
-        this.constructionOrchestrator = constructionOrchestrator;
-        this.workplaceAssignerExecutor = workplaceAssignerExecutor;
-        this.buildingManager = buildingManager;
+        this.buildingManager = buildingManager ?? throw new ArgumentNullException(nameof(buildingManager));
+        this.localEvents = localEvents ?? throw new ArgumentNullException(nameof(localEvents));
+        this.resourceCollectionExecutor = resourceCollectionExecutor ?? throw new ArgumentNullException(nameof(resourceCollectionExecutor));
+        this.constructionOrchestrator = constructionOrchestrator ?? throw new ArgumentNullException(nameof(constructionOrchestrator));
+        this.workplaceAssignerExecutor = workplaceAssignerExecutor ?? throw new ArgumentNullException(nameof(workplaceAssignerExecutor));
+        this.bountyBidExecutor = bountyBidExecutor ?? throw new ArgumentNullException(nameof(bountyBidExecutor));
+        this.resourceTraderExecutor = resourceTraderExecutor ?? throw new ArgumentNullException(nameof(resourceTraderExecutor));
 
         localEvents.Signals.InsufficientResource += OnInsufficientResource;
         localEvents.Signals.StorageCapacityInsufficient += OnResourceStorageCapacityInsufficient;
@@ -71,13 +68,13 @@ public class CivilizationDirector : IDisposable
 
     private void OnResourceStorageCapacityInsufficient()
     {
-        constructionOrchestrator.TryConstruct(BuildingType.Storage, out ICitizenTask task);
+        constructionOrchestrator.TryConstruct(BuildingType.Storage, out ICitizenTask _);
     }
 
     private void OnExpanderRequired()
     {
         //Debug.LogError("sdfsdf");
-        constructionOrchestrator.TryConstruct(BuildingType.SettlementBuilding, out ICitizenTask task);
+        constructionOrchestrator.TryConstruct(BuildingType.SettlementBuilding, out ICitizenTask _);
     }
 
     private void OnWorkerNeededForWorkplace((BuildingEntity, BuildingType) pair)
@@ -89,14 +86,14 @@ public class CivilizationDirector : IDisposable
     {
         if(buildingManager.Queries.TryGetResourceGeneratorBuildingForConstruction(resGroup, out BuildingDataSO buildingDataSO))
         {
-            constructionOrchestrator.TryConstruct(buildingDataSO, out ICitizenTask task);
+            constructionOrchestrator.TryConstruct(buildingDataSO, out ICitizenTask _);
         }
         //ide majd a cooldown
     }
 
     private void OnResidencyRequired()
     {
-        constructionOrchestrator.TryConstruct(BuildingType.Residential, out ICitizenTask task);
+        constructionOrchestrator.TryConstruct(BuildingType.Residential, out ICitizenTask _);
     }
 
     void OnNewBountyOnBoard() => bountyBidExecutor.HandleBounties();

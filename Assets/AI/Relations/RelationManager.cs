@@ -10,7 +10,7 @@ public class RelationManager : IDisposable
     readonly LocalCivilizationEvents localEvents;
     readonly byte ownId;
 
-    public RelationManager(List<Civilization> civList, CivilizationData civData, GlobalCivilizationEvents globalEvents, LocalCivilizationEvents localEvents)
+    public RelationManager(IReadOnlyCollection<Civilization> civList, CivilizationData civData, GlobalCivilizationEvents globalEvents, LocalCivilizationEvents localEvents)
     {
         if (civData == null) throw new ArgumentNullException(nameof(civData));
         this.ownRace = civData.RaceSO;

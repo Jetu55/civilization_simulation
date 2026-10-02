@@ -1,4 +1,4 @@
-public interface IBountyResolutionContext
+public interface ICivilizationIdentifier
 {
     Civilization GetCivilization(byte civId);
 }

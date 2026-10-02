@@ -1,6 +1,6 @@
 public class ByteIDProvider
 {
-    private bool[] idTable = new bool[256];
+    readonly bool[] idTable = new bool[256];
 
     public bool TryGetID(out byte ID)
     {
@@ -28,30 +28,33 @@ public class IntIDProvider
     private bool[] idTable = new bool[256];
     public bool TryGetID(out int ID)
     {
-        for (int i = 0; i < idTable.Length; i++)
+        using (PerformanceLogger.Sample("IntIDProvider.TryGetID"))
         {
-            if (!idTable[i])
+            for (int i = 0; i < idTable.Length; i++)
             {
-                idTable[i] = true;
-                ID = i;
-                return true;
+                if (!idTable[i])
+                {
+                    idTable[i] = true;
+                    ID = i;
+                    return true;
+                }
             }
-        }
 
-        if (idTable.Length >= int.MaxValue / 2)
-        {
-            ID = 0;
-            return false;
-        }
+            if (idTable.Length >= int.MaxValue / 2)
+            {
+                ID = 0;
+                return false;
+            }
 
-        bool[] newTable = new bool[idTable.Length * 2];
-        for (int i = 0; i < idTable.Length; i++)
-        {
-            newTable[i] = idTable[i];
+            bool[] newTable = new bool[idTable.Length * 2];
+            for (int i = 0; i < idTable.Length; i++)
+            {
+                newTable[i] = idTable[i];
+            }
+            ID = idTable.Length;
+            idTable = newTable;
+            return true;
         }
-        ID = idTable.Length;
-        idTable = newTable;
-        return true;
     }
 
     public void RemoveID(int ID)

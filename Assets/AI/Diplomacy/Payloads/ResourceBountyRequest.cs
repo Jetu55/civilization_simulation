@@ -42,7 +42,7 @@ public class ResourceBountyRequest : BountyRequest
         return false;
     }
 
-    public override void Resolve(IBountyResolutionContext context)
+    public override void Resolve(ICivilizationIdentifier context)
     {
         if (IsResolved) return;
         IsResolved = true;
@@ -53,7 +53,7 @@ public class ResourceBountyRequest : BountyRequest
         HandleBids(creator, context);
     }
 
-    void HandleRejectedBid(ResourceBountyBid bid, IBountyResolutionContext context)
+    void HandleRejectedBid(ResourceBountyBid bid, ICivilizationIdentifier context)
     {
         Civilization bidder = context.GetCivilization(bid.BidderCivId);
         bidder.ResourceManager.ReleaseReservedResource(RequestedType, bid.OfferedAmount);
@@ -61,14 +61,14 @@ public class ResourceBountyRequest : BountyRequest
         bidder.RelationManager.TryAddRelationValue(CreatorCivId, -20);
     }
 
-    void HandleInitialAcceptedBid(ResourceBountyBid acceptedBid, Civilization creator, IBountyResolutionContext context)
+    void HandleInitialAcceptedBid(ResourceBountyBid acceptedBid, Civilization creator, ICivilizationIdentifier context)
     {
         creator.ResourceManager.ConsumeReservedResource(OfferedType, OfferedAmount);
 
         AcceptBid(acceptedBid, creator, context);
     }
 
-    bool HandleAdditionalAcceptedBid(ResourceBountyBid acceptedBid, Civilization creator, IBountyResolutionContext context)
+    bool HandleAdditionalAcceptedBid(ResourceBountyBid acceptedBid, Civilization creator, ICivilizationIdentifier context)
     {
         if (creator.ResourceManager.GetStorageLevel(OfferedType) >= StorageLevel.LT70 &&
             creator.ResourceManager.TryRemoveResource(OfferedType, OfferedAmount))
@@ -80,7 +80,7 @@ public class ResourceBountyRequest : BountyRequest
         return false;
     }
 
-    void AcceptBid(ResourceBountyBid acceptedBid, Civilization creator, IBountyResolutionContext context)
+    void AcceptBid(ResourceBountyBid acceptedBid, Civilization creator, ICivilizationIdentifier context)
     {
         Civilization bidder = context.GetCivilization(acceptedBid.BidderCivId);
         bidder.ResourceManager.ConsumeReservedResource(RequestedType, acceptedBid.OfferedAmount);
@@ -92,7 +92,7 @@ public class ResourceBountyRequest : BountyRequest
         bidder.RelationManager.TryAddRelationValue(CreatorCivId, 50);
     }
 
-    void HandleBids(Civilization creator, IBountyResolutionContext context)
+    void HandleBids(Civilization creator, ICivilizationIdentifier context)
     {
         if (Bids.Count == 0)
         {
@@ -119,7 +119,7 @@ public class ResourceBountyRequest : BountyRequest
         }
     }
 
-    List<BidValue> EvaluateBids(Civilization creator, IBountyResolutionContext context)
+    List<BidValue> EvaluateBids(Civilization creator, ICivilizationIdentifier context)
     {
         List<BidValue> bidList = new();
         foreach (ResourceBountyBid bid in bids)

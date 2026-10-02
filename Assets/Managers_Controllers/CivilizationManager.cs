@@ -5,28 +5,31 @@ using Random = UnityEngine.Random;
 
 public class CivilizationManager : ValidatedMonoBehaviour
 {
-    [SerializeField] private int initialPopulation;
+    [SerializeField] int initialPopulation;
     [Inject] TerritoryVisualizer territoryVisualizer;
 
-    [SerializeField] private List<BuildingDataSO> defaultBuildingsList;
+    [SerializeField] List<BuildingDataSO> defaultBuildingsList;
 
-    [SerializeField] private int civilizationCount;
+    [SerializeField] int civilizationCount;
 
-    [SerializeField] private bool startWithMaxResources;
+    [SerializeField] bool startWithMaxResources;
 
-    private readonly List<Civilization> civilizations = new List<Civilization>();
-    private readonly GlobalCivilizationEvents globalEvents = new GlobalCivilizationEvents();
-    private readonly ByteIDProvider idProvider = new ByteIDProvider();
+    readonly GlobalCivilizationEvents globalEvents = new GlobalCivilizationEvents();
+    readonly ByteIDProvider idProvider = new ByteIDProvider();
 
-    private GridSystem gridSystem;
+    GridSystem gridSystem;
     [Inject] GridEvents gridEvents;
-    private float gridSize;
-    private SpatialEntityRegistry entityRegistry;
-    private IPathFinding pathFinding;
+    float gridSize;
+    SpatialEntityRegistry entityRegistry;
+    IPathFinding pathFinding;
     [Inject] ILogger logger;
-    private Transform civParentHolder;
-    private List<CitizenRaceSO> citizenRaceList;
-    public List<Civilization> Civilizations => civilizations;
+    Transform civParentHolder;
+    List<CitizenRaceSO> citizenRaceList;
+
+    BountyBoardService bountyBoardService;
+
+    Dictionary<byte, Civilization> civilizationDict = new();
+    public IReadOnlyCollection<Civilization> Civilizations => civilizationDict.Values;
 
     CivilizationFactory factory;
 
@@ -44,8 +47,10 @@ public class CivilizationManager : ValidatedMonoBehaviour
 
         territoryVisualizer.Init(gridSystem, gridSize);
 
+        bountyBoardService = new BountyBoardService(civilizationDict);
+
         factory = new CivilizationFactory(
-            Civilizations,
+            civilizationDict,
             defaultBuildingsList,
             globalEvents,
             entityRegistry,
@@ -53,7 +58,8 @@ public class CivilizationManager : ValidatedMonoBehaviour
             gridSystem,
             gridEvents,
             pathFinding,
-            logger
+            logger,
+            bountyBoardService
             );
     }
 
@@ -70,7 +76,7 @@ public class CivilizationManager : ValidatedMonoBehaviour
 
     private void OnDestroy()
     {
-        foreach (Civilization civ in civilizations)
+        foreach (Civilization civ in Civilizations)
         {
             civ.Dispose();
         }
@@ -78,12 +84,14 @@ public class CivilizationManager : ValidatedMonoBehaviour
 
     void Update()
     {
-        for (int i = 0; i < civilizations.Count; i++)
+        foreach(Civilization civ in Civilizations)
         {
-            using (PerformanceLogger.Sample("CivilizationManager.Citizen.Update")) civilizations[i].CitizenManager.UpdateCitizens();
+            using (PerformanceLogger.Sample("CivilizationManager.Citizen.Update")) civ.CitizenManager.UpdateCitizens();
 
-            using (PerformanceLogger.Sample("CivilizationManager.Civilizatoin.Update")) civilizations[i].UpdateCivilization();
+            using (PerformanceLogger.Sample("CivilizationManager.Civilization.Update")) civ.UpdateCivilization();
+
         }
+        using (PerformanceLogger.Sample("CivilizationManager.BountyService.Run")) bountyBoardService.Run();
     }
 
     private void CreateCivilization()
@@ -95,18 +103,32 @@ public class CivilizationManager : ValidatedMonoBehaviour
         }
         int randomIndex = Random.Range(0, citizenRaceList.Count);
 
-        factory.CreateCivilization(ID, citizenRaceList[randomIndex], initialPopulation, startWithMaxResources);
+        if(!factory.TryCreateCivilization(ID, citizenRaceList[randomIndex], initialPopulation, startWithMaxResources))
+        {
+            idProvider.RemoveID(ID);
+        }
     }
 
     [ContextMenu("Print 1. Civs RM Log")]
     private void TESTPrintRMLog()
     {
-        civilizations[0].ResourceManager.TESTLog();
+        //Collection miatt nem lehet csak így megkapni az 1.-t
+        foreach (Civilization civ in Civilizations)
+        {
+            civ.ResourceManager.TESTLog();
+            break;
+        }
+        
     }
 
     [ContextMenu("Print 1. Civs 1. Citizen Stats")]
     private void TESTPrintCitizenLog()
     {
-        civilizations[0].CitizenManager.Citizens[0].WriteCitizenStats();
+        //Collection miatt nem lehet csak így megkapni az 1.-t
+        foreach (Civilization civ in Civilizations)
+        {
+            civ.CitizenManager.Citizens[0].WriteCitizenStats();
+            break;
+        }
     }
 }
