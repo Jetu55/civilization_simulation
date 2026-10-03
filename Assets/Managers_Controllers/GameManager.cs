@@ -38,6 +38,9 @@ public class GameManager : ValidatedMonoBehaviour, IDIInitializer
 
     protected override void Awake_()
     {
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = -1;
+
         InitCitizenSO();
         SpatialEntityRegistry registry = new SpatialEntityRegistry(gridEvents);
 

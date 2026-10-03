@@ -92,7 +92,7 @@ public class CameraMover
         {
             gameEvents.InvokeCameraPositionChanged(CameraPosition.CLOSE);
         }
-        else if (Height < 300)
+        else if (Height < 250)
         {
             gameEvents.InvokeCameraPositionChanged(CameraPosition.MEDIUM);
         }

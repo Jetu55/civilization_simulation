@@ -352,6 +352,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c138d1d3ceb668459e44615d907b5a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  cam: {fileID: 1823688466}
 --- !u!114 &275857655
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1446,7 +1447,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eb4c99641e9b21343ac7c4ac77af70b5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  initialPopulation: 20
+  initialPopulation: 50
   defaultBuildingsList:
   - {fileID: 11400000, guid: 94dfab3131e62a74584722ba1ed627e0, type: 2}
   - {fileID: 11400000, guid: 6d392fc25c5f9834f8c239ce2242a1e5, type: 2}

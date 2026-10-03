@@ -56,8 +56,8 @@ public class CitizenEntity : IStoreMerged
     public float Hunger => stats.Hunger;
     public float GetHungerAmount => stats.MaximumHunger - stats.Hunger;
 
-    public float HungerRate => stats.HungerRatePerSec * Time.deltaTime;
-    public float DMGRateForStarving => stats.DMGPerSecForStarving * Time.deltaTime;
+    public float HungerRatePerSec => stats.HungerRatePerSec;
+    public float DMGPerSecForStarving => stats.DMGPerSecForStarving;
     public float Happiness => stats.Happiness;
     public byte OwnerID { get; set; }
     private bool isDead = false;
@@ -70,7 +70,7 @@ public class CitizenEntity : IStoreMerged
 
     #region Internal Task Assignment
     //EatTask
-    private AutoTimedAction eatAction;
+    private AutoTimedAction eatAction; //ez azért így van megcsinálva, hogy csak 10 secenként futhasson
     private void AssignEatTask()
     {
         EatFoodTask eatFood = new EatFoodTask();
@@ -79,66 +79,70 @@ public class CitizenEntity : IStoreMerged
     //EatTask End
     #endregion
 
+    AutoTimedAction statUpdateAction;
+
     public void UpdateCitizen(CitizenTaskContext context)
     {
         if (isDead) return;
-        if(CurrentTask != null)
+
+        using(PerformanceLogger.Sample("CitizenEntity.HandleTask"))
         {
-            CurrentTask.UpdateTask(this, context);
-            if (CurrentTask.IsCompleted)
+            if (CurrentTask != null)
             {
-                //Debug.LogWarning($"Taskoltam ezt: {CurrentTask.Name}");
-                CurrentTask = null;
-                State = CitizenState.Idle;
+                CurrentTask.UpdateTask(this, context);
+                if (CurrentTask.IsCompleted)
+                {
+                    //Debug.LogWarning($"Taskoltam ezt: {CurrentTask.Name}");
+                    CurrentTask = null;
+                    State = CitizenState.Idle;
+                }
+            }
+            else
+            {
+                if (stats.Hunger < stats.MaximumHunger * 0.5)
+                {
+                    eatAction.Run();
+                }
             }
         }
 
-        if (CurrentTask == null)
-        {
-            if (stats.Hunger < stats.MaximumHunger * 0.5)
-            {
-                eatAction.Run();
-            }
-        }
+        statUpdateAction.Run();
 
-        if (stats.DoHunger(HungerRate))
-        {
-            TakeDMG(DMGRateForStarving);
-        }
+        //using (PerformanceLogger.Sample("CitizenEntity.UpdateHunger")) { }
 
-        CalcHappiness();
+        //using (PerformanceLogger.Sample("CitizenEntity.CalcHappiness")) { }
     }
 
     public void MoveAlongPath(GridSystem gridSystem)
     {
-        WorldPosition = Vector3.MoveTowards(
+        using (PerformanceLogger.Sample("CitizenEntity.MoveAlongPath"))
+        {
+            WorldPosition = Vector3.MoveTowards(
             WorldPosition,
             TargetWorldPosition,
             stats.MovementSpeed * Time.deltaTime
-        );
+            );
 
-        if ((WorldPosition - TargetWorldPosition).sqrMagnitude < 0.01f)
-        {
-            WorldPosition = TargetWorldPosition;
-
-            CurrentPathIndex++;
-
-            GridNodeData node = gridSystem.GetNode(GridPosition);
-            float happinessReduction = Race.GetBiomeHappiness(node.BiomeIndex);
-
-            biomeHappinessPerSec = Race.GetBiomeHappiness(gridSystem.GetNode(GridPosition).BiomeIndex) * MIN_TO_SEC;
-
-            if (HasActivePath)
+            if ((WorldPosition - TargetWorldPosition).sqrMagnitude < 0.01f)
             {
-                Vector3 v = Path[CurrentPathIndex];
-                float x = Random.Range(-TARGET_POSITION_RANDOMIZATION, TARGET_POSITION_RANDOMIZATION);
-                float z = Random.Range(-TARGET_POSITION_RANDOMIZATION, TARGET_POSITION_RANDOMIZATION);
-                TargetWorldPosition = new Vector3(v.x + 0.5f + x, 0, v.z + 0.5f + z);
-            }
-            else
-            {
-                Path.Clear();
-                CurrentPathIndex = 0;
+                WorldPosition = TargetWorldPosition;
+
+                CurrentPathIndex++;
+
+                biomeHappinessPerSec = Race.GetBiomeHappiness(gridSystem.GetNode(GridPosition).BiomeIndex) * MIN_TO_SEC;
+
+                if (HasActivePath)
+                {
+                    Vector3 v = Path[CurrentPathIndex];
+                    float x = Random.Range(-TARGET_POSITION_RANDOMIZATION, TARGET_POSITION_RANDOMIZATION);
+                    float z = Random.Range(-TARGET_POSITION_RANDOMIZATION, TARGET_POSITION_RANDOMIZATION);
+                    TargetWorldPosition = new Vector3(v.x + 0.5f + x, 0, v.z + 0.5f + z);
+                }
+                else
+                {
+                    Path.Clear();
+                    CurrentPathIndex = 0;
+                }
             }
         }
     }
@@ -168,6 +172,9 @@ public class CitizenEntity : IStoreMerged
         civEvents.Citizen.InvokeCitizenAdded(this);
 
         eatAction = new AutoTimedAction(AssignEatTask, 10);
+        statUpdateAction = new AutoTimedAction(UpdateCitizenStats, 0.33f);
+
+        lastStatUpdateTime = Time.time;
     }
 
     public float AddResource(ResourceGroup group, float amount)
@@ -192,15 +199,18 @@ public class CitizenEntity : IStoreMerged
         if (StoredResources.ContainsKey(group))
         {
             removedAmount = Mathf.Max(0, StoredResources[group] - amount);
-            StoredResources[group] = removedAmount;
+            CurrentCapacity -= amount;
+
             //Kis memória spórólás
-            if (StoredResources[group] <= 0)
+            if (removedAmount <= 0)
             {
                 StoredResources.Remove(group);
             }
+            else
+            {
+                StoredResources[group] = removedAmount;
+            }
         }
-
-        CurrentCapacity -= amount;
 
         return removedAmount;
     }
@@ -283,6 +293,21 @@ public class CitizenEntity : IStoreMerged
 
     public void AddHappiness(float amount) => stats.Happiness += amount;
 
+
+    float lastStatUpdateTime;
+    private void UpdateCitizenStats()
+    {
+        float deltaTime = Time.time - lastStatUpdateTime;
+        lastStatUpdateTime = Time.time;
+
+        if (stats.DoHunger(HungerRatePerSec * deltaTime))
+        {
+            TakeDMG(DMGPerSecForStarving * deltaTime);
+        }
+
+        CalcHappiness(deltaTime);
+    }
+
     private void TakeDMG(float amount)
     {
         if (stats.RemoveHP(amount))
@@ -291,10 +316,10 @@ public class CitizenEntity : IStoreMerged
         }
     }
 
-    private void CalcHappiness()
+    private void CalcHappiness(float deltaTime)
     {
         float happinessChange = biomeHappinessPerSec + stats.HappinessPerSec;
-        AddHappiness(happinessChange * Time.deltaTime);
+        AddHappiness(happinessChange * deltaTime);
     }
 
     public void WriteCitizenStats()

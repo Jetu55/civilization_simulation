@@ -62,15 +62,14 @@ public class CitizenManager : IDisposable
     {
         foreach(CitizenEntity citizen in citizens)
         {
-            citizen.UpdateCitizen(taskContext);
-            switch (citizen.State)
+            using (PerformanceLogger.Sample("CitizenManager.UpdateCitizen")) citizen.UpdateCitizen(taskContext);
+
+            using (PerformanceLogger.Sample("CitizenManager.HandleIdleState"))
             {
-                case CitizenState.Idle:
+                if (citizen.State == CitizenState.Idle)
+                {
                     HandleIdleState(citizen);
-                    break;
-                case CitizenState.PerformingTask:
-                    HandlePerformingTask(citizen);
-                    break;
+                }
             }
         }
         RemoveCitizens();
