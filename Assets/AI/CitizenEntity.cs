@@ -45,7 +45,7 @@ public class CitizenEntity : IStoreMerged
 
     public float RemainingCarryCapacity => MaximumCarriedResourceAmount - CurrentCapacity;
 
-    public float CurrentCapacity => StoredResources.Values.Sum();
+    public float CurrentCapacity { get; private set; }
 
     public float MaximumCarriedResourceAmount => stats.ResourceCapacity * civCombinedBonuses.CitizenBonus.Value.CarryCapacityMultiplier;
 
@@ -180,6 +180,9 @@ public class CitizenEntity : IStoreMerged
         {
             StoredResources[group] = amount;
         }
+
+        CurrentCapacity += amount;
+
         return amount;
     }
 
@@ -196,6 +199,9 @@ public class CitizenEntity : IStoreMerged
                 StoredResources.Remove(group);
             }
         }
+
+        CurrentCapacity -= amount;
+
         return removedAmount;
     }
 
@@ -275,6 +281,8 @@ public class CitizenEntity : IStoreMerged
         State = CitizenState.PerformingTask;
     }
 
+    public void AddHappiness(float amount) => stats.Happiness += amount;
+
     private void TakeDMG(float amount)
     {
         if (stats.RemoveHP(amount))
@@ -288,8 +296,6 @@ public class CitizenEntity : IStoreMerged
         float happinessChange = biomeHappinessPerSec + stats.HappinessPerSec;
         AddHappiness(happinessChange * Time.deltaTime);
     }
-
-    public void AddHappiness(float amount) => stats.Happiness += amount;
 
     public void WriteCitizenStats()
     {

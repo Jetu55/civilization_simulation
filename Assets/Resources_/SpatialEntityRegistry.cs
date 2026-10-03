@@ -181,13 +181,19 @@ public class SpatialEntityRegistry : IDisposable
 
     public IEnumerable<ResourceEntity> GetResources(Vector3 worldPos, ResourceGroup group, int iterationRadius)
     {
-        Vector2Int gridWorldPosition = new Vector2Int((int)worldPos.x, (int)worldPos.z);
-        return GetEntities(gridWorldPosition, iterationRadius, sector => GetResourcesInSector(sector, group));
+        using (PerformanceLogger.Sample("SpatialEntityRegistry.GetResources"))
+        {
+            Vector2Int gridWorldPosition = new Vector2Int((int)worldPos.x, (int)worldPos.z);
+            return GetEntities(gridWorldPosition, iterationRadius, sector => GetResourcesInSector(sector, group));
+        }
     }
 
     public IEnumerable<BuildingEntity> GetBuildings(Vector3 worldPos, BuildingType type, int iterationRadius)
     {
-        Vector2Int gridWorldPosition = new Vector2Int((int)worldPos.x, (int)worldPos.z);
-        return GetEntities(gridWorldPosition, iterationRadius, sector => GetBuildingsInSector(sector, type));
+        using (PerformanceLogger.Sample("SpatialEntityRegistry.GetBuildings"))
+        {
+            Vector2Int gridWorldPosition = new Vector2Int((int)worldPos.x, (int)worldPos.z);
+            return GetEntities(gridWorldPosition, iterationRadius, sector => GetBuildingsInSector(sector, type));
+        }
     }
 }

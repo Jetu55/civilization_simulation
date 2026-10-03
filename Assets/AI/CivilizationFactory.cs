@@ -83,6 +83,7 @@ public class CivilizationFactory
 
         //TEST CIV SPAWN END
 
+        CivilizationHistory civHistory = new CivilizationHistory();
         RelationManager relationManager = new RelationManager(CivList, data, globalEvents, localEvents);
         BountyManager bountyManager = new (bountyBoardService);
         BountyBidHandler bountyBidHandler = new (id, resourceManager, relationManager);
@@ -101,7 +102,7 @@ public class CivilizationFactory
         ResourceCollectionExecutor resourceCollectionExecutor = new ResourceCollectionExecutor(resourceManager, taskManager, civStatManager, id, entityRegistry, buildingManager, gridSystem);
         WorkplaceAssignerExecutor workplaceAssignerExecutor = new WorkplaceAssignerExecutor(workplaceManager, taskManager);
         BountyBidExecutor bountyBidExecutor = new (bountyBidHandler, bountyManager);
-        ResourceTraderExecutor resourceTradeExecutor = new (id, resourceManager, bountyManager);
+        ResourceTraderExecutor resourceTradeExecutor = new (id, resourceManager, bountyManager, civHistory);
 
         CivilizationDirector director = new CivilizationDirector(buildingManager, localEvents, resourceCollectionExecutor,
             constructionOrchestrator, workplaceAssignerExecutor, bountyBidExecutor, resourceTradeExecutor);

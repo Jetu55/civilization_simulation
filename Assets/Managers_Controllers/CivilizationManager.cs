@@ -89,7 +89,6 @@ public class CivilizationManager : ValidatedMonoBehaviour
             using (PerformanceLogger.Sample("CivilizationManager.Citizen.Update")) civ.CitizenManager.UpdateCitizens();
 
             using (PerformanceLogger.Sample("CivilizationManager.Civilization.Update")) civ.UpdateCivilization();
-
         }
         using (PerformanceLogger.Sample("CivilizationManager.BountyService.Run")) bountyBoardService.Run();
     }
