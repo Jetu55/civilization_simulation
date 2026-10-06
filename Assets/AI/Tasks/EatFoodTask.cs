@@ -41,7 +41,7 @@ public class EatFoodTask : ICitizenTask
         }
         if (!citizen.HasReachedTarget)
         {
-            citizen.MoveAlongPath();
+            citizen.MoveAlongPath(context.GridSystem);
             return;
         }
         else
@@ -55,7 +55,7 @@ public class EatFoodTask : ICitizenTask
             }
             else
             {
-                EndTask(TaskResult.Failure);
+                EndTask(TaskResult.Interrupted);
                 return;
             }
         }

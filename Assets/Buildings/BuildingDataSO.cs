@@ -6,7 +6,6 @@ using UnityEngine;
 public class BuildingDataSO : ScriptableObject
 {
     [SerializeField] private string buildingName;
-    [SerializeField] private GameObject prefab;
 
     [SerializeField] private List<BuildingServiceDataSO> services = new List<BuildingServiceDataSO>();
     [SerializeField] private List<ResourceGroupValuePair> resourceCosts = new List<ResourceGroupValuePair>();
@@ -23,11 +22,13 @@ public class BuildingDataSO : ScriptableObject
     [Header("MaxNumber")]
     [SerializeField] private int baseMaxBuilding;
 
+    [Header("Other Stats")]
+    [SerializeField] float baseMaxHealth;
+
     public List<ResourceGroupValuePair> ResourceCosts => resourceCosts;
     public List<ResourceGroupValuePair> MaintenanceCosts => maintenanceCosts;
 
     public string BuildingName => buildingName;
-    public GameObject Prefab => prefab;
     public int Width => width;
     public int Height => height;
     public int LockRadius => lockRadius;
@@ -35,6 +36,7 @@ public class BuildingDataSO : ScriptableObject
     public bool IsTerritoryExpander => territoryRadius > 0;
     public float ResourceCostSum => ResourceCosts.Sum(rc => rc.Value);
     public int MaxBuildingNumber => baseMaxBuilding;
+    public float BaseMaxHealth => baseMaxHealth;
 
     public IReadOnlyList<BuildingServiceDataSO> Services => services.AsReadOnly();
 

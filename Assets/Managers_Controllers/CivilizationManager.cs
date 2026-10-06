@@ -1,128 +1,133 @@
 using System.Collections.Generic;
 using UnityEngine;
 using System;
-using Unity.Profiling;
+using Random = UnityEngine.Random;
 
 public class CivilizationManager : ValidatedMonoBehaviour
 {
-    [SerializeField] private CitizenRaceSO race;
-    [SerializeField] private int initialPopulation;
+    [SerializeField] int initialPopulation;
     [Inject] TerritoryVisualizer territoryVisualizer;
 
-    [SerializeField] private List<BuildingDataSO> defaultBuildingsList;
+    [SerializeField] List<BuildingDataSO> defaultBuildingsList;
 
-    [SerializeField] private int civilizationCount;
-    [SerializeField] private CivilizationBaseNeedsSO civBaseNeedsSO;
+    [SerializeField] int civilizationCount;
 
-    [SerializeField] private bool startWithMaxResources;
+    [SerializeField] bool startWithMaxResources;
 
-    private List<Civilization> civilizations = new List<Civilization>();
-    private GlobalCivilizationEvents civEvents = new GlobalCivilizationEvents();
-    private ByteIDProvider idProvider = new ByteIDProvider();
+    readonly GlobalCivilizationEvents globalEvents = new GlobalCivilizationEvents();
+    readonly ByteIDProvider idProvider = new ByteIDProvider();
 
-    private GridSystem gridSystem;
+    GridSystem gridSystem;
     [Inject] GridEvents gridEvents;
-    private float gridSize;
-    private SpatialEntityRegistry entityRegistry;
-    private IPathFinding pathFinding;
+    float gridSize;
+    SpatialEntityRegistry entityRegistry;
+    IPathFinding pathFinding;
     [Inject] ILogger logger;
-    private Transform civParentHolder;
+    Transform civParentHolder;
+    List<CitizenRaceSO> citizenRaceList;
 
-    //Ez nekem gyanús hogy GC
-    public List<Civilization> Civilizations => civilizations;
+    BountyBoardService bountyBoardService;
+
+    Dictionary<byte, Civilization> civilizationDict = new();
+    public IReadOnlyCollection<Civilization> Civilizations => civilizationDict.Values;
+
+    CivilizationFactory factory;
 
     public void Init(GridSystem gridSystem, float gridSize,
-        SpatialEntityRegistry entityRegistry, IPathFinding pathFinding, Transform civParentHolder)
+        SpatialEntityRegistry entityRegistry, IPathFinding pathFinding, Transform civParentHolder,
+        List<CitizenRaceSO> citizenRaceList)
     {
-        if (gridSystem == null) throw new ArgumentNullException(nameof(gridSystem));
-        if (entityRegistry == null) throw new ArgumentNullException(nameof(entityRegistry));
-        if (pathFinding == null) throw new ArgumentNullException(nameof(pathFinding));
-        if (civParentHolder == null) throw new ArgumentNullException(nameof(civParentHolder));
+        this.gridSystem = gridSystem ?? throw new ArgumentNullException(nameof(gridSystem));
+        this.entityRegistry = entityRegistry ?? throw new ArgumentNullException(nameof(entityRegistry));
+        this.pathFinding = pathFinding ?? throw new ArgumentNullException(nameof(pathFinding));
+        this.civParentHolder = civParentHolder != null ? civParentHolder : throw new ArgumentNullException(nameof(civParentHolder));
+        this.citizenRaceList = citizenRaceList ?? throw new ArgumentNullException(nameof(citizenRaceList));
 
-        this.gridSystem = gridSystem;
         this.gridSize = gridSize;
-        this.entityRegistry = entityRegistry;
-        this.pathFinding = pathFinding;
-        this.civParentHolder = civParentHolder;
 
         territoryVisualizer.Init(gridSystem, gridSize);
-        //civEvents.OnSettlementFounded += OnSettlementFounded;
+
+        bountyBoardService = new BountyBoardService(civilizationDict);
+
+        factory = new CivilizationFactory(
+            civilizationDict,
+            defaultBuildingsList,
+            globalEvents,
+            entityRegistry,
+            territoryVisualizer,
+            gridSystem,
+            gridEvents,
+            pathFinding,
+            logger,
+            bountyBoardService
+            );
     }
 
     private void Start()
     {
         //lefoglaljuk a neutrális ID-t, hogy a többi civ ne kaphassa meg
-        byte id;
-        idProvider.TryGetID(out id);
+        idProvider.TryGetID(out byte _);
 
         for (int i = 0; i < civilizationCount; i++)
         {
             CreateCivilization();
         }
-
-        for (int i = 0; i < civilizationCount; i++)
-        {
-            
-            //civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(25, 75));
-            //civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(90, 110));
-            //civilizations[0].Buildings.PlaceBuilding(BuildingType.SettlementBuilding, new Vector2Int(100, 110));
-        }
     }
 
     private void OnDestroy()
     {
-        foreach (Civilization civ in civilizations)
+        foreach (Civilization civ in Civilizations)
         {
             civ.Dispose();
         }
-        //civEvents.OnSettlementFounded -= OnSettlementFounded;
     }
 
-    static readonly ProfilerMarker CitizenMarker = new ProfilerMarker("CitizenManager.Update ----");
-
-    static readonly ProfilerMarker CivilizationMarker = new ProfilerMarker("CivilizationManager.Update ----");
-
-    // Update is called once per frame
     void Update()
     {
-        for (int i = 0; i < civilizations.Count; i++)
+        foreach(Civilization civ in Civilizations)
         {
-            //call faction.Update
-            using(CitizenMarker.Auto()) civilizations[i].CitizenManager.UpdateCitizens();
+            using (PerformanceLogger.Sample("CivilizationManager.Citizen.Update")) civ.CitizenManager.UpdateCitizens();
 
-            using (CivilizationMarker.Auto()) civilizations[i].UpdateCivilization();
-
-            //if(i % 3 == Time.frameCount % 3)
-            //{
-
-            //}
-            //if (Time.frameCount % 1000 == 0) civilization.Buildings.TestRemoveBuilding();
+            using (PerformanceLogger.Sample("CivilizationManager.Civilization.Update")) civ.UpdateCivilization();
         }
+        using (PerformanceLogger.Sample("CivilizationManager.BountyService.Run")) bountyBoardService.Run();
     }
 
     private void CreateCivilization()
     {
-        byte ID;
-        if(!idProvider.TryGetID(out ID))
+        if(!idProvider.TryGetID(out byte ID))
         {
             Debug.LogWarning("Maximum number of civilizations reached, no more IDs available.");
             return;
         }
-        LocalCivilizationEvents localCivEvents = new LocalCivilizationEvents();
-        BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, localCivEvents);
-        Civilization civ = new Civilization(ID, race, gridSystem, entityRegistry, gridSize, gridEvents, pathFinding, buildingRegistry, territoryVisualizer, initialPopulation, localCivEvents, logger, civBaseNeedsSO, startWithMaxResources);
-        civilizations.Add(civ);
+        int randomIndex = Random.Range(0, citizenRaceList.Count);
+
+        if(!factory.TryCreateCivilization(ID, citizenRaceList[randomIndex], initialPopulation, startWithMaxResources))
+        {
+            idProvider.RemoveID(ID);
+        }
     }
 
     [ContextMenu("Print 1. Civs RM Log")]
     private void TESTPrintRMLog()
     {
-        civilizations[0].ResourceManager.TESTLog();
+        //Collection miatt nem lehet csak így megkapni az 1.-t
+        foreach (Civilization civ in Civilizations)
+        {
+            civ.ResourceManager.TESTLog();
+            break;
+        }
+        
     }
 
-    [ContextMenu("Print 1. Civs 1. CitizenStats")]
-    private void TESTPrintCitizenStats()
+    [ContextMenu("Print 1. Civs 1. Citizen Stats")]
+    private void TESTPrintCitizenLog()
     {
-        civilizations[0].CitizenManager.Citizens[0].WriteCitizenStats();
+        //Collection miatt nem lehet csak így megkapni az 1.-t
+        foreach (Civilization civ in Civilizations)
+        {
+            civ.CitizenManager.Citizens[0].WriteCitizenStats();
+            break;
+        }
     }
 }

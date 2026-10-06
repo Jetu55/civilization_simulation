@@ -44,6 +44,22 @@ public class LocalCivilizationEvents
 
         public event Action<CivilizationBonusData> BuildingBonusRemoved;
         public void InvokeBuildingBonusRemoved(CivilizationBonusData bonus) => BuildingBonusRemoved?.Invoke(bonus);
+
+
+        public event Action<CivilizationBonusData> CivilizationBonusChanged;
+        public void InvokeCivilizationBonusChanged(CivilizationBonusData bonus) => CivilizationBonusChanged?.Invoke(bonus);
+
+
+        public event Action<CitizenBonusData> CitizenBonusChanged;
+        public void InvokeCitizenBonusChanged(CitizenBonusData bonus) => CitizenBonusChanged?.Invoke(bonus);
+    }
+
+
+    public RelationEvents Relation = new RelationEvents();
+    public class RelationEvents
+    {
+        public event Action<Relation> RelationChanged;
+        public void InvokeRelationChanged(Relation relation) => RelationChanged?.Invoke(relation);
     }
 
     //Resource events
@@ -115,6 +131,10 @@ public class LocalCivilizationEvents
 
         public event Action ResidencyRequired;
         public void InvokeResidencyRequired() => ResidencyRequired?.Invoke();
+
+
+        public event Action NewBountyOnBoard;
+        public void InvokeNewBountyOnBoard() => NewBountyOnBoard?.Invoke();
     }
 
     //Citizen events
@@ -129,7 +149,23 @@ public class LocalCivilizationEvents
         public void InvokeCitizenRemoved(CitizenEntity citizen) => CitizenRemoved?.Invoke(citizen);
 
 
-        public event Action<CitizenEntity, CitizenStatsDelta> CitizenAttributesChanged;
-        public void InvokeCitizenAttributesChanged(CitizenEntity citizen, CitizenStatsDelta delta) => CitizenAttributesChanged?.Invoke(citizen, delta);
+        public event Action<CitizenEntity, AttributeStats> CitizenAttributesChanged;
+        public void InvokeCitizenAttributesChanged(CitizenEntity citizen, AttributeStats delta) => CitizenAttributesChanged?.Invoke(citizen, delta);
+    }
+
+
+    //Military events
+    public MilitaryEvents Military { get; } = new MilitaryEvents();
+    public class MilitaryEvents
+    {
+        public event Action<CitizenEntity> CitizenJoinedAsAttackingCombatant;
+        public void InvokeCitizenJoinedAsAttackingCombatant(CitizenEntity citizen) => CitizenJoinedAsAttackingCombatant?.Invoke(citizen);
+
+
+        public event Action<CitizenEntity> CitizenRetiredFromAttackingCombatant;
+        public void InvokeCitizenRetiredFromAtackingCombatant(CitizenEntity citizen) => CitizenRetiredFromAttackingCombatant.Invoke(citizen);
+
+
+
     }
 }

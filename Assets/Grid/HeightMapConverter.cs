@@ -29,7 +29,7 @@ public class HeightMapConverter
                 float u = x / (float)(height - 1);
                 float v = z / (float)(width - 1);
 
-                heightMapArray[Index(x, z)] = (heightMap.GetPixelBilinear(u, v).grayscale);
+                heightMapArray[Index(x, z)] = (heightMap.GetPixelBilinear(u, v).grayscale)*100;
             }
         }
 

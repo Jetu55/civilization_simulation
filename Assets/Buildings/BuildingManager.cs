@@ -9,7 +9,7 @@ public class BuildingManager : IDisposable
     private byte civID;
     private readonly GridSystem gridSystem;
     private readonly BuildingRegistry buildingRegistry;
-    private readonly LocalCivilizationEvents LocalEvents;
+    private readonly LocalCivilizationEvents localEvents;
 
     private readonly List<BuildingEntity> buildings = new List<BuildingEntity>();
     private readonly TerritoryVisualizer territoryVisualizer;
@@ -18,47 +18,46 @@ public class BuildingManager : IDisposable
     private readonly BuildingContext buildingContext;
     private readonly ITaskSubmitter taskSubmitter;
 
+    private readonly BuildingVisualThemeSO buildingVisualThemeSO;
+
     public IReadOnlyList<BuildingEntity> Buildings => buildings.AsReadOnly();
     private readonly Dictionary<BuildingDataSO, BuildingCounts> buildingsLimits = new Dictionary<BuildingDataSO, BuildingCounts>();
     private readonly Dictionary<ICitizenTask, BlueprintEntity> activeConstructions = new Dictionary<ICitizenTask, BlueprintEntity>();
 
-    private readonly BuildingManagerQueries queries;
-    public BuildingManagerQueries Queries => queries;
+    public BuildingManagerQueries Queries { get; }
     private readonly BuildingManagerConstruction construction;
 
     const int TERRITORY_EXPANDER_EXTRA_RANGE = 10;
 
     public BuildingManager(BuildingRegistry buildingRegistry, TerritoryVisualizer territoryVisualizer,
         byte civId, GridSystem gridSystem, Color civColor, LocalCivilizationEvents localEvents,
-        ITaskSubmitter taskSubmitter, BuildingContext buildingContext
+        ITaskSubmitter taskSubmitter, BuildingContext buildingContext, BuildingVisualThemeSO buildingVisualThemeSO
         )
     {
-        if (buildingRegistry == null) throw new ArgumentNullException(nameof(buildingRegistry));
-        if (territoryVisualizer == null) throw new ArgumentNullException(nameof(territoryVisualizer));
-
         civID = civId;
-        this.gridSystem = gridSystem;
-        this.buildingRegistry = buildingRegistry;
-        this.territoryVisualizer = territoryVisualizer;
+        this.gridSystem = gridSystem ?? throw new ArgumentNullException(nameof(gridSystem));
+        this.buildingRegistry = buildingRegistry ?? throw new ArgumentNullException(nameof(buildingRegistry));
+        this.territoryVisualizer = territoryVisualizer ? territoryVisualizer : throw new ArgumentNullException(nameof(territoryVisualizer));
         this.civColor = civColor;
-        LocalEvents = localEvents;
+        this.localEvents = localEvents;
         this.taskSubmitter = taskSubmitter;
 
         this.buildingContext = buildingContext;
+        this.buildingVisualThemeSO = buildingVisualThemeSO;
 
-        LocalEvents.BuildingDestroyed += BuildingDestroyed;
-        LocalEvents.BlueprintCreated += OnBlueprintCompleted;
-        LocalEvents.Research.NumberOfMaxBuildingsChanged += BuildingLimitChanged;
+        this.localEvents.BuildingDestroyed += BuildingDestroyed;
+        this.localEvents.BlueprintCreated += OnBlueprintCompleted;
+        this.localEvents.Research.NumberOfMaxBuildingsChanged += BuildingLimitChanged;
 
         buildingRegistry.InitWithBuildingManager();
 
-        queries = new BuildingManagerQueries(buildings, buildingRegistry, buildingsLimits, activeConstructions);
+        Queries = new BuildingManagerQueries(buildings, buildingRegistry, buildingsLimits, activeConstructions);
         construction = new BuildingManagerConstruction(buildingsLimits, gridSystem);
     }
 
     public bool ForcePlaceBuilding(BuildingType service, Vector2Int startPos)
     {
-        if (!queries.TryGetBuildingForConstruction(service, out BuildingDataSO buildingData)) return false;
+        if (!Queries.TryGetBuildingForConstruction(service, out BuildingDataSO buildingData)) return false;
         if (!construction.CanPlaceBuilding(buildingData, startPos, civID)) return false;
 
         gridSystem.ForceRemoveEntitiesInArea(startPos.x, startPos.y, buildingData.Width, buildingData.Height);
@@ -77,7 +76,7 @@ public class BuildingManager : IDisposable
         if (!construction.CanPlaceBuilding(buildingData, startPos, civID)) return false;
 
         //Blueprint létrehozása és elhelyezése a térképen
-        BlueprintEntity blueprintEntity = new BlueprintEntity(buildingData, startPos, LocalEvents.InvokeBlueprintCreated);
+        BlueprintEntity blueprintEntity = new BlueprintEntity(buildingData, buildingVisualThemeSO.GetPrefab(buildingData), startPos, localEvents.InvokeBlueprintCreated);
         gridSystem.AddBlueprint(startPos.x, startPos.y, blueprintEntity);
 
         //A blokkoló resourcok megkeresése
@@ -155,11 +154,11 @@ public class BuildingManager : IDisposable
             if (result != TaskResult.Success)
             {
                 Debug.LogError("Ez nem error, csak jelzés, hogy volt olyan épület aminek Failed lett a ConstructionQueue-ja");
-                UpdateBuildingLimits(blueprint.BuildingDataSO, 0, 0, -1);
+                UpdateBuildingLimits(blueprint.BuildingData, 0, 0, -1);
                 gridSystem.RemoveBlueprint(blueprint);
             }
             activeConstructions.Remove(task);
-            LocalEvents.InvokeBlueprintDestroyed(blueprint);
+            localEvents.InvokeBlueprintDestroyed(blueprint);
         }
     }
 
@@ -180,7 +179,7 @@ public class BuildingManager : IDisposable
         task.OnTaskEnded += OnConstructionTaskEnded;
         task.Start(taskSubmitter);
         activeConstructions[task] = blueprint;
-        LocalEvents.InvokeBlueprintPlaced(blueprint);
+        localEvents.InvokeBlueprintPlaced(blueprint);
     }
 
     private void BuildingLimitChanged(BuildingDataSO buildingData, int amount)
@@ -198,22 +197,22 @@ public class BuildingManager : IDisposable
 
     private void FinalizeBuilding(BuildingDataSO buildingData, Vector2Int startPos)
     {
-        BuildingEntity newBuilding = new BuildingEntity(buildingData, startPos, civID, buildingContext);
+        BuildingEntity newBuilding = new BuildingEntity(buildingData, buildingVisualThemeSO.GetPrefab(buildingData), startPos, civID, buildingContext);
         buildings.Add(newBuilding);
 
         gridSystem.AddEntity(startPos.x, startPos.y, newBuilding);
         territoryVisualizer.UpdateTerritory(civID, startPos, buildingData.TerritoryRadius, civColor, newBuilding.Width, newBuilding.Height);
 
         UpdateBuildingLimits(buildingData, 0, 1, -1);
-        LocalEvents.InvokeBuildingCreated(newBuilding);
+        localEvents.InvokeBuildingCreated(newBuilding);
     }
 
     public void Dispose()
     {
         buildingRegistry.Dispose();
-        LocalEvents.BuildingDestroyed -= BuildingDestroyed;
-        LocalEvents.BlueprintCreated -= OnBlueprintCompleted;
-        LocalEvents.Research.NumberOfMaxBuildingsChanged -= BuildingLimitChanged;
+        localEvents.BuildingDestroyed -= BuildingDestroyed;
+        localEvents.BlueprintCreated -= OnBlueprintCompleted;
+        localEvents.Research.NumberOfMaxBuildingsChanged -= BuildingLimitChanged;
     }
 
     private void BuildingDestroyed(BuildingEntity destroyedBuilding)
@@ -226,7 +225,7 @@ public class BuildingManager : IDisposable
     private void OnBlueprintCompleted(BlueprintEntity blueprintEntity)
     {
         gridSystem.RemoveBlueprint(blueprintEntity);
-        FinalizeBuilding(blueprintEntity.BuildingDataSO, blueprintEntity.Position);
+        FinalizeBuilding(blueprintEntity.BuildingData, blueprintEntity.Position);
     }
 
     public void TestRemoveBuilding()

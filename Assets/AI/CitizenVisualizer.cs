@@ -4,8 +4,11 @@ using UnityEngine;
 
 public class CitizenVisualizer : MonoBehaviour
 {
+    [SerializeField] Camera cam;
     [Inject] CivilizationManager civilizationManager;
     [Inject] GameEvents gameEvents;
+
+    const float CITIZEN_ROTATION_SPEED = 4f;
 
     void Awake()
     {
@@ -70,50 +73,89 @@ public class CitizenVisualizer : MonoBehaviour
         }
     }
 
-    private Dictionary<GameObject, DynamicRenderGroup> renderGroups = new Dictionary<GameObject, DynamicRenderGroup>();
+    readonly Dictionary<GameObject, DynamicRenderGroup> renderGroups = new Dictionary<GameObject, DynamicRenderGroup>();
 
     private void Update()
     {
-        if (camPos == CameraPosition.FAR) return;
-        if (civilizationManager == null) return;
-
-        foreach (var group in renderGroups.Values)
+        using (PerformanceLogger.Sample("CitizenVisualizer.Update.CalculationsBeforeDraw"))
         {
-            group.Clear();
-        }
+            if (camPos == CameraPosition.FAR) return;
+            if (civilizationManager == null) return;
 
-        // DUPLA CIKLUS: Minden civilizáció minden emberét begyűjtjük!
-        foreach (Civilization civ in civilizationManager.Civilizations)
-        {
-            foreach (CitizenEntity citizen in civ.CitizenManager.Citizens)
+            foreach (var group in renderGroups.Values)
             {
-                GameObject prefab = citizen.VisualPrefab;
-                if (prefab == null) continue;
+                group.Clear();
+            }
 
-                if (!renderGroups.ContainsKey(prefab))
+            Plane groundPlane = new Plane(Vector3.up, Vector3.zero);
+
+            Ray[] screenRays = new Ray[4]
+            {
+                cam.ViewportPointToRay(new Vector3(0, 0, 0)),
+                cam.ViewportPointToRay(new Vector3(1, 0, 0)),
+                cam.ViewportPointToRay(new Vector3(0, 1, 0)),
+                cam.ViewportPointToRay(new Vector3(1, 1, 0))
+            };
+
+            float minX = float.MaxValue, maxX = float.MinValue;
+            float minZ = float.MaxValue, maxZ = float.MinValue;
+
+            for (int i = 0; i < 4; i++)
+            {
+                if (groundPlane.Raycast(screenRays[i], out float enter))
                 {
-                    renderGroups[prefab] = new DynamicRenderGroup(prefab);
+                    Vector3 hitPoint = screenRays[i].GetPoint(enter);
+                    minX = Mathf.Min(minX, hitPoint.x);
+                    maxX = Mathf.Max(maxX, hitPoint.x);
+                    minZ = Mathf.Min(minZ, hitPoint.z);
+                    maxZ = Mathf.Max(maxZ, hitPoint.z);
                 }
+            }
 
-                Quaternion rotation = Quaternion.identity;
-                Vector3 moveDir = citizen.TargetWorldPosition - citizen.WorldPosition;
-
-                if (moveDir.sqrMagnitude > 0.001f)
+            foreach (Civilization civ in civilizationManager.Civilizations)
+            {
+                foreach (CitizenEntity citizen in civ.CitizenManager.Citizens)
                 {
-                    float angle = Mathf.Atan2(moveDir.x, moveDir.z) * Mathf.Rad2Deg;
-                    rotation = Quaternion.Euler(0f, angle, 0f);
-                }
+                    Vector3 citizenWorldPos = citizen.WorldPosition;
 
-                Matrix4x4 matrix = Matrix4x4.TRS(citizen.WorldPosition, rotation, Vector3.one);
-                renderGroups[prefab].AddMatrix(matrix);
+                    if (citizenWorldPos.x < minX || citizenWorldPos.x > maxX || citizenWorldPos.z < minZ || citizenWorldPos.z > maxZ) continue;
+
+                    GameObject prefab = citizen.VisualPrefab;
+                    if (prefab == null) continue;
+
+                    if (!renderGroups.ContainsKey(prefab))
+                    {
+                        renderGroups[prefab] = new DynamicRenderGroup(prefab);
+                    }
+
+                    Quaternion rotation = Quaternion.identity;
+
+                    if(camPos == CameraPosition.CLOSE)
+                    {
+                        Vector3 moveDir = citizen.TargetWorldPosition - citizenWorldPos;
+
+                        if (moveDir.sqrMagnitude > 0.001f)
+                        {
+                            float angle = Mathf.Atan2(moveDir.x, moveDir.z) * Mathf.Rad2Deg;
+                            rotation = Quaternion.Euler(0f, angle, 0f);
+                        }
+                    }
+
+                    Matrix4x4 matrix = Matrix4x4.TRS(citizenWorldPos, rotation, Vector3.one);
+                    renderGroups[prefab].AddMatrix(matrix);
+                }
             }
         }
 
-        foreach (var group in renderGroups.Values)
+        using (PerformanceLogger.Sample("CitizenVisualizer.Update.DrawGroups"))
         {
-            group.Draw();
+            foreach (var group in renderGroups.Values)
+            {
+                group.Draw();
+            }
         }
     }
+
     CameraPosition camPos;
     void OnCameraHeightChanged(CameraPosition cameraPosition)
     {

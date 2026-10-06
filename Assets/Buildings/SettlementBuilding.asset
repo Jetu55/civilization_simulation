@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: SettlementBuilding
   m_EditorClassIdentifier: 
   buildingName: SettlementBuilding
-  prefab: {fileID: 5692314052035736766, guid: 201554cdc66714f4389cee36bc159628, type: 3}
   services:
   - {fileID: 11400000, guid: b5cc1fa628d2be748b6aa074a63b7ddf, type: 2}
   resourceCosts:
@@ -27,3 +26,4 @@ MonoBehaviour:
   lockRadius: 1
   territoryRadius: 14
   baseMaxBuilding: 4
+  baseMaxHealth: 500

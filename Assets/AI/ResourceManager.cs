@@ -14,21 +14,23 @@ public class ResourceManager : IDisposable, IResourceManager
         public float Stored; //currently in storage
 
         public float DefProduction; //the default amount earned per minute without bonuses
-        public float Production => DefProduction * bonus.CivBonusData.ResourceGenerationMultiplier; //how much is earned per minute with bonuses
+        public float Production => DefProduction * bonus.CivilizationBonus.Value.ResourceGenerationMultiplier; //how much is earned per minute with bonuses
         public float DefProductionPending;
-        public float ProductionPending => DefProductionPending * bonus.CivBonusData.ResourceGenerationMultiplier;
+        public float ProductionPending => DefProductionPending * bonus.CivilizationBonus.Value.ResourceGenerationMultiplier;
 
         public float DefConsumption; //the default amount consumed per minute without bonuses
         public float Consumption => DefConsumption; //how much is consumed per minute with bonuses
         public float DefConsumptionPending;
-        public float ConsumptionPending => DefConsumptionPending * bonus.CivBonusData.ResourceGenerationMultiplier;
+        public float ConsumptionPending => DefConsumptionPending * bonus.CivilizationBonus.Value.ResourceGenerationMultiplier;
 
         public float DefMaxStorage; //maximum capacity without bonuses
-        public float MaxStorage => DefMaxStorage * bonus.CivBonusData.StorageCapacityMultiplier; //maximum capacity with bonuses
+        public float MaxStorage => DefMaxStorage * bonus.CivilizationBonus.Value.StorageCapacityMultiplier; //maximum capacity with bonuses
         public float PendingResources; //currently anticipated resources that are on the way to the storage
         public float DefPendingMaxStorage; //anticipated maximum capacity with the storages currently under contruction without bonuses
-        public float PendingMaxStorage => DefPendingMaxStorage * bonus.CivBonusData.StorageCapacityMultiplier; //anticipated maximum capacity with the storages currently under contruction with bonuses
-    
+        public float PendingMaxStorage => DefPendingMaxStorage * bonus.CivilizationBonus.Value.StorageCapacityMultiplier; //anticipated maximum capacity with the storages currently under contruction with bonuses
+
+        public float Reserved;
+
         public ResourceStats(CivilizationCombinedBonus bonus)
         {
             this.bonus = bonus;
@@ -66,6 +68,21 @@ public class ResourceManager : IDisposable, IResourceManager
         localCivEvents.BlueprintDestroyed -= OnBlueprintDestroyed;
     }
 
+    public ResourceGroupValuePairStruct GetMostResourcePair()
+    {
+        ResourceGroup maxGroup = ResourceGroup.Wood;
+        float maxValue = -1;
+        foreach(var kvp in GlobalResources)
+        {
+            if(kvp.Value.Stored > maxValue)
+            {
+                maxValue = kvp.Value.Stored;
+                maxGroup = kvp.Key;
+            }
+        }
+        return new ResourceGroupValuePairStruct(maxGroup, maxValue);
+    }
+
     public StorageLevel GetStorageLevel(ResourceGroup resGroup)
     {
         if (!GlobalResources.TryGetValue(resGroup, out ResourceStats stats))
@@ -90,6 +107,7 @@ public class ResourceManager : IDisposable, IResourceManager
 
         return (StorageLevel)level;
     }
+
     public float GetCurrentResourceNumber(ResourceGroup resGroup)
     {
         return GlobalResources[resGroup].Stored;
@@ -141,6 +159,22 @@ public class ResourceManager : IDisposable, IResourceManager
         }
     }
 
+    public bool TryRemoveResource(ResourceGroup group, float amount)
+    {
+        if (!GlobalResources.TryGetValue(group, out ResourceStats stats))
+        {
+            Debug.LogError($"Nincs inicializálva egy Resource: {group}");
+            return false;
+        }
+        if (amount > stats.Stored)
+        {
+            return false;
+        }
+
+        RemoveResource(group, amount);
+        return true;
+    }
+
     public bool TryRemoveResources(List<ResourceGroupValuePair> costs)
     {
         if (costs == null || costs.Count == 0) return true;
@@ -189,6 +223,38 @@ public class ResourceManager : IDisposable, IResourceManager
             }
         }
         return true;
+    }
+
+    public bool TryReserveResource(ResourceGroup reservedType, float reservedAmount)
+    {
+        if(GlobalResources.TryGetValue(reservedType, out ResourceStats resourceStat))
+        {
+            if(resourceStat.Stored >= reservedAmount)
+            {
+                resourceStat.Stored -= reservedAmount;
+                resourceStat.Reserved += reservedAmount;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void ReleaseReservedResource(ResourceGroup type, float amount)
+    {
+        if (GlobalResources.TryGetValue(type, out ResourceStats stats))
+        {
+            float released = Mathf.Min(stats.Reserved, amount);
+            stats.Reserved -= released;
+            stats.Stored += released;
+        }
+    }
+
+    public void ConsumeReservedResource(ResourceGroup type, float amount)
+    {
+        if (GlobalResources.TryGetValue(type, out ResourceStats stats))
+        {
+            stats.Reserved = Mathf.Max(0f, stats.Reserved - amount);
+        }
     }
 
     private void OnResourceChanged(ResourceGroup resGroup, float amount)
@@ -248,14 +314,14 @@ public class ResourceManager : IDisposable, IResourceManager
     private void HandleBlueprintPending(BlueprintEntity blueprint, bool isAdding)
     {
         int multiplier = isAdding ? 1 : -1;
-        if (blueprint.BuildingDataSO.TryGetService(out StorageServiceDataSO storageService))
+        if (blueprint.BuildingData.TryGetService(out StorageServiceDataSO storageService))
         {
             for (int i = 0; i < GlobalResources.Count; i++)
             {
                 GlobalResources.ElementAt(i).Value.DefPendingMaxStorage += (storageService.MaxCapacity * multiplier);
             }
         }
-        if (blueprint.BuildingDataSO.TryGetService(out ResourceGenerationServiceDataSO generator))
+        if (blueprint.BuildingData.TryGetService(out ResourceGenerationServiceDataSO generator))
         {
             for (int i = 0; i < generator.ResourceYields.Count; i++)
             {

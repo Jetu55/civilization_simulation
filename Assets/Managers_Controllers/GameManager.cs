@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class GameManager : ValidatedMonoBehaviour, IDIInitializer
@@ -14,9 +15,16 @@ public class GameManager : ValidatedMonoBehaviour, IDIInitializer
     [SerializeField] GameSettings gameSettings;
     [SerializeField] Transform civParentHolder;
     [SerializeField] DayNightCycle dayNightCycle;
+    [SerializeField] List<BiomeDataSO> biomeList;
+    [SerializeField] List<CitizenRaceSO> citizenRaceList;
 
     GridEvents gridEvents = new GridEvents();
     GameEvents gameEvents = new GameEvents();
+
+    void OnApplicationQuit()
+    {
+        Debug.Log(PerformanceLogger.GetRuntimeInfoLog());
+    }
 
     public object[] InitializeDI()
     {
@@ -30,15 +38,24 @@ public class GameManager : ValidatedMonoBehaviour, IDIInitializer
 
     protected override void Awake_()
     {
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = -1;
+
+        InitCitizenSO();
         SpatialEntityRegistry registry = new SpatialEntityRegistry(gridEvents);
 
-        worldController.Init();
+        worldController.Init(biomeList);
         playerController.Init(worldController, gameSettings.ControlsSettings);
         dayNightCycle.Init(gameSettings.VisualSettings, gameEvents);
 
         IPathFinding pathFinding = new GreedyPathFinding(worldController.GridSystem);
 
         buildingVisualizer.Init(worldController.GridSize);
-        civilizationManager.Init(worldController.GridSystem, worldController.GridSize, registry, pathFinding, civParentHolder);
+        civilizationManager.Init(worldController.GridSystem, worldController.GridSize, registry, pathFinding, civParentHolder, citizenRaceList);
+    }
+
+    void InitCitizenSO()
+    {
+        foreach(CitizenRaceSO citizenRaceSO in citizenRaceList) citizenRaceSO.Init(biomeList);
     }
 }

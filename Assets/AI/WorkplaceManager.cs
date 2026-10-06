@@ -23,7 +23,7 @@ public class WorkplaceManager : IDisposable
 
     public WorkplaceManager(LocalCivilizationEvents localEvents)
     {
-        if (localEvents == null) throw new ArgumentNullException(nameof(localEvents));
+        this.localEvents = localEvents ?? throw new ArgumentNullException(nameof(localEvents));
 
         localEvents.BuildingCreated += OnBuildingCreated;
         localEvents.BuildingDestroyed += OnBuildingDestroyed;

@@ -2,13 +2,15 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
+public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IProvideHealth
 {
     public BuildingDataSO BuildingData { get; private set; }
+    public BuildingHP HP { get; private set; }
 
     private readonly Dictionary<BuildingType, IBuildingModule> modules = new Dictionary<BuildingType, IBuildingModule>();
 
     private readonly LocalCivilizationEvents localEvents;
+    public GameObject Prefab { get; }
 
     public bool IsWalkable => false;
     public int Width => BuildingData.Width;
@@ -21,16 +23,21 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
     public int TerritoryRadius => BuildingData.TerritoryRadius;
     public bool IsTerritoryExpander => BuildingData.IsTerritoryExpander;
     public List<ResourceGroupValuePair> MaintenanceCosts => BuildingData.MaintenanceCosts;
+    public IHealth GetHealth() => HP.Health;
 
     public bool IsValid { get; private set; } = true;
 
-    public BuildingEntity(BuildingDataSO data, Vector2Int position, byte ownerID, BuildingContext buildingContext)
+    public BuildingEntity(BuildingDataSO data, GameObject prefab, Vector2Int position, byte ownerID, BuildingContext buildingContext)
     {
         localEvents = buildingContext.LocalEvents;
         BuildingData = data;
         Position = position;
-        InteractPosition = new Vector3(position.x + 0.5f, 0, position.y-0.5f);
+        InteractPosition = new Vector3(position.x + 0.5f, 0, position.y - 0.5f);
         OwnerID = ownerID;
+        Prefab = prefab;
+        HP = new BuildingHP(data.BaseMaxHealth, buildingContext);
+
+        HP.Health.Died += OnDied;
 
         foreach (BuildingServiceDataSO serviceData in data.Services)
         {
@@ -64,7 +71,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
     /// <returns>true if there is a type you are searcing for and the priority value, false if the module was not found then priority is -1</returns>
     public bool TryGetWorkplaceModuleWorkplacePriority(BuildingType type, out int priority)
     {
-        if(modules.TryGetValue(type, out IBuildingModule bModule) && bModule is IWorkplaceModule workplaceModule)
+        if (modules.TryGetValue(type, out IBuildingModule bModule) && bModule is IWorkplaceModule workplaceModule)
         {
             priority = workplaceModule.GetCurrentWorkplacePriority();
             return true;
@@ -81,17 +88,21 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
         }
     }
 
-    public void TakeUnmaintainedDMG()
-    {
-        //TODO
-    }
+    public void TakeUnmaintainedDMG() => HP.TakeDamage(HP.Health.MaxHealthStat.Value * 0.1f);
+    public void TakeDamage(float damage) => HP.TakeDamage(damage);
+
+    public void Repair() => HP.AddHP(HP.Health.MaxHealthStat.Value * 0.2f);
 
     public void RemoveBuilding()
     {
-        foreach(IBuildingModule module in modules.Values)
+        foreach (IBuildingModule module in modules.Values)
         {
             module.OnDestroy();
         }
+
+        HP.Health.Died -= OnDied;
+        HP.Dispose();
+
         localEvents.InvokeBuildingDestroyed(this);
         IsValid = false;
     }
@@ -115,7 +126,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
         List<IUIDisplay> list = new List<IUIDisplay>();
         list.Add(this);
 
-        for(int i = 0; i < modules.Count;i++)
+        for (int i = 0; i < modules.Count; i++)
         {
             list.Add(modules.ElementAt(i).Value);
         }
@@ -131,6 +142,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
 
         stats.Add("OwnerID: ", OwnerID.ToString());
         stats.Add("Position: ", Position.ToString());
+        stats.Add("Health: ", HP.Health.HP.ToString());
 
         //foreach(var kvp in modules)
         //{
@@ -140,4 +152,6 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
 
         return stats;
     }
+
+    void OnDied(IHealth health) => RemoveBuilding();
 }

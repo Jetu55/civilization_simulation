@@ -7,9 +7,7 @@ public class CitizenSpawnerRoutine : IRoutine
     private LocalCivilizationEvents localEvents;
     private Vector3 spawnPos;
     private byte civId;
-    public float RunFrequency => 5f;
-
-    int TESTCOUNTER = 0;
+    public float RunFrequency => 500f;
 
     public CitizenSpawnerRoutine(CitizenRaceSO raceSO, CivilizationCombinedBonus civCombinedBonus, LocalCivilizationEvents localEvents,
         Vector3 spawnPos, byte civId)
@@ -23,7 +21,7 @@ public class CitizenSpawnerRoutine : IRoutine
 
     public void RunRoutine()
     {
-        float spawnRate = civCombinedBonus.CivBonusData.CitizenSpawnRate;
+        float spawnRate = civCombinedBonus.CivilizationBonus.Value.CitizenSpawnRate;
 
         int guaranteedCitizens = Mathf.FloorToInt(spawnRate);
         float chanceForExtra = spawnRate - guaranteedCitizens;
@@ -40,8 +38,6 @@ public class CitizenSpawnerRoutine : IRoutine
 
     public void AddCitizen()
     {
-        TESTCOUNTER++;
         CitizenEntity newCitizen = new CitizenEntity(race, civCombinedBonus, localEvents, spawnPos, civId);
-        Debug.LogWarning($"CitizenAdded {TESTCOUNTER}");
     }
 }

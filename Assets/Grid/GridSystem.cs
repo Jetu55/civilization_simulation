@@ -313,21 +313,19 @@ public class GridSystem : IDisposable
         return false;
     }
 
-    public void AddBlueprint(int x, int z, IGridEntity blueprint)
+    //Ez kell mert jelenlegi logika alapján blueprint entity nem kerül bele a a Grids-be, csak lockolja azt
+    public void AddBlueprint(int x, int z, BlueprintEntity blueprint)
     {
-        /*
-        if (!idProvider.TryGetID(out int ID)) return;
-        entities[ID] = blueprint;
-        */
         if (blueprint is ILockGrid gridLocker)
         {
             LockEntityAction(gridLocker, blueprint, x, z, AddEntityLock);
         }
 
-        //gridEvent.InvokeEntityAdded(blueprint);
+        gridEvent.InvokeEntityAdded(blueprint);
     }
 
-    public void RemoveBlueprint(IGridEntity blueprint)
+    //Ez kell mert jelenlegi logika alapján blueprint entity nem kerül bele a a Grids-be, csak lockolja azt
+    public void RemoveBlueprint(BlueprintEntity blueprint)
     {
         if (blueprint is ILockGrid gridLocker)
         {
@@ -335,6 +333,8 @@ public class GridSystem : IDisposable
             int z = blueprint.Position.y;
             LockEntityAction(gridLocker, blueprint, blueprint.Position.x, blueprint.Position.y, RemoveEntityLock);
         }
+
+        gridEvent.InvokeEntityRemoved(blueprint);
     }
 
     public void ForceRemoveEntitiesInArea(int x, int z, int width, int height)

@@ -47,7 +47,7 @@ public class ConstructTask : ICitizenTask
 
         if (!citizen.HasReachedTarget)
         {
-            citizen.MoveAlongPath();
+            citizen.MoveAlongPath(context.GridSystem);
             return;
         }
         else

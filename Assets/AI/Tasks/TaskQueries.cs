@@ -8,22 +8,25 @@ public class TaskQueries
 {
     private bool TryGetEntity<T>(Vector3 pos, Func<int, IEnumerable<T>> list, Func<T,bool> condition, CitizenTaskContext context, out T entity) where T : class, IGridEntity
     {
-        for (int i = 0; i <= context.MaxSearchIterations; i++)
+        using(PerformanceLogger.Sample("TaskQueries.TryGetEntity"))
         {
-            IEnumerable<T> enumer = list(i);
-            if (enumer != null)
+            for (int i = 0; i <= context.MaxSearchIterations; i++)
             {
-                List<T> finList = enumer.Where(x => condition(x)).ToList();
-
-                if (finList.Count() > 0)
+                IEnumerable<T> enumer = list(i);
+                if (enumer != null)
                 {
-                    entity = finList[Random.Range(0, finList.Count())];
-                    return true;
+                    List<T> finList = enumer.Where(x => condition(x)).ToList();
+
+                    if (finList.Count() > 0)
+                    {
+                        entity = finList[Random.Range(0, finList.Count())];
+                        return true;
+                    }
                 }
             }
+            entity = null;
+            return false;
         }
-        entity = null;
-        return false;
     }
 
     public bool TryGetResource(ResourceGroup targetGroup, Vector3 pos, CitizenTaskContext context, out ResourceEntity resource)

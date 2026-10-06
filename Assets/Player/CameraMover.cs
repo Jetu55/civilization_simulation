@@ -52,12 +52,12 @@ public class CameraMover
     {
         if(input < 0)
         {
-            float movement = -deltaTime * settings.ZoomSpeed;
+            float movement = deltaTime * settings.ZoomSpeed;
             Height += movement;
         }
         else if (input > 0)
         {
-            float movement = deltaTime * settings.ZoomSpeed;
+            float movement = -deltaTime * settings.ZoomSpeed;
             Height += movement;
         }
     }
@@ -92,7 +92,7 @@ public class CameraMover
         {
             gameEvents.InvokeCameraPositionChanged(CameraPosition.CLOSE);
         }
-        else if (Height < 300)
+        else if (Height < 250)
         {
             gameEvents.InvokeCameraPositionChanged(CameraPosition.MEDIUM);
         }

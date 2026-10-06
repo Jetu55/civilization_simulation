@@ -9,13 +9,18 @@ public abstract class TimedAction
     private float endTime;
     private float secondsToWaitBetweenActions;
 
-    private float minRandomMultiplier = 0.9f;
-    private float maxRandomMultiplier = 1.1f;
+    private float minRandomMultiplier;
+    private float maxRandomMultiplier;
 
-    public TimedAction(Action action, float secondsToWaitBetweenActions)
+    protected const float MIN_RANDOM_MULTIPLIER = 0.9f;
+    protected const float MAX_RANDOM_MULTIPLIER = 1.1f;
+
+    public TimedAction(Action action, float secondsToWaitBetweenActions, float minRandomMultiplier = MIN_RANDOM_MULTIPLIER, float maxRandomMultiplier = MAX_RANDOM_MULTIPLIER)
     {
         this.action = action;
         this.secondsToWaitBetweenActions = secondsToWaitBetweenActions;
+        this.minRandomMultiplier = minRandomMultiplier;
+        this.maxRandomMultiplier = maxRandomMultiplier;
         SetTime();
     }
 
@@ -30,12 +35,23 @@ public abstract class TimedAction
 
     public void SetMinRandomMultiplier(float minMultiplier)
     {
+        if(minMultiplier < 0.001f)
+        {
+            Debug.LogError("[TimedAction] minMultiplier is too small. (<0.001f)");
+            return;
+        }
         minRandomMultiplier = minMultiplier;
     }
 
     public void SetMaxRandomMultiplier(float maxMultiplier)
     {
         maxRandomMultiplier = maxMultiplier;
+    }
+
+    public void SetMinMaxRandomMultiplier(float minMultiplier, float maxMultiplier)
+    {
+        SetMinRandomMultiplier(minMultiplier);
+        SetMaxRandomMultiplier(maxMultiplier);
     }
 
     protected virtual void SetTime()

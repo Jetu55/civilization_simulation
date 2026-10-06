@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 685281a2e37bc664999469e6e215da08, type: 3}
+  m_Name: OrcRace
+  m_EditorClassIdentifier: 
+  raceName: Orc
+  baseNeedsSO: {fileID: 11400000, guid: 94e07cf78326dce4998d6d292039520e, type: 2}
+  attributeBonusesSO: {fileID: 11400000, guid: 11c697c5c1852eb4ab865bf01d4762a1, type: 2}
+  biomeHappiness:
+  - biomeSO: {fileID: 11400000, guid: 40cada3ec579dd4438fccbd93e02216d, type: 2}
+    biomeHappiness: 3
+  - biomeSO: {fileID: 11400000, guid: 43aa3e3ca346d0e428ab53bd9934f515, type: 2}
+    biomeHappiness: -5
+  prefabVariations:
+  - {fileID: 3277927224012181479, guid: 92e776adfbee3d642aa4693d41d11039, type: 3}
+  buildingsVisualTheme: {fileID: 11400000, guid: 9aebe619db17b3e4787873302f8e6709,
+    type: 2}
+  stats:
+    maxHP: 120
+    moveSpeed: 10
+    happinesPerMinute: 0
+    strength: 0
+    agility: 0
+    intelligence: 0
+    resourceCapacity: 6
+    resourceGatherSpeedMultiplier: 0.8
+    constructionSpeed: 4
+    maxHunger: 35
+    hungerRatePerMinute: 7
+    dmgPerMinForStarving: 20
+  raceRelationPairs:
+  - targetRace: {fileID: 11400000, guid: aaf1060b52dc8054db205eabe4dccb79, type: 2}
+    defaultRelation: -500

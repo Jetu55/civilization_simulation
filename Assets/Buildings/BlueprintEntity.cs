@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class BlueprintEntity : IGridEntity, ILockGrid
 {
-    public BuildingDataSO BuildingDataSO;
+    public BuildingDataSO BuildingData { get; private set; }
 
     public bool IsWalkable => false;
     public int Width { get; private set; }
@@ -12,24 +12,27 @@ public class BlueprintEntity : IGridEntity, ILockGrid
     public int LockRadius { get; private set; }
     public Vector2Int Position { get; private set; }
     public Vector3 InteractPosition { get; private set; }
+    public GameObject Prefab { get; }
 
     public bool IsValid => !IsCompleted;
     public bool IsCompleted => currentWork >= requiredWork;
-    public int TerritoryRadius => BuildingDataSO.TerritoryRadius;
-    public bool IsTerritoryExpander => BuildingDataSO.IsTerritoryExpander;
+    public int TerritoryRadius => BuildingData.TerritoryRadius;
+    public bool IsTerritoryExpander => BuildingData.IsTerritoryExpander;
 
     private float requiredWork;
     private float currentWork;
 
     public Action<BlueprintEntity> InvokeBlueprintCompleted;
 
-    public BlueprintEntity(BuildingDataSO buildingDataSO, Vector2Int position, Action<BlueprintEntity> InvokeBlueprintCompleted)
+    public BlueprintEntity(BuildingDataSO buildingDataSO, GameObject prefab, Vector2Int position, Action<BlueprintEntity> InvokeBlueprintCompleted)
     {
-        this.BuildingDataSO = buildingDataSO;
+        BuildingData = buildingDataSO;
         Position = position;
         Width = buildingDataSO.Width;
         Height = buildingDataSO.Height;
         LockRadius = buildingDataSO.LockRadius;
+        Prefab = prefab;
+
         requiredWork = buildingDataSO.ResourceCostSum;
         this.InvokeBlueprintCompleted = InvokeBlueprintCompleted;
         currentWork = 0;
@@ -45,12 +48,12 @@ public class BlueprintEntity : IGridEntity, ILockGrid
 
         if (currentWork >= requiredWork)
         {
-            Debug.Log($"Blueprint of {BuildingDataSO.BuildingName} completed!");
+            Debug.Log($"Blueprint of {BuildingData.BuildingName} completed!");
             InvokeBlueprintCompleted?.Invoke(this);
         }
     }
 
-    public override string ToString() => $"Blueprint of {BuildingDataSO.BuildingName}: ({currentWork}/{requiredWork})";
+    public override string ToString() => $"Blueprint of {BuildingData.BuildingName}: ({currentWork}/{requiredWork})";
 
     //UI TEST
 
@@ -67,7 +70,7 @@ public class BlueprintEntity : IGridEntity, ILockGrid
     public Dictionary<string, string> GetUIStats()
     {
         Dictionary<string, string> stats = new Dictionary<string, string>();
-        stats.Add("Building Name: ", BuildingDataSO.BuildingName);
+        stats.Add("Building Name: ", BuildingData.BuildingName);
         stats.Add("RequiredWork: ", requiredWork.ToString());
         stats.Add("CurrentWork: ", currentWork.ToString());
         stats.Add("Position: ", Position.ToString());

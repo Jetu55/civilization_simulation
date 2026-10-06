@@ -1,0 +1,164 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+public class CivilizationFactory
+{
+    readonly Dictionary<byte, Civilization> civDict;
+    IReadOnlyCollection<Civilization> CivList => civDict.Values;
+    readonly List<BuildingDataSO> defaultBuildingsList;
+    readonly TerritoryVisualizer territoryVisualizer;
+    readonly GridSystem gridSystem;
+    readonly GlobalCivilizationEvents globalEvents;
+    readonly SpatialEntityRegistry entityRegistry;
+    readonly GridEvents gridEvents;
+    readonly IPathFinding pathFinding;
+    readonly ILogger logger;
+    readonly BountyBoardService bountyBoardService;
+
+    public CivilizationFactory(Dictionary<byte, Civilization> civDict, List<BuildingDataSO> defaultBuildingsList,
+        GlobalCivilizationEvents globalEvents, SpatialEntityRegistry entityRegistry,
+        TerritoryVisualizer territoryVisualizer, GridSystem gridSystem, GridEvents gridEvents,
+        IPathFinding pathFinding, ILogger logger, BountyBoardService bountyBoardService
+        )
+    {
+        this.civDict = civDict ?? throw new ArgumentNullException(nameof(civDict));
+        this.defaultBuildingsList = defaultBuildingsList ?? throw new ArgumentNullException(nameof(defaultBuildingsList));
+        this.globalEvents = globalEvents ?? throw new ArgumentNullException(nameof(globalEvents));
+        this.entityRegistry = entityRegistry ?? throw new ArgumentNullException(nameof(entityRegistry));
+        this.territoryVisualizer = territoryVisualizer == null ? throw new ArgumentNullException(nameof(territoryVisualizer)) : territoryVisualizer;
+        this.gridSystem = gridSystem ?? throw new ArgumentNullException(nameof(gridSystem));
+        this.gridEvents = gridEvents ?? throw new ArgumentNullException(nameof(gridEvents));
+        this.pathFinding = pathFinding ?? throw new ArgumentNullException(nameof(pathFinding));
+        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        this.bountyBoardService = bountyBoardService ?? throw new ArgumentNullException(nameof(bountyBoardService));
+    }
+
+    public bool TryCreateCivilization(byte id, CitizenRaceSO citizenRaceSO, float initialPopulation, bool startWithMaxResources)
+    {
+        if (citizenRaceSO == null) throw new ArgumentNullException(nameof(citizenRaceSO));
+
+        ConstructionOrchestrator constructionOrchestrator = new ConstructionOrchestrator();
+        CivilizationData data = new CivilizationData(Color.red, id, citizenRaceSO);
+        LocalCivilizationEvents localEvents = new LocalCivilizationEvents();
+
+        CitizenResearchBonusProvider citizenResearchBonuses = new CitizenResearchBonusProvider(localEvents);
+        CivilizationResearchBonusProvider civResearchBonuses = new CivilizationResearchBonusProvider(localEvents);
+        CivilizationBuildingBonusProvider civBuildingBonusProvider = new CivilizationBuildingBonusProvider(localEvents);
+
+        CivilizationCombinedBonus civCombinedBonus = new CivilizationCombinedBonus(localEvents);
+        civCombinedBonus.AddBonusProvider(citizenResearchBonuses);
+        civCombinedBonus.AddBonusProvider(civResearchBonuses);
+        civCombinedBonus.AddBonusProvider(civBuildingBonusProvider);
+
+        TaskManager taskManager = new TaskManager();
+        ResourceManager resourceManager = new ResourceManager(localEvents, id, startWithMaxResources, civCombinedBonus);
+
+        BuildingContext _buildingContext = new BuildingContext(localEvents, resourceManager, civCombinedBonus);
+        BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, localEvents);
+        BuildingManager buildingManager = new BuildingManager(buildingRegistry, territoryVisualizer, id, gridSystem, Color.green, localEvents, taskManager, _buildingContext, citizenRaceSO.BuildingVisuals);
+
+        //TEST CIV SPAWN
+        Vector2Int startPos = Vector2Int.zero;
+        bool success = false;
+        for (int i = 0; i < 10; i++)
+        {
+            int x = Random.Range(50, 950);
+            int y = Random.Range(50, 950);
+            startPos = new Vector2Int(x, y);
+
+            if (buildingManager.ForcePlaceBuilding(BuildingType.MainBuilding, startPos))
+            {
+                success = true;
+                break;
+            }
+        }
+
+        if (!success)
+        {
+            Debug.LogError("Couldnt place MainBuilding in multiple tries. Civ was not created");
+            return false;
+        }
+
+        //TEST CIV SPAWN END
+
+        CivilizationHistory civHistory = new CivilizationHistory();
+        RelationManager relationManager = new RelationManager(CivList, data, globalEvents, localEvents);
+        BountyManager bountyManager = new (bountyBoardService);
+        BountyBidHandler bountyBidHandler = new (id, resourceManager, relationManager);
+
+        List<CitizenEntity> citizens = new List<CitizenEntity>();
+
+        CivilizationStatManager civStatManager = new CivilizationStatManager(data.RaceSO.BaseNeedsSO, localEvents, citizens, citizenRaceSO);
+
+        CivilizationContext _civContext = new CivilizationContext(Color.yellow, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localEvents, taskManager, taskManager, resourceManager, logger, civCombinedBonus, buildingManager.Queries);
+
+        CitizenManager citizenManager = new CitizenManager(_civContext, citizens);
+        WorkplaceManager workplaceManager = new WorkplaceManager(localEvents);
+
+        constructionOrchestrator.Init(resourceManager, buildingManager);
+
+        ResourceCollectionExecutor resourceCollectionExecutor = new ResourceCollectionExecutor(resourceManager, taskManager, civStatManager, id, entityRegistry, buildingManager, gridSystem);
+        WorkplaceAssignerExecutor workplaceAssignerExecutor = new WorkplaceAssignerExecutor(workplaceManager, taskManager);
+        BountyBidExecutor bountyBidExecutor = new (bountyBidHandler, bountyManager);
+        ResourceTraderExecutor resourceTradeExecutor = new (id, resourceManager, bountyManager, civHistory);
+
+        CivilizationDirector director = new CivilizationDirector(buildingManager, localEvents, resourceCollectionExecutor,
+            constructionOrchestrator, workplaceAssignerExecutor, bountyBidExecutor, resourceTradeExecutor);
+
+        ResourceMonitor resourceMonitor = new ResourceMonitor(resourceManager, localEvents);
+        ResourceStorageMonitor resourceStorageMonitor = new ResourceStorageMonitor(resourceManager, localEvents, civStatManager);
+        ExpansionMonitor expansionMonitor = new ExpansionMonitor(civStatManager, buildingManager.Queries, localEvents);
+        WorkplaceMonitor workplaceMonitor = new WorkplaceMonitor(workplaceManager, localEvents);
+        ResourceGenerationWorkplaceMonitor resourceGenerationWorkplaceMonitor = new ResourceGenerationWorkplaceMonitor(resourceManager, localEvents);
+        ResidencyMonitor residencyMonitor = new ResidencyMonitor(localEvents, buildingManager.Queries, civStatManager);
+        BountyMonitor bountyMonitor = new BountyMonitor(bountyManager, localEvents);
+
+        director.AddMonitor(resourceMonitor);
+        director.AddMonitor(resourceStorageMonitor);
+        director.AddMonitor(expansionMonitor);
+        director.AddMonitor(workplaceMonitor);
+        director.AddMonitor(resourceGenerationWorkplaceMonitor);
+        director.AddMonitor(residencyMonitor);
+        director.AddMonitor(bountyMonitor);
+
+        Vector3 citizenStartPos = new Vector3(startPos.x + 0.5f, 0f, startPos.y - 0.5f);
+
+        List<TimedAction> routineActions = new List<TimedAction>();
+
+        // - Routines creation
+        CitizenSpawnerRoutine citizenSpawner = new CitizenSpawnerRoutine(citizenRaceSO, civCombinedBonus, localEvents, citizenStartPos, id);
+        MaintenanceRoutine maintenanceRoutine = new MaintenanceRoutine(buildingManager.Queries, resourceManager);
+
+        // - Routines assignment
+        routineActions.Add(new AutoTimedAction(citizenSpawner.RunRoutine, citizenSpawner.RunFrequency));
+        routineActions.Add(new AutoTimedAction(maintenanceRoutine.RunRoutine, maintenanceRoutine.RunFrequency));
+
+        for (int i = 0; i < initialPopulation; i++)
+        {
+            citizenSpawner.AddCitizen();
+        }
+
+        Civilization createdCiv = new Civilization(
+            data,
+            citizenManager,
+            buildingManager,
+            resourceManager,
+            director,
+            workplaceManager,
+            relationManager,
+            civCombinedBonus,
+            civStatManager,
+            citizenResearchBonuses,
+            civResearchBonuses,
+            civBuildingBonusProvider,
+            globalEvents,
+            routineActions);
+
+        civDict[id] = createdCiv;
+
+        globalEvents.InvokeCivilizationCreated(createdCiv);
+        return true;
+    }
+}

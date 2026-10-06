@@ -34,4 +34,5 @@ public readonly struct CivilizationBonusData
     }
 
     public static CivilizationBonusData Zero => new CivilizationBonusData(0, 0, 0, 0);
+    public static CivilizationBonusData One => new CivilizationBonusData(1, 1, 1, 1);
 }
