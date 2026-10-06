@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
+public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IProvideHealth
 {
     public BuildingDataSO BuildingData { get; private set; }
     public BuildingHP HP { get; private set; }
@@ -23,6 +23,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
     public int TerritoryRadius => BuildingData.TerritoryRadius;
     public bool IsTerritoryExpander => BuildingData.IsTerritoryExpander;
     public List<ResourceGroupValuePair> MaintenanceCosts => BuildingData.MaintenanceCosts;
+    public IHealth GetHealth() => HP.Health;
 
     public bool IsValid { get; private set; } = true;
 
@@ -87,9 +88,10 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid
         }
     }
 
-    public void TakeUnmaintainedDMG() => HP.TakeDamage(HP.Health.MaxHealth.Value * 0.1f);
+    public void TakeUnmaintainedDMG() => HP.TakeDamage(HP.Health.MaxHealthStat.Value * 0.1f);
+    public void TakeDamage(float damage) => HP.TakeDamage(damage);
 
-    public void Repair() => HP.AddHP(HP.Health.MaxHealth.Value * 0.2f);
+    public void Repair() => HP.AddHP(HP.Health.MaxHealthStat.Value * 0.2f);
 
     public void RemoveBuilding()
     {

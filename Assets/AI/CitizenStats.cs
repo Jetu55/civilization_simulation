@@ -46,6 +46,7 @@ public class CitizenStats
 {
     const float MIN_TO_SEC = 1f / 60f;
 
+    public Health HealthScript { get; }
     readonly float BaseDMG;
     readonly float MovementSpeedAgilityAdditiveBonus;
     readonly float DmgStrengthBonusMultiplicativeBonus;
@@ -72,9 +73,11 @@ public class CitizenStats
         MaxHungerStrengthMultiplicativeBonus = citizenAttributeBonusesSO.MaxHungerStrengthMultiplicativeBonus;
         HungerRateStrengthAdditiveNegativeBonus = citizenAttributeBonusesSO.HungerRateStrengthAdditiveNegativeBonus;
 
-        baseMaxHP = baseStats.MaxHP;
-        MaxHP = baseStats.MaxHP;
-        HP = MaxHP;
+        HealthScript = new Health(baseStats.MaxHP);
+
+        //baseMaxHP = baseStats.MaxHP;
+        //MaxHP = baseStats.MaxHP;
+        //HP = MaxHP;
         dmg = BaseDMG;
         movementSpeed = baseStats.MoveSpeed;
         happinessPerSec = baseStats.HappinesPerMinute * MIN_TO_SEC;
@@ -95,37 +98,9 @@ public class CitizenStats
     }
 
     //HP
-    private float hp;
-    private readonly float baseMaxHP;
-    private float maxHP;
 
-    public float MaxHP
-    {
-        get => maxHP;
-        set
-        {
-            if (value <= 0) throw new Exception("Citizen max HP <= 0");
-            float oldMaxHP = maxHP;
-            maxHP = value;
-
-            if (maxHP > oldMaxHP)
-            {
-                HP += maxHP - oldMaxHP;
-            }
-            else
-            {
-                HP = HP; // clamp
-            }
-        }
-    }
-    public float HP
-    {
-        get => hp;
-        private set
-        {
-            hp = Mathf.Min(value, maxHP);
-        }
-    }
+    public float MaxHP => HealthScript.MaxHP;
+    public float HP => HealthScript.HP;
 
     //Happiness
     private float happiness;
@@ -196,7 +171,7 @@ public class CitizenStats
         private set
         {
             strength = value;
-            MaxHP = baseMaxHP + strength * MaxHpStrengthBonusAdditiveBonus;
+            HealthScript.MaxHealthStat.SetAdditive("strength_stat_bonus", strength * MaxHpStrengthBonusAdditiveBonus);
             dmgStrengthMultiplicativeBonus = 1 + strength * DmgStrengthBonusMultiplicativeBonus;
             resourceCapacityStrengthBonus = strength * ResourceCapacityStrengthBonus;
 
@@ -232,10 +207,6 @@ public class CitizenStats
         Hunger += amount;
     }
 
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="amount"></param>
     /// <returns>True if starving</returns>
     public bool DoHunger(float amount)
     {
@@ -244,21 +215,9 @@ public class CitizenStats
         else return false;
     }
 
-    public void AddHP(float amount)
-    {
-        HP += amount;
-    }
+    public void AddHP(float amount) => HealthScript.AddHealth(amount);
 
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="amount"></param>
-    /// <returns>True if died</returns>
-    public bool RemoveHP(float amount)
-    {
-        HP -= amount;
-        return HP <= 0;
-    }
+    public void RemoveHP(float amount) => HealthScript.TakeDamage(amount);
 
     public void ChangeDMG(float dmg)
     {

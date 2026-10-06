@@ -55,8 +55,8 @@ public class LocalCivilizationEvents
     }
 
 
-    public _RelationEvents RelationEvents = new _RelationEvents();
-    public class _RelationEvents
+    public RelationEvents Relation = new RelationEvents();
+    public class RelationEvents
     {
         public event Action<Relation> RelationChanged;
         public void InvokeRelationChanged(Relation relation) => RelationChanged?.Invoke(relation);
@@ -149,7 +149,23 @@ public class LocalCivilizationEvents
         public void InvokeCitizenRemoved(CitizenEntity citizen) => CitizenRemoved?.Invoke(citizen);
 
 
-        public event Action<CitizenEntity, CitizenStatsDelta> CitizenAttributesChanged;
-        public void InvokeCitizenAttributesChanged(CitizenEntity citizen, CitizenStatsDelta delta) => CitizenAttributesChanged?.Invoke(citizen, delta);
+        public event Action<CitizenEntity, AttributeStats> CitizenAttributesChanged;
+        public void InvokeCitizenAttributesChanged(CitizenEntity citizen, AttributeStats delta) => CitizenAttributesChanged?.Invoke(citizen, delta);
+    }
+
+
+    //Military events
+    public MilitaryEvents Military { get; } = new MilitaryEvents();
+    public class MilitaryEvents
+    {
+        public event Action<CitizenEntity> CitizenJoinedAsAttackingCombatant;
+        public void InvokeCitizenJoinedAsAttackingCombatant(CitizenEntity citizen) => CitizenJoinedAsAttackingCombatant?.Invoke(citizen);
+
+
+        public event Action<CitizenEntity> CitizenRetiredFromAttackingCombatant;
+        public void InvokeCitizenRetiredFromAtackingCombatant(CitizenEntity citizen) => CitizenRetiredFromAttackingCombatant.Invoke(citizen);
+
+
+
     }
 }

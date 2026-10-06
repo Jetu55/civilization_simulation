@@ -153,11 +153,11 @@ public class CivilizationStatManager : IDisposable
         TotalIntelligence -= citizen.GetIntelligence;
     }
 
-    private void OnCitizenAttributesChanged(CitizenEntity citizen, CitizenStatsDelta delta)
+    private void OnCitizenAttributesChanged(CitizenEntity citizen, AttributeStats delta)
     {
         averagesDirty = true;
-        TotalStrength += delta.StrengthDelta;
-        TotalAgility += delta.AgilityDelta;
-        TotalIntelligence += delta.IntelligenceDelta;
+        TotalStrength += delta.Strength;
+        TotalAgility += delta.Agility;
+        TotalIntelligence += delta.Intelligence;
     }
 }

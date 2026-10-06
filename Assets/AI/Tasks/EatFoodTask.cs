@@ -55,7 +55,7 @@ public class EatFoodTask : ICitizenTask
             }
             else
             {
-                EndTask(TaskResult.Failure);
+                EndTask(TaskResult.Interrupted);
                 return;
             }
         }

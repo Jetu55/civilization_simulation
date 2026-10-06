@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using System;
 using UnityEngine;
-using System.Linq;
 using Random = UnityEngine.Random;
 
-public class CitizenEntity : IStoreMerged
+public class CitizenEntity : IStoreMerged, IProvideHealth
 {
     const float MIN_TO_SEC = 1f / 60f;
     const float STRENGTH_ACCUMULATION_TO_LEVEL_UP = 10f;
@@ -60,6 +59,8 @@ public class CitizenEntity : IStoreMerged
     public float DMGPerSecForStarving => stats.DMGPerSecForStarving;
     public float Happiness => stats.Happiness;
     public byte OwnerID { get; set; }
+    public IHealth GetHealth() => stats.HealthScript;
+
     private bool isDead = false;
 
     private float strengthAccumulation;
@@ -67,6 +68,7 @@ public class CitizenEntity : IStoreMerged
     private float intelligenceAccumulation;
 
     private float biomeHappinessPerSec; //The happiness the biome - the citizen currently stands on - provides, can be - +
+    float lastStatUpdateTime;
 
     #region Internal Task Assignment
     //EatTask
@@ -85,24 +87,22 @@ public class CitizenEntity : IStoreMerged
     {
         if (isDead) return;
 
-        using(PerformanceLogger.Sample("CitizenEntity.HandleTask"))
+        if (CurrentTask != null)
         {
-            if (CurrentTask != null)
+            CurrentTask.UpdateTask(this, context);
+            if (CurrentTask.IsCompleted)
             {
-                CurrentTask.UpdateTask(this, context);
-                if (CurrentTask.IsCompleted)
-                {
-                    //Debug.LogWarning($"Taskoltam ezt: {CurrentTask.Name}");
-                    CurrentTask = null;
-                    State = CitizenState.Idle;
-                }
+                //Debug.LogWarning($"Taskoltam ezt: {CurrentTask.Name}");
+                CurrentTask = null;
+                State = CitizenState.Idle;
             }
-            else
+        }
+
+        if (CurrentTask == null)
+        {
+            if (stats.Hunger < stats.MaximumHunger * 0.5)
             {
-                if (stats.Hunger < stats.MaximumHunger * 0.5)
-                {
-                    eatAction.Run();
-                }
+                eatAction.Run();
             }
         }
 
@@ -115,34 +115,31 @@ public class CitizenEntity : IStoreMerged
 
     public void MoveAlongPath(GridSystem gridSystem)
     {
-        using (PerformanceLogger.Sample("CitizenEntity.MoveAlongPath"))
-        {
-            WorldPosition = Vector3.MoveTowards(
+        WorldPosition = Vector3.MoveTowards(
             WorldPosition,
             TargetWorldPosition,
             stats.MovementSpeed * Time.deltaTime
             );
 
-            if ((WorldPosition - TargetWorldPosition).sqrMagnitude < 0.01f)
+        if ((WorldPosition - TargetWorldPosition).sqrMagnitude < 0.01f)
+        {
+            WorldPosition = TargetWorldPosition;
+
+            CurrentPathIndex++;
+
+            biomeHappinessPerSec = Race.GetBiomeHappiness(gridSystem.GetNode(GridPosition).BiomeIndex) * MIN_TO_SEC;
+
+            if (HasActivePath)
             {
-                WorldPosition = TargetWorldPosition;
-
-                CurrentPathIndex++;
-
-                biomeHappinessPerSec = Race.GetBiomeHappiness(gridSystem.GetNode(GridPosition).BiomeIndex) * MIN_TO_SEC;
-
-                if (HasActivePath)
-                {
-                    Vector3 v = Path[CurrentPathIndex];
-                    float x = Random.Range(-TARGET_POSITION_RANDOMIZATION, TARGET_POSITION_RANDOMIZATION);
-                    float z = Random.Range(-TARGET_POSITION_RANDOMIZATION, TARGET_POSITION_RANDOMIZATION);
-                    TargetWorldPosition = new Vector3(v.x + 0.5f + x, 0, v.z + 0.5f + z);
-                }
-                else
-                {
-                    Path.Clear();
-                    CurrentPathIndex = 0;
-                }
+                Vector3 v = Path[CurrentPathIndex];
+                float x = Random.Range(-TARGET_POSITION_RANDOMIZATION, TARGET_POSITION_RANDOMIZATION);
+                float z = Random.Range(-TARGET_POSITION_RANDOMIZATION, TARGET_POSITION_RANDOMIZATION);
+                TargetWorldPosition = new Vector3(v.x + 0.5f + x, 0, v.z + 0.5f + z);
+            }
+            else
+            {
+                Path.Clear();
+                CurrentPathIndex = 0;
             }
         }
     }
@@ -175,6 +172,7 @@ public class CitizenEntity : IStoreMerged
         statUpdateAction = new AutoTimedAction(UpdateCitizenStats, 0.33f);
 
         lastStatUpdateTime = Time.time;
+        stats.HealthScript.Died += OnCitizenDied;
     }
 
     public float AddResource(ResourceGroup group, float amount)
@@ -252,33 +250,26 @@ public class CitizenEntity : IStoreMerged
     public void AddStrength(int amount)
     {
         stats.AddStrength(amount);
-        CitizenStatsDelta delta = new CitizenStatsDelta(amount, 0, 0);
+        AttributeStats delta = new AttributeStats(amount, 0, 0);
         civEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
     }
     public void AddAgility(int amount)
     {
         stats.AddAgility(amount);
-        CitizenStatsDelta delta = new CitizenStatsDelta(0, amount, 0 );
+        AttributeStats delta = new AttributeStats(0, amount, 0 );
         civEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
     }
 
     public void AddIntelligence(int amount)
     {
         stats.AddIntelligence(amount);
-        CitizenStatsDelta delta = new CitizenStatsDelta(0, 0, amount);
+        AttributeStats delta = new AttributeStats(0, 0, amount);
         civEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
     }
 
     public int GetStrength => stats.Strength;
     public int GetAgility => stats.Agility;
     public int GetIntelligence => stats.Intelligence;
-
-    private void CitizenDied()
-    {
-        if (CurrentTask != null) CurrentTask.Cancel();
-        civEvents.Citizen.InvokeCitizenRemoved(this);
-        isDead = true;
-    }
 
     public void Eat(float amount)
     {
@@ -293,8 +284,6 @@ public class CitizenEntity : IStoreMerged
 
     public void AddHappiness(float amount) => stats.Happiness += amount;
 
-
-    float lastStatUpdateTime;
     private void UpdateCitizenStats()
     {
         float deltaTime = Time.time - lastStatUpdateTime;
@@ -302,24 +291,29 @@ public class CitizenEntity : IStoreMerged
 
         if (stats.DoHunger(HungerRatePerSec * deltaTime))
         {
-            TakeDMG(DMGPerSecForStarving * deltaTime);
+            TakeDamage(DMGPerSecForStarving * deltaTime);
         }
 
         CalcHappiness(deltaTime);
     }
 
-    private void TakeDMG(float amount)
+    public void TakeDamage(float damage)
     {
-        if (stats.RemoveHP(amount))
-        {
-            CitizenDied();
-        }
+        stats.RemoveHP(damage);
     }
 
     private void CalcHappiness(float deltaTime)
     {
         float happinessChange = biomeHappinessPerSec + stats.HappinessPerSec;
         AddHappiness(happinessChange * deltaTime);
+    }
+
+    void OnCitizenDied(IHealth health)
+    {
+        health.Died -= OnCitizenDied;
+        CurrentTask?.Cancel();
+        civEvents.Citizen.InvokeCitizenRemoved(this);
+        isDead = true;
     }
 
     public void WriteCitizenStats()

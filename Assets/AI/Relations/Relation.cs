@@ -52,7 +52,7 @@ public class Relation : IDisposable
         RelationValue = value;
         SetRelationStatus();
 
-        localEvents.RelationEvents.InvokeRelationChanged(this);
+        localEvents.Relation.InvokeRelationChanged(this);
     }
 
     public void Dispose()

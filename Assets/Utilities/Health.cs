@@ -7,8 +7,8 @@ public class Health : IHealth, IDisposable
     public event Action<float> HPChanged;
     public event Action<IHealth> Died;
 
-    public ModifiableStat MaxHealth { get; private set; }
-    public float MaxHP => MaxHealth.Value;
+    public ModifiableStat MaxHealthStat { get; private set; }
+    public float MaxHP => MaxHealthStat.Value;
 
     float hp;
     public float HP
@@ -18,7 +18,7 @@ public class Health : IHealth, IDisposable
         {
             if(value != hp)
             {
-                hp = Mathf.Clamp(value, 0, MaxHealth.Value);
+                hp = Mathf.Clamp(value, 0, MaxHealthStat.Value);
                 HPChanged?.Invoke(hp);
                 if(hp <= 0)
                 {
@@ -29,8 +29,9 @@ public class Health : IHealth, IDisposable
     }
     public Health(float maxHp, float hp)
     {
-        MaxHealth = new ModifiableStat(maxHp);
-        MaxHealth.ValueChanged += OnMaxHPChanged;
+        MaxHealthStat = new ModifiableStat(maxHp);
+        MaxHealthStat.ValueChanged += OnMaxHPChanged;
+        Died += OnDied;
         HP = hp;
     }
 
@@ -40,14 +41,13 @@ public class Health : IHealth, IDisposable
 
     public void ChangeBaseMaxHealth(float maxHp)
     {
-        MaxHealth.SetBaseValue(maxHp);
+        MaxHealthStat.SetBaseValue(maxHp);
         HP = HP;
     }
 
     public void AddHealth(float health)
     {
         HP += health;
-
     }
 
     public void TakeDamage(float damage)
@@ -57,10 +57,13 @@ public class Health : IHealth, IDisposable
 
     public void Dispose()
     {
-        MaxHealth.ValueChanged -= OnMaxHPChanged;
+        MaxHealthStat.ValueChanged -= OnMaxHPChanged;
+        Died -= OnDied;
     }
 
-    private void OnMaxHPChanged(float value)
+    void OnDied(IHealth _) => Dispose();
+
+    void OnMaxHPChanged(float value)
     {
         HP = HP;
         MaxHPChanged?.Invoke(value);

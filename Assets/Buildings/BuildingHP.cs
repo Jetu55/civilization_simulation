@@ -21,7 +21,7 @@ public class BuildingHP : IDisposable
 
     void OnBuildingHPBonusChanged(CivilizationBonusData bonus) => ApplyMaxHealth(bonus);
 
-    void ApplyMaxHealth(CivilizationBonusData bonus) => Health.MaxHealth.SetMultiplier(CIV_MAXHP_BONUS_NAME, bonus.BuildingHPMultiplier);
+    void ApplyMaxHealth(CivilizationBonusData bonus) => Health.MaxHealthStat.SetMultiplier(CIV_MAXHP_BONUS_NAME, bonus.BuildingHPMultiplier);
 
     public void AddHP(float hp) => Health.AddHealth(hp);
 
