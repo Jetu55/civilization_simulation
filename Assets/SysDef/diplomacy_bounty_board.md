@@ -1,3 +1,4 @@
+```mermaid
 classDiagram
     direction TB
 
@@ -97,3 +98,4 @@ classDiagram
     BountyBidHandler --> ResourceBountyRequest : Beküldi az ajánlatot (TrySubmitBid)
     ResourceBountyRequest ..> BountyBidHandler : Double Dispatch (DirectBidSubmission)
     ResourceBountyRequest --> RelationManager : Kapcsolati pontszám frissítése
+```
