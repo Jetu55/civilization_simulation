@@ -9,7 +9,7 @@ public class AttackingCombatantSubTask : CombatTaskBase
 
     public override bool IsCompleted { get; protected set; }
 
-    IAttackable currentTarget;
+    float nextAttackTime;
     IAttackable primaryTarget;
 
     public AttackingCombatantSubTask(int priority, IAttackable primaryTarget) : base(priority)
@@ -28,39 +28,44 @@ public class AttackingCombatantSubTask : CombatTaskBase
         if (IsCompleted) return;
         if (!isInitialized) FirstUpdate(executor, context);
 
-        if(!primaryTarget.IsValid)
-        {
-            //TODO kérni új célpontot civilizationtől
-            isPathGenerated = false;
-        }
+        IAttackable currentTarget = thisCombatant.CurrentTarget;
 
-        if (thisCombatant.TempTarget == null && thisCombatant.EngagedCombatantsCount > 0) 
+        if(currentTarget == null || !currentTarget.IsValid)
         {
-            //meghívni a tempTarget kiválasztást
-            //currentTarget = a kiválasztott combatant
-        }
-        else
-        {
-            currentTarget = primaryTarget;
-        }
-
-        if (!isPathGenerated)
-        {
-            //csak 1-et néz előre, hogy ha egy másik mozgó célpontja van akkor azok ne menjenek el egymás mellett feleslegesen
-            context.PathFinding.FillPath(executor.Path, executor.PathChanged, executor.WorldPosition, currentTarget.GetPosition, 1);
-            isPathGenerated = true;
-        }
-
-        if(!executor.HasReachedTarget)
-        {
-            //has reached targetet itt jobban kell megcsinálni, mert mozgó (TempTarget) célpontnál ha már 1 griden belül van az elég
-            //pl másik combatant támadásához nem kell 1 rangen belül lenni, ezt majd equipment is módosíthatja, pl archernek elég lehet x grid is
-            executor.MoveAlongPath(context.GridSystem);
+            //Egyenlőre sikeres a taszk, ha a currentTarget null, az azt jelenti, hogy nincs már célpontja és senki nem harcol vele
+            //Később itt lehet, hogy új célpontot fog kérni egy militaryTargetAssignertől vagy valami ilyesmitől
+            EndTask(TaskResult.Success);
             return;
         }
+
+        Vector2Int executorGrid = executor.GridPosition;
+        Vector2Int targetGrid = currentTarget.GetGridPosition;
+
+        int distance = Math.Max(Math.Abs(executorGrid.x - targetGrid.x), Math.Abs(executorGrid.y - targetGrid.y));
+
+        if (distance <= thisCombatant.GridAttackRange)
+        {
+            executor.Path.Clear();
+            ExecuteAttack(executor, currentTarget);
+        }
         else
         {
+            if (!executor.HasReachedTarget)
+            {
+                context.PathFinding.FillPath(executor.Path, executor.PathChanged, executor.WorldPosition, currentTarget.GetPosition, 1);
+            }
 
+            executor.MoveAlongPath(context.GridSystem);
+        }
+    }
+
+    void ExecuteAttack(CitizenEntity executor, IAttackable target)
+    {
+        if (Time.time >= nextAttackTime)
+        {
+            target.TakeDamage(executor.GetDamage);
+            nextAttackTime = Time.time + thisCombatant.AttackInterval;
+            //ide nem kell a tempTarget nullozása, a currentTarget választás megcsinálja
         }
     }
 
@@ -68,5 +73,12 @@ public class AttackingCombatantSubTask : CombatTaskBase
     {
         CombatantPool.Release(thisCombatant);
         throw new NotImplementedException();
+    }
+
+    protected override void FirstUpdate(CitizenEntity executor, CitizenTaskContext context)
+    {
+        base.FirstUpdate(executor, context);
+
+        thisCombatant.Target = primaryTarget;
     }
 }

@@ -154,6 +154,11 @@ public class CitizenEntity : IStoreMerged, ICombatant
     public void PathChanged()
     {
         CurrentPathIndex = 0;
+        if(Path.Count > 0)
+        {
+            Vector3 v = Path[0];
+            TargetWorldPosition = new Vector3(v.x + 0.5f, 0, v.z + 0.5f);
+        }
     }
 
     public CitizenEntity(CitizenRaceSO race, CivilizationCombinedBonus civBonuses, LocalCivilizationEvents civEvents, Vector3 startPos, byte ownerID)
@@ -308,6 +313,9 @@ public class CitizenEntity : IStoreMerged, ICombatant
     {
         stats.RemoveHP(damage);
     }
+
+    public void AddFlatMaxHP(string key, float amount) => stats.HealthScript.MaxHealthStat.SetFlatAdditive(key, amount);
+    public void RemoveFlatMaxHP(string key) => stats.HealthScript.MaxHealthStat.RemoveFlatAdditive(key);
 
     private void CalcHappiness(float deltaTime)
     {
