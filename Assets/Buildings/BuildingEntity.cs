@@ -2,10 +2,15 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IProvideHealth
+public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IAttackable
 {
     public BuildingDataSO BuildingData { get; private set; }
     public BuildingHP HP { get; private set; }
+
+    //Combat interface getters
+    public IHealth GetHealth() => HP.Health;
+    public Vector3 GetPosition => InteractPosition;
+    //
 
     private readonly Dictionary<BuildingType, IBuildingModule> modules = new Dictionary<BuildingType, IBuildingModule>();
 
@@ -23,7 +28,6 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IProvideHealth
     public int TerritoryRadius => BuildingData.TerritoryRadius;
     public bool IsTerritoryExpander => BuildingData.IsTerritoryExpander;
     public List<ResourceGroupValuePair> MaintenanceCosts => BuildingData.MaintenanceCosts;
-    public IHealth GetHealth() => HP.Health;
 
     public bool IsValid { get; private set; } = true;
 

@@ -3,7 +3,7 @@ using System;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-public class CitizenEntity : IStoreMerged, IProvideHealth
+public class CitizenEntity : IStoreMerged, ICombatant
 {
     const float MIN_TO_SEC = 1f / 60f;
     const float STRENGTH_ACCUMULATION_TO_LEVEL_UP = 10f;
@@ -14,6 +14,13 @@ public class CitizenEntity : IStoreMerged, IProvideHealth
     private readonly CitizenStats stats;
     private readonly CivilizationCombinedBonus civCombinedBonuses;
     private readonly LocalCivilizationEvents civEvents;
+
+    //Interface getters
+    public float GetDamage => stats.DMG;
+    public Vector3 GetPosition => WorldPosition;
+    public bool IsValid => !isDead;
+    //
+
     public CitizenRaceSO Race { get; private set; }
 
     public GameObject VisualPrefab { get; private set; }

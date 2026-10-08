@@ -1,18 +1,12 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
-public class ICombatant : MonoBehaviour
+public interface IAttackable : IProvideHealth
 {
-    // Start is called before the first frame update
-    void Start()
-    {
-        
-    }
+    Vector3 GetPosition { get; }
+    bool IsValid { get; }
+}
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+public interface ICombatant : IAttackable
+{
+    float GetDamage { get; }
 }

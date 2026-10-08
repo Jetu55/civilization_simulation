@@ -4,7 +4,7 @@ public static class CombatantPool
 {
     static ObjectPool<Combatant> combatantPool;
 
-    public static Combatant Get(IDamageable entity)
+    public static Combatant Get(ICombatant entity)
     {
         if (combatantPool == null) InitPool();
         
