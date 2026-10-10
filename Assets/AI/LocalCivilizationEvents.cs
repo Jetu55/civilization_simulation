@@ -158,12 +158,12 @@ public class LocalCivilizationEvents
     public MilitaryEvents Military { get; } = new MilitaryEvents();
     public class MilitaryEvents
     {
-        public event Action<CitizenEntity> CitizenJoinedAsAttackingCombatant;
-        public void InvokeCitizenJoinedAsAttackingCombatant(CitizenEntity citizen) => CitizenJoinedAsAttackingCombatant?.Invoke(citizen);
+        public event Action<CitizenEntity, Combatant> CitizenJoinedAsAttackingCombatant;
+        public void InvokeCitizenJoinedAsAttackingCombatant(CitizenEntity citizen, Combatant combatant) => CitizenJoinedAsAttackingCombatant?.Invoke(citizen, combatant);
 
 
-        public event Action<CitizenEntity> CitizenRetiredFromAttackingCombatant;
-        public void InvokeCitizenRetiredFromAtackingCombatant(CitizenEntity citizen) => CitizenRetiredFromAttackingCombatant.Invoke(citizen);
+        public event Action<CitizenEntity, Combatant> CitizenRetiredFromAttackingCombatant;
+        public void InvokeCitizenRetiredFromAtackingCombatant(CitizenEntity citizen, Combatant combatant) => CitizenRetiredFromAttackingCombatant.Invoke(citizen, combatant);
 
 
 

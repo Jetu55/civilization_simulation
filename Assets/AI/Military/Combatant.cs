@@ -18,32 +18,37 @@ public class Combatant
     {
         get
         {
-            if (TempTarget != null && TempTarget.IsValid) return TempTarget;
-            if (!TempTarget.IsValid) TempTarget = null;
+            if (TempTarget != null)
+            {
+                if (TempTarget.IsValid) return TempTarget;
+                TempTarget = null;
+            }
 
-            int type = 999999999;
-            int index = -1;
+            Combatant bestCandidate = null;
+            int bestCombatantType = int.MaxValue;
             
             //target priority is the same as the CombatantType enums order
             for (int i = EngagedCombatants.Count - 1; i >= 0; i--)
             {
-                if (EngagedCombatants[i].Entity.IsValid)
+                Combatant combatant = EngagedCombatants[i];
+                if (combatant.Entity != null && combatant.Entity.IsValid)
                 {
-                    CombatantType combType = EngagedCombatants[i].Type;
-                    if (combType == 0)
+                    int combatantType = (int)combatant.Type;
+                    if (combatantType < bestCombatantType)
                     {
-                        TempTarget = EngagedCombatants[i].Entity;
-                        break;
-                    }
-                    if((int)combType < type)
-                    {
-                        index = i;
-                        type = (int)combType;
+                        bestCombatantType = combatantType;
+                        bestCandidate = combatant;
+                        if(bestCombatantType == 0) break;
                     }
                 }
             }
 
-            if (index > 0) TempTarget = EngagedCombatants[index].Entity;
+            if(bestCandidate != null)
+            {
+                TempTarget = bestCandidate.Entity;
+                return TempTarget; ;
+            }
+
             return Target;
         }
     }
@@ -80,7 +85,7 @@ public class Combatant
     void OnCombatantEnded(Combatant combatant)
     {
         combatant.CombatantEnded -= OnCombatantEnded;
-        if (combatant == TempTarget) TempTarget = null;
-        else EngagedCombatants.Remove(combatant);
+        if (combatant.Entity == TempTarget) TempTarget = null;
+        EngagedCombatants.Remove(combatant);
     }
 }

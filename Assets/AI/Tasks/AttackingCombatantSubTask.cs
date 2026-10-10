@@ -20,7 +20,7 @@ public class AttackingCombatantSubTask : CombatTaskBase
 
     public override ICitizenTask CloneTask()
     {
-        throw new NotImplementedException();
+        return new AttackingCombatantSubTask(Priority, primaryTarget);
     }
 
     public override void UpdateTask(CitizenEntity executor, CitizenTaskContext context)
@@ -50,7 +50,7 @@ public class AttackingCombatantSubTask : CombatTaskBase
         }
         else
         {
-            if (!executor.HasReachedTarget)
+            if (!executor.HasActivePath)
             {
                 context.PathFinding.FillPath(executor.Path, executor.PathChanged, executor.WorldPosition, currentTarget.GetPosition, 1);
             }
@@ -71,6 +71,7 @@ public class AttackingCombatantSubTask : CombatTaskBase
 
     protected override void EndTask(TaskResult result)
     {
+        RemoveEquipment();
         CombatantPool.Release(thisCombatant);
         throw new NotImplementedException();
     }
@@ -78,7 +79,6 @@ public class AttackingCombatantSubTask : CombatTaskBase
     protected override void FirstUpdate(CitizenEntity executor, CitizenTaskContext context)
     {
         base.FirstUpdate(executor, context);
-
         thisCombatant.Target = primaryTarget;
     }
 }

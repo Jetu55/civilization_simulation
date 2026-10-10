@@ -15,6 +15,8 @@ public abstract class CombatTaskBase : ICitizenTask
     protected bool isInitialized = false;
     protected bool isPathGenerated = false;
 
+    CitizenEntity citizen;
+
     const string ARMOR_STAT_KEY = "armor_maxhp_bonus";
     const string HELMET_STAT_KEY = "helmet_maxhp_bonus";
 
@@ -41,6 +43,8 @@ public abstract class CombatTaskBase : ICitizenTask
     protected virtual void FirstUpdate(CitizenEntity citizen, CitizenTaskContext context)
     {
         isInitialized = true;
+        thisCombatant = CombatantPool.Get(citizen);
+        this.citizen = citizen;
 
         if (citizen.GetAgility >= 3 && citizen.GetAgility > citizen.GetStrength)
         {
@@ -55,17 +59,16 @@ public abstract class CombatTaskBase : ICitizenTask
             thisCombatant.AttackInterval = 1.0f;
         }
 
-        thisCombatant = CombatantPool.Get(citizen);
         citizen.AddFlatMaxHP(ARMOR_STAT_KEY, 10f);
         citizen.AddFlatMaxHP(HELMET_STAT_KEY, 10f);
-        //Hozzáadni military managerhez
+
+        context.MilitaryManager.AddCitizenAsCombatant(citizen, thisCombatant);
     }
 
-    /* Ezt sajnos majd a militaryManagernek kell eltakarítani, mert task végeztével nem kapjuk meg a citizent
     protected void RemoveEquipment()
     {
         citizen.RemoveFlatMaxHP(ARMOR_STAT_KEY);
         citizen.RemoveFlatMaxHP(HELMET_STAT_KEY);
+        //TODO majd ha lesz equipment itt visszaadni EquipmentManagernek
     }
-    */
 }

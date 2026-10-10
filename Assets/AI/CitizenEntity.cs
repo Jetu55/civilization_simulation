@@ -18,6 +18,7 @@ public class CitizenEntity : IStoreMerged, ICombatant
     //Interface getters
     public float GetDamage => stats.DMG;
     public Vector3 GetPosition => WorldPosition;
+    public Vector2Int GetGridPosition => GridPosition;
     public bool IsValid => !isDead;
     //
 
@@ -43,7 +44,7 @@ public class CitizenEntity : IStoreMerged, ICombatant
 
     //private bool HasActivePath => CurrentPathIndex >= 0 && CurrentPathIndex < Path.Count && Path.Count != 0;
 
-    private bool HasActivePath => Path.Count != 0 && CurrentPathIndex < Path.Count;
+    public bool HasActivePath => Path.Count != 0 && CurrentPathIndex < Path.Count;
 
     public bool HasReachedTarget => CurrentPathIndex == Path.Count;
 

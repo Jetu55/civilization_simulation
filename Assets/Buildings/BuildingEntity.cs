@@ -10,6 +10,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IAttackable
     //Combat interface getters
     public IHealth GetHealth() => HP.Health;
     public Vector3 GetPosition => InteractPosition;
+    public Vector2Int GetGridPosition => Position;
     //
 
     private readonly Dictionary<BuildingType, IBuildingModule> modules = new Dictionary<BuildingType, IBuildingModule>();

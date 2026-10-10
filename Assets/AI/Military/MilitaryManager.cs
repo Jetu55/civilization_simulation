@@ -7,23 +7,32 @@ public class MilitaryManager : IDisposable
 
     List<byte> CivilizationsInWar { get; } = new List<byte>();
 
-    List<CitizenEntity> AttackingCombatants { get; } = new List<CitizenEntity>();
-    
+    Dictionary<CitizenEntity, Combatant> AttackingCombatants { get; } = new Dictionary<CitizenEntity, Combatant>();
+
 
     public MilitaryManager(LocalCivilizationEvents localEvents)
     {
         this.localEvents = localEvents ?? throw new ArgumentNullException(nameof(localEvents));
 
-        localEvents.Military.CitizenJoinedAsAttackingCombatant += OnAttackingCombatantAdded;
-        localEvents.Military.CitizenRetiredFromAttackingCombatant += OnAttackingCombatantRemoved;
+        localEvents.Citizen.CitizenRemoved += OnCitizenRemoved;
     }
 
     public void Dispose()
     {
-        localEvents.Military.CitizenJoinedAsAttackingCombatant -= OnAttackingCombatantAdded;
-        localEvents.Military.CitizenRetiredFromAttackingCombatant -= OnAttackingCombatantRemoved;
+        localEvents.Citizen.CitizenRemoved -= OnCitizenRemoved;
     }
 
-    void OnAttackingCombatantAdded(CitizenEntity citizen) => AttackingCombatants.Add(citizen);
-    void OnAttackingCombatantRemoved(CitizenEntity citizen) => AttackingCombatants.Remove(citizen);
+    public void AddCitizenAsCombatant(CitizenEntity citizen, Combatant combatant)
+    {
+        AttackingCombatants[citizen] = combatant;
+        localEvents.Military.InvokeCitizenJoinedAsAttackingCombatant(citizen, combatant);
+    }
+
+    void OnCitizenRemoved(CitizenEntity citizen)
+    {
+        if (AttackingCombatants.TryGetValue(citizen, out Combatant combatant))
+        {
+            localEvents.Military.InvokeCitizenRetiredFromAtackingCombatant(citizen, combatant);
+        }
+    }
 }
