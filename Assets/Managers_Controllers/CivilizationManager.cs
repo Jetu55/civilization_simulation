@@ -3,7 +3,7 @@ using UnityEngine;
 using System;
 using Random = UnityEngine.Random;
 
-public class CivilizationManager : ValidatedMonoBehaviour
+public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifier
 {
     [SerializeField] int initialPopulation;
     [Inject] TerritoryVisualizer territoryVisualizer;
@@ -59,7 +59,8 @@ public class CivilizationManager : ValidatedMonoBehaviour
             gridEvents,
             pathFinding,
             logger,
-            bountyBoardService
+            bountyBoardService,
+            this
             );
     }
 
@@ -91,6 +92,13 @@ public class CivilizationManager : ValidatedMonoBehaviour
             using (PerformanceLogger.Sample("CivilizationManager.Civilization.Update")) civ.UpdateCivilization();
         }
         using (PerformanceLogger.Sample("CivilizationManager.BountyService.Run")) bountyBoardService.Run();
+    }
+
+    public Civilization GetCivilization(byte civId)
+    {
+        if (civilizationDict.TryGetValue(civId, out Civilization civ)) return civ;
+        Debug.LogWarning("[CivilizationManager] Civilization not for a requested ID");
+        return null;
     }
 
     private void CreateCivilization()

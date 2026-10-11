@@ -95,6 +95,11 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IAttackable
 
     public void TakeUnmaintainedDMG() => HP.TakeDamage(HP.Health.MaxHealthStat.Value * 0.1f);
     public void TakeDamage(float damage) => HP.TakeDamage(damage);
+    public void TakeCombatDamage(Combatant combatant, float damage)
+    {
+        if (combatant != null) localEvents.Military.InvokeEnemyAttackedAFriendly(combatant);
+        TakeDamage(damage);
+    }
 
     public void Repair() => HP.AddHP(HP.Health.MaxHealthStat.Value * 0.2f);
 

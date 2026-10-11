@@ -13,7 +13,7 @@ public class CitizenEntity : IStoreMerged, ICombatant
 
     private readonly CitizenStats stats;
     private readonly CivilizationCombinedBonus civCombinedBonuses;
-    private readonly LocalCivilizationEvents civEvents;
+    private readonly LocalCivilizationEvents localEvents;
 
     //Interface getters
     public float GetDamage => stats.DMG;
@@ -174,7 +174,7 @@ public class CitizenEntity : IStoreMerged, ICombatant
         TargetWorldPosition = startPos;
         OwnerID = ownerID;
         this.civCombinedBonuses = civBonuses;
-        this.civEvents = civEvents;
+        this.localEvents = civEvents;
 
         State = CitizenState.Idle;
 
@@ -264,20 +264,20 @@ public class CitizenEntity : IStoreMerged, ICombatant
     {
         stats.AddStrength(amount);
         AttributeStats delta = new AttributeStats(amount, 0, 0);
-        civEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
+        localEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
     }
     public void AddAgility(int amount)
     {
         stats.AddAgility(amount);
         AttributeStats delta = new AttributeStats(0, amount, 0 );
-        civEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
+        localEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
     }
 
     public void AddIntelligence(int amount)
     {
         stats.AddIntelligence(amount);
         AttributeStats delta = new AttributeStats(0, 0, amount);
-        civEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
+        localEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
     }
 
     public int GetStrength => stats.Strength;
@@ -315,6 +315,12 @@ public class CitizenEntity : IStoreMerged, ICombatant
         stats.RemoveHP(damage);
     }
 
+    public void TakeCombatDamage(Combatant combatant, float damage)
+    {
+        if (combatant != null) localEvents.Military.InvokeEnemyAttackedAFriendly(combatant);
+        TakeDamage(damage);
+    }
+
     public void AddFlatMaxHP(string key, float amount) => stats.HealthScript.MaxHealthStat.SetFlatAdditive(key, amount);
     public void RemoveFlatMaxHP(string key) => stats.HealthScript.MaxHealthStat.RemoveFlatAdditive(key);
 
@@ -328,7 +334,7 @@ public class CitizenEntity : IStoreMerged, ICombatant
     {
         health.Died -= OnCitizenDied;
         CurrentTask?.Cancel();
-        civEvents.Citizen.InvokeCitizenRemoved(this);
+        localEvents.Citizen.InvokeCitizenRemoved(this);
         isDead = true;
     }
 

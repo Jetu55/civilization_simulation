@@ -7,6 +7,7 @@ public class CivilizationFactory
 {
     readonly Dictionary<byte, Civilization> civDict;
     IReadOnlyCollection<Civilization> CivList => civDict.Values;
+    IReadOnlyCollection<byte> CivIds => civDict.Keys;
     readonly List<BuildingDataSO> defaultBuildingsList;
     readonly TerritoryVisualizer territoryVisualizer;
     readonly GridSystem gridSystem;
@@ -16,11 +17,17 @@ public class CivilizationFactory
     readonly IPathFinding pathFinding;
     readonly ILogger logger;
     readonly BountyBoardService bountyBoardService;
+    readonly ICivilizationIdentifier civilizationIdentifier;
+
+    readonly TaskQueries taskQueries;
+
+    private const int MAX_RESOURCE_SEARCH_ITERATIONS = 2;
 
     public CivilizationFactory(Dictionary<byte, Civilization> civDict, List<BuildingDataSO> defaultBuildingsList,
         GlobalCivilizationEvents globalEvents, SpatialEntityRegistry entityRegistry,
         TerritoryVisualizer territoryVisualizer, GridSystem gridSystem, GridEvents gridEvents,
-        IPathFinding pathFinding, ILogger logger, BountyBoardService bountyBoardService
+        IPathFinding pathFinding, ILogger logger, BountyBoardService bountyBoardService,
+        ICivilizationIdentifier civilizationIdentifier
         )
     {
         this.civDict = civDict ?? throw new ArgumentNullException(nameof(civDict));
@@ -33,6 +40,9 @@ public class CivilizationFactory
         this.pathFinding = pathFinding ?? throw new ArgumentNullException(nameof(pathFinding));
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         this.bountyBoardService = bountyBoardService ?? throw new ArgumentNullException(nameof(bountyBoardService));
+        this.civilizationIdentifier = civilizationIdentifier ?? throw new ArgumentNullException(nameof(civilizationIdentifier));
+
+        this.taskQueries = new TaskQueries();
     }
 
     public bool TryCreateCivilization(byte id, CitizenRaceSO citizenRaceSO, float initialPopulation, bool startWithMaxResources)
@@ -52,6 +62,7 @@ public class CivilizationFactory
         civCombinedBonus.AddBonusProvider(civResearchBonuses);
         civCombinedBonus.AddBonusProvider(civBuildingBonusProvider);
 
+        MilitaryManager militaryManager = new MilitaryManager(localEvents, civilizationIdentifier, globalEvents);
         TaskManager taskManager = new TaskManager();
         ResourceManager resourceManager = new ResourceManager(localEvents, id, startWithMaxResources, civCombinedBonus);
 
@@ -84,7 +95,7 @@ public class CivilizationFactory
         //TEST CIV SPAWN END
 
         CivilizationHistory civHistory = new CivilizationHistory();
-        RelationManager relationManager = new RelationManager(CivList, data, globalEvents, localEvents);
+        RelationManager relationManager = new RelationManager(CivIds, data, globalEvents, localEvents, civilizationIdentifier);
         BountyManager bountyManager = new (bountyBoardService);
         BountyBidHandler bountyBidHandler = new (id, resourceManager, relationManager);
 
@@ -93,8 +104,9 @@ public class CivilizationFactory
         CivilizationStatManager civStatManager = new CivilizationStatManager(data.RaceSO.BaseNeedsSO, localEvents, citizens, citizenRaceSO);
 
         CivilizationContext _civContext = new CivilizationContext(Color.yellow, id, citizenRaceSO, gridSystem, entityRegistry, gridEvents, pathFinding, localEvents, taskManager, taskManager, resourceManager, logger, civCombinedBonus, buildingManager.Queries);
+        CitizenTaskContext _citizenTaskContext = new CitizenTaskContext(gridSystem, entityRegistry, pathFinding, id, MAX_RESOURCE_SEARCH_ITERATIONS, taskManager, taskQueries, militaryManager, buildingManager.Queries);
 
-        CitizenManager citizenManager = new CitizenManager(_civContext, citizens);
+        CitizenManager citizenManager = new CitizenManager(_civContext, citizens, _citizenTaskContext);
         WorkplaceManager workplaceManager = new WorkplaceManager(localEvents);
 
         constructionOrchestrator.Init(resourceManager, buildingManager);
@@ -130,10 +142,12 @@ public class CivilizationFactory
         // - Routines creation
         CitizenSpawnerRoutine citizenSpawner = new CitizenSpawnerRoutine(citizenRaceSO, civCombinedBonus, localEvents, citizenStartPos, id);
         MaintenanceRoutine maintenanceRoutine = new MaintenanceRoutine(buildingManager.Queries, resourceManager);
+        ConflictRelationRoutine conflictRelationRoutine = new ConflictRelationRoutine(militaryManager, relationManager);
 
         // - Routines assignment
         routineActions.Add(new AutoTimedAction(citizenSpawner.RunRoutine, citizenSpawner.RunFrequency));
         routineActions.Add(new AutoTimedAction(maintenanceRoutine.RunRoutine, maintenanceRoutine.RunFrequency));
+        routineActions.Add(new AutoTimedAction(conflictRelationRoutine.RunRoutine, conflictRelationRoutine.RunFrequency));
 
         for (int i = 0; i < initialPopulation; i++)
         {
@@ -154,11 +168,12 @@ public class CivilizationFactory
             civResearchBonuses,
             civBuildingBonusProvider,
             globalEvents,
-            routineActions);
+            routineActions,
+            militaryManager);
 
         civDict[id] = createdCiv;
 
-        globalEvents.InvokeCivilizationCreated(createdCiv);
+        globalEvents.InvokeCivilizationCreated(id);
         return true;
     }
 }

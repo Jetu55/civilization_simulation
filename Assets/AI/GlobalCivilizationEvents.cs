@@ -2,10 +2,10 @@ using System;
 
 public class GlobalCivilizationEvents
 {
-    public event Action<Civilization> CivilizationCreated;
-    public void InvokeCivilizationCreated(Civilization civ) => CivilizationCreated?.Invoke(civ);
+    public event Action<byte> CivilizationCreated;
+    public void InvokeCivilizationCreated(byte civId) => CivilizationCreated?.Invoke(civId);
 
 
-    public event Action<Civilization> CivilizationDisposed;
-    public void InvokeCivilizationDisposed(Civilization civ) => CivilizationDisposed?.Invoke(civ);
+    public event Action<byte> CivilizationDisposed;
+    public void InvokeCivilizationDisposed(byte civId) => CivilizationDisposed?.Invoke(civId);
 }

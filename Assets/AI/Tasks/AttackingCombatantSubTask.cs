@@ -3,13 +3,12 @@ using System;
 
 public class AttackingCombatantSubTask : CombatTaskBase
 {
-    public override string Name => "AttackingCombatSubTask";
+    public override string Name => "AttackingCombatantSubTask";
 
     public override int Priority { get; protected set; }
 
     public override bool IsCompleted { get; protected set; }
 
-    float nextAttackTime;
     IAttackable primaryTarget;
 
     public AttackingCombatantSubTask(int priority, IAttackable primaryTarget) : base(priority)
@@ -38,47 +37,19 @@ public class AttackingCombatantSubTask : CombatTaskBase
             return;
         }
 
-        Vector2Int executorGrid = executor.GridPosition;
-        Vector2Int targetGrid = currentTarget.GetGridPosition;
-
-        int distance = Math.Max(Math.Abs(executorGrid.x - targetGrid.x), Math.Abs(executorGrid.y - targetGrid.y));
-
-        if (distance <= thisCombatant.GridAttackRange)
-        {
-            executor.Path.Clear();
-            ExecuteAttack(executor, currentTarget);
-        }
-        else
-        {
-            if (!executor.HasActivePath)
-            {
-                context.PathFinding.FillPath(executor.Path, executor.PathChanged, executor.WorldPosition, currentTarget.GetPosition, 1);
-            }
-
-            executor.MoveAlongPath(context.GridSystem);
-        }
-    }
-
-    void ExecuteAttack(CitizenEntity executor, IAttackable target)
-    {
-        if (Time.time >= nextAttackTime)
-        {
-            target.TakeDamage(executor.GetDamage);
-            nextAttackTime = Time.time + thisCombatant.AttackInterval;
-            //ide nem kell a tempTarget nullozása, a currentTarget választás megcsinálja
-        }
-    }
-
-    protected override void EndTask(TaskResult result)
-    {
-        RemoveEquipment();
-        CombatantPool.Release(thisCombatant);
-        throw new NotImplementedException();
+        HandleTargetAttackingAndMovement(executor, currentTarget, context);
     }
 
     protected override void FirstUpdate(CitizenEntity executor, CitizenTaskContext context)
     {
         base.FirstUpdate(executor, context);
         thisCombatant.Target = primaryTarget;
+        context.MilitaryManager.AddCitizenAsAttackingCombatant(executor, thisCombatant);
+    }
+
+    protected override void EndTask(TaskResult result)
+    {
+        base.EndTask(result);
+        militaryManager.RemoveCitizenFromAttackingCombatants(citizen);
     }
 }

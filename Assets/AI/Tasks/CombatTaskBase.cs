@@ -13,9 +13,10 @@ public abstract class CombatTaskBase : ICitizenTask
 
     protected Combatant thisCombatant;
     protected bool isInitialized = false;
-    protected bool isPathGenerated = false;
 
-    CitizenEntity citizen;
+    protected CitizenEntity citizen;
+    protected MilitaryManager militaryManager;
+    float nextAttackTime;
 
     const string ARMOR_STAT_KEY = "armor_maxhp_bonus";
     const string HELMET_STAT_KEY = "helmet_maxhp_bonus";
@@ -38,13 +39,20 @@ public abstract class CombatTaskBase : ICitizenTask
 
     public abstract void UpdateTask(CitizenEntity executor, CitizenTaskContext context);
 
-    protected abstract void EndTask(TaskResult result);
+    protected virtual void EndTask(TaskResult result)
+    {
+        RemoveEquipment();
+        CombatantPool.Release(thisCombatant);
+        IsCompleted = true;
+        OnTaskEnded?.Invoke(this, result);
+    }
 
     protected virtual void FirstUpdate(CitizenEntity citizen, CitizenTaskContext context)
     {
         isInitialized = true;
         thisCombatant = CombatantPool.Get(citizen);
         this.citizen = citizen;
+        militaryManager = context.MilitaryManager;
 
         if (citizen.GetAgility >= 3 && citizen.GetAgility > citizen.GetStrength)
         {
@@ -61,8 +69,6 @@ public abstract class CombatTaskBase : ICitizenTask
 
         citizen.AddFlatMaxHP(ARMOR_STAT_KEY, 10f);
         citizen.AddFlatMaxHP(HELMET_STAT_KEY, 10f);
-
-        context.MilitaryManager.AddCitizenAsCombatant(citizen, thisCombatant);
     }
 
     protected void RemoveEquipment()
@@ -70,5 +76,40 @@ public abstract class CombatTaskBase : ICitizenTask
         citizen.RemoveFlatMaxHP(ARMOR_STAT_KEY);
         citizen.RemoveFlatMaxHP(HELMET_STAT_KEY);
         //TODO majd ha lesz equipment itt visszaadni EquipmentManagernek
+    }
+
+    protected int GetTargetGridDistance(CitizenEntity executor, IAttackable currentTarget)
+    {
+        Vector2Int executorGrid = executor.GridPosition;
+        Vector2Int targetGrid = currentTarget.GetGridPosition;
+
+        return Math.Max(Math.Abs(executorGrid.x - targetGrid.x), Math.Abs(executorGrid.y - targetGrid.y));
+    }
+
+    protected void HandleTargetAttackingAndMovement(CitizenEntity executor, IAttackable currentTarget, CitizenTaskContext context)
+    {
+        if (GetTargetGridDistance(executor, currentTarget) <= thisCombatant.GridAttackRange)
+        {
+            executor.Path.Clear();
+            ExecuteAttack(executor, currentTarget);
+        }
+        else
+        {
+            if (!executor.HasActivePath)
+            {
+                context.PathFinding.FillPath(executor.Path, executor.PathChanged, executor.WorldPosition, currentTarget.GetPosition, 1);
+            }
+
+            executor.MoveAlongPath(context.GridSystem);
+        }
+    }
+
+    void ExecuteAttack(CitizenEntity executor, IAttackable target)
+    {
+        if (Time.time >= nextAttackTime)
+        {
+            target.TakeDamage(executor.GetDamage);
+            nextAttackTime = Time.time + thisCombatant.AttackInterval;
+        }
     }
 }

@@ -10,6 +10,7 @@ public class Civilization : IDisposable
     readonly  CivilizationDirector Director;
     public WorkplaceManager WorkplaceManager { get; }
     public RelationManager RelationManager { get; }
+    public MilitaryManager MilitaryManager { get; }
 
     public CivilizationCombinedBonus CivCombinedBonus { get; }
     public CivilizationStatManager CivStatManager { get; }
@@ -25,7 +26,7 @@ public class Civilization : IDisposable
         WorkplaceManager workplaceManager, RelationManager relationManager, CivilizationCombinedBonus civCombinedBonus,
         CivilizationStatManager civStatManager, CitizenResearchBonusProvider citizenResearchBonuses,
         CivilizationResearchBonusProvider civResearchBonuses, CivilizationBuildingBonusProvider civBuildingBonusProvider,
-        GlobalCivilizationEvents globalEvents, List<TimedAction> routineActions)
+        GlobalCivilizationEvents globalEvents, List<TimedAction> routineActions, MilitaryManager militaryManager)
     {
         Data = data;
         CitizenManager = citizenManager;
@@ -34,6 +35,7 @@ public class Civilization : IDisposable
         Director = director;
         WorkplaceManager = workplaceManager;
         RelationManager = relationManager;
+        MilitaryManager = militaryManager;
 
         CivCombinedBonus = civCombinedBonus;
         CivStatManager = civStatManager;
@@ -67,6 +69,7 @@ public class Civilization : IDisposable
         CivCombinedBonus.Dispose();
         WorkplaceManager.Dispose();
         RelationManager.Dispose();
+        MilitaryManager.Dispose();
 
         //TODO Ezt majd a globális kezeléshez kell adni nem helyileg
         GlobalEvents.InvokeCivilizationDisposed(this);

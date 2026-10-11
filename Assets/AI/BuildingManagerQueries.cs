@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class BuildingManagerQueries
 {
@@ -106,5 +107,11 @@ public class BuildingManagerQueries
         int count = buildings.Count(b => b.HasModule(type));
         count += activeConstructions.Count(b => b.Value.BuildingData.HasBuildingType(type));
         return count;
+    }
+
+    public BuildingEntity GetRandomBuilding()
+    {
+        int random = Random.Range(0, buildings.Count);
+        return buildings[random];
     }
 }
