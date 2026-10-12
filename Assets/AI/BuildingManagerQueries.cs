@@ -111,6 +111,7 @@ public class BuildingManagerQueries
 
     public BuildingEntity GetRandomBuilding()
     {
+        if (buildings.Count == 0) return null;
         int random = Random.Range(0, buildings.Count);
         return buildings[random];
     }

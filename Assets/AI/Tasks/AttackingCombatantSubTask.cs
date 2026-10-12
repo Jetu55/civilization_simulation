@@ -37,7 +37,7 @@ public class AttackingCombatantSubTask : CombatTaskBase
             return;
         }
 
-        HandleTargetAttackingAndMovement(executor, currentTarget, context);
+        HandleTargetAttackingAndMovement(executor, currentTarget, context, true);
     }
 
     protected override void FirstUpdate(CitizenEntity executor, CitizenTaskContext context)
@@ -49,7 +49,7 @@ public class AttackingCombatantSubTask : CombatTaskBase
 
     protected override void EndTask(TaskResult result)
     {
-        base.EndTask(result);
         militaryManager.RemoveCitizenFromAttackingCombatants(citizen);
+        base.EndTask(result);
     }
 }

@@ -4,7 +4,7 @@ using Random = UnityEngine.Random;
 
 public abstract class TimedAction
 {
-    private Action action;
+    protected Action action;
     private float startTime;
     private float endTime;
     private float secondsToWaitBetweenActions;

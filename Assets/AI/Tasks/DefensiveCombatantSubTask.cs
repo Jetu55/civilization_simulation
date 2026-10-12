@@ -11,19 +11,20 @@ public class DefensiveCombatantSubTask : CombatTaskBase
 
     const int DETECTION_GRID_RANGE = 40;
     AutoTimedAction targetAcquisitionAction;
-    AutoTimedAction endTaskAction;
+    DelayedTimedAction endTaskAction;
+
+    Combatant currentEngagedEnemy;
 
     public DefensiveCombatantSubTask(int piority) : base(piority)
     {
-        targetAcquisitionAction = new AutoTimedAction(() =>
-        {
-            thisCombatant.Target = GetNearbyCombatant(citizen).Target;
-        }, 5);
+        targetAcquisitionAction = new AutoTimedAction(AcquireNewTarget, 5f);
 
-        endTaskAction = new AutoTimedAction(() =>
-        {
-            EndTask(TaskResult.Success);
-        }, 210);
+        endTaskAction = new DelayedTimedAction(() => {
+            if ((thisCombatant.CurrentTarget == null || !thisCombatant.CurrentTarget.IsValid))
+            {
+                EndTask(TaskResult.Success);
+            }
+            }, 210f);
     }
 
     public override ICitizenTask CloneTask()
@@ -35,50 +36,72 @@ public class DefensiveCombatantSubTask : CombatTaskBase
     {
         if (IsCompleted) return;
         if (!isInitialized) FirstUpdate(executor, context);
-        if (isPathGenerated)
-        {
-            if (!citizen.HasReachedTarget)
-            {
-                citizen.MoveAlongPath(context.GridSystem);
-                return;
-            }
-            else
-            {
-                isPathGenerated = false;
-            }
-        }
 
         IAttackable currentTarget = thisCombatant.CurrentTarget;
+
         if(currentTarget == null || !currentTarget.IsValid)
         {
             if(targetAcquisitionAction.Run() && thisCombatant.Target == null)
             {
                 BuildingEntity building = context.BuildingQueries.GetRandomBuilding();
-                Vector3 interactPosition = building.InteractPosition;
-                interactPosition.z += 1;
-                if (building != null)
+                if(building != null)
                 {
+                    Vector3 interactPosition = building.InteractPosition;
+                    interactPosition.z += 1;
                     context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, interactPosition);
                     isPathGenerated = true;
                 }
             }
+
+            if (isPathGenerated)
+            {
+                if (!citizen.HasReachedTarget)
+                {
+                    citizen.MoveAlongPath(context.GridSystem);
+                }
+                else
+                {
+                    isPathGenerated = false;
+                }
+            }
+
+            endTaskAction.Run();
+            return;
         }
 
-        HandleTargetAttackingAndMovement(executor, currentTarget, context);
+        isPathGenerated = false;
+        HandleTargetAttackingAndMovement(executor, currentTarget, context, false);
         endTaskAction.Run();
     }
 
-    Combatant GetNearbyCombatant(CitizenEntity executor)
+    void AcquireNewTarget()
     {
-        Combatant combatant = militaryManager.GetTargetForDefender(executor, GetTargetGridDistance, DETECTION_GRID_RANGE);
-        if (combatant == null) return combatant;
+        Combatant enemyCombatant = militaryManager.GetTargetForDefender(citizen, GetTargetGridDistance, DETECTION_GRID_RANGE);
+        if (enemyCombatant != null && enemyCombatant.Entity != null && enemyCombatant.Entity.IsValid)
+        {
+            ClearCurrentEngagedEnemy();
 
-        militaryManager.AddCombatantToDefenderEngagements(combatant);
-        combatant.CombatantEnded += OnTargetCombatantEnded;
-        return combatant;
+            currentEngagedEnemy = enemyCombatant;
+            thisCombatant.Target = enemyCombatant.Entity;
+            militaryManager.AddCombatantToDefenderEngagements(enemyCombatant);
+            enemyCombatant.CombatantEnded += OnTargetCombatantEnded;
+        }
     }
 
-    void OnTargetCombatantEnded(Combatant combatant) => militaryManager.RemoveCombatantFromDefenderEngagements(combatant);
+    void OnTargetCombatantEnded(Combatant combatant)
+    {
+        ClearCurrentEngagedEnemy();
+    }
+
+    void ClearCurrentEngagedEnemy()
+    {
+        if (currentEngagedEnemy != null)
+        {
+            currentEngagedEnemy.CombatantEnded -= OnTargetCombatantEnded;
+            militaryManager.RemoveCombatantFromDefenderEngagements(currentEngagedEnemy);
+            currentEngagedEnemy = null;
+        }
+    }
 
     protected override void FirstUpdate(CitizenEntity executor, CitizenTaskContext context)
     {
@@ -88,7 +111,8 @@ public class DefensiveCombatantSubTask : CombatTaskBase
 
     protected override void EndTask(TaskResult result)
     {
-        base.EndTask(result);
+        ClearCurrentEngagedEnemy();
         militaryManager.RemoveCitizenFromDefendingCombatants(citizen);
+        base.EndTask(result);
     }
 }

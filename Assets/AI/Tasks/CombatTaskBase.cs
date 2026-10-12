@@ -86,12 +86,12 @@ public abstract class CombatTaskBase : ICitizenTask
         return Math.Max(Math.Abs(executorGrid.x - targetGrid.x), Math.Abs(executorGrid.y - targetGrid.y));
     }
 
-    protected void HandleTargetAttackingAndMovement(CitizenEntity executor, IAttackable currentTarget, CitizenTaskContext context)
+    protected void HandleTargetAttackingAndMovement(CitizenEntity executor, IAttackable currentTarget, CitizenTaskContext context, bool isExecutorAnAttacker)
     {
         if (GetTargetGridDistance(executor, currentTarget) <= thisCombatant.GridAttackRange)
         {
             executor.Path.Clear();
-            ExecuteAttack(executor, currentTarget);
+            ExecuteAttack(executor, currentTarget, isExecutorAnAttacker);
         }
         else
         {
@@ -104,11 +104,12 @@ public abstract class CombatTaskBase : ICitizenTask
         }
     }
 
-    void ExecuteAttack(CitizenEntity executor, IAttackable target)
+    void ExecuteAttack(CitizenEntity executor, IAttackable target, bool isExecutorAnAttacker)
     {
         if (Time.time >= nextAttackTime)
         {
-            target.TakeDamage(executor.GetDamage);
+            if (isExecutorAnAttacker) target.TakeCombatDamage(thisCombatant, executor.GetDamage);
+            else target.TakeDamage(executor.GetDamage);
             nextAttackTime = Time.time + thisCombatant.AttackInterval;
         }
     }

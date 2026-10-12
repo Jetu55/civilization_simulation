@@ -72,6 +72,6 @@ public class Civilization : IDisposable
         MilitaryManager.Dispose();
 
         //TODO Ezt majd a globális kezeléshez kell adni nem helyileg
-        GlobalEvents.InvokeCivilizationDisposed(this);
+        GlobalEvents.InvokeCivilizationDisposed(Data.ID);
     }
 }

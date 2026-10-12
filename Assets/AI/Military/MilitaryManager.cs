@@ -113,8 +113,10 @@ public class MilitaryManager : IDisposable
 
     void OnEnemyAttackedAFriendly(Combatant combatant)
     {
-        EnemyCombatantsThatAttackedAFriendly.Add(combatant);
-        combatant.CombatantEnded += OnCombatantEnded;
+        if(EnemyCombatantsThatAttackedAFriendly.Add(combatant))
+        {
+            combatant.CombatantEnded += OnCombatantEnded;
+        }
     }
 
     void OnCombatantEnded(Combatant combatant)
