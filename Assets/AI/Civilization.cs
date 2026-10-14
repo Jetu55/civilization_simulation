@@ -7,7 +7,7 @@ public class Civilization : IDisposable
     public CitizenManager CitizenManager { get; }
     public BuildingManager BuildingManager { get; }
     public ResourceManager ResourceManager { get; }
-    readonly  CivilizationDirector Director;
+    readonly CivilizationDirector Director;
     public WorkplaceManager WorkplaceManager { get; }
     public RelationManager RelationManager { get; }
     public MilitaryManager MilitaryManager { get; }

@@ -9,6 +9,7 @@ public class CivilizationDirector : IDisposable
     readonly BountyBidExecutor bountyBidExecutor;
     readonly ResourceTraderExecutor resourceTraderExecutor;
     readonly ConstructionOrchestrator constructionOrchestrator;
+    readonly CombatantAssignerExecutor combatantAssignerExecutor;
 
     readonly BuildingManager buildingManager;
 
@@ -16,7 +17,7 @@ public class CivilizationDirector : IDisposable
 
     public CivilizationDirector(BuildingManager buildingManager, LocalCivilizationEvents localEvents, ResourceCollectionExecutor resourceCollectionExecutor,
         ConstructionOrchestrator constructionOrchestrator, WorkplaceAssignerExecutor workplaceAssignerExecutor, BountyBidExecutor bountyBidExecutor,
-        ResourceTraderExecutor resourceTraderExecutor
+        ResourceTraderExecutor resourceTraderExecutor, CombatantAssignerExecutor combatantAssignerExecutor
         )
     {
         this.buildingManager = buildingManager ?? throw new ArgumentNullException(nameof(buildingManager));
@@ -26,6 +27,7 @@ public class CivilizationDirector : IDisposable
         this.workplaceAssignerExecutor = workplaceAssignerExecutor ?? throw new ArgumentNullException(nameof(workplaceAssignerExecutor));
         this.bountyBidExecutor = bountyBidExecutor ?? throw new ArgumentNullException(nameof(bountyBidExecutor));
         this.resourceTraderExecutor = resourceTraderExecutor ?? throw new ArgumentNullException(nameof(resourceTraderExecutor));
+        this.combatantAssignerExecutor = combatantAssignerExecutor ?? throw new ArgumentNullException(nameof(combatantAssignerExecutor));
 
         localEvents.Signals.InsufficientResource += OnInsufficientResource;
         localEvents.Signals.StorageCapacityInsufficient += OnResourceStorageCapacityInsufficient;
@@ -34,6 +36,7 @@ public class CivilizationDirector : IDisposable
         localEvents.Signals.InsufficientProduction += OnInsufficientProduction;
         localEvents.Signals.ResidencyRequired += OnResidencyRequired;
         localEvents.Signals.NewBountyOnBoard += OnNewBountyOnBoard;
+        localEvents.Signals.InsufficientCombatants += OnInsufficientCombatants;
     }
 
     public void Dispose()
@@ -45,6 +48,7 @@ public class CivilizationDirector : IDisposable
         localEvents.Signals.InsufficientProduction -= OnInsufficientProduction;
         localEvents.Signals.ResidencyRequired -= OnResidencyRequired;
         localEvents.Signals.NewBountyOnBoard -= OnNewBountyOnBoard;
+        localEvents.Signals.InsufficientCombatants -= OnInsufficientCombatants;
     }
 
     public void AddMonitor(IMonitor monitor)
@@ -73,7 +77,6 @@ public class CivilizationDirector : IDisposable
 
     private void OnExpanderRequired()
     {
-        //Debug.LogError("sdfsdf");
         constructionOrchestrator.TryConstruct(BuildingType.SettlementBuilding, out ICitizenTask _);
     }
 
@@ -97,4 +100,6 @@ public class CivilizationDirector : IDisposable
     }
 
     void OnNewBountyOnBoard() => bountyBidExecutor.HandleBounties();
+
+    void OnInsufficientCombatants() => combatantAssignerExecutor.CreateCombatantTasks();
 }

@@ -10,9 +10,9 @@ public class MilitaryManager : IDisposable
     readonly ICivilizationIdentifier civIdentifier;
     public Dictionary<byte, Civilization> CivilizationsInWar { get; } = new Dictionary<byte, Civilization>();
 
-    Dictionary<CitizenEntity, Combatant> AttackingCombatants { get; } = new Dictionary<CitizenEntity, Combatant>();
+    public Dictionary<CitizenEntity, Combatant> AttackingCombatants { get; } = new Dictionary<CitizenEntity, Combatant>();
 
-    Dictionary<CitizenEntity, Combatant> DefendingCombatants { get; } = new Dictionary<CitizenEntity, Combatant>();
+    public Dictionary<CitizenEntity, Combatant> DefendingCombatants { get; } = new Dictionary<CitizenEntity, Combatant>();
     HashSet<Combatant> CombatantsAlreadyEngagedByDefenders { get; } = new HashSet<Combatant>();
     HashSet<Combatant> EnemyCombatantsThatAttackedAFriendly { get; } = new HashSet<Combatant>();
 
@@ -26,6 +26,16 @@ public class MilitaryManager : IDisposable
         globalEvents.CivilizationDisposed += RemoveCivilizationFromWar;
 
         localEvents.Military.EnemyAttackedAFriendly += OnEnemyAttackedAFriendly;
+    }
+
+    public float EnemyCivilizationsAttackingPower()
+    {
+        float sum = 0f;
+        foreach(Civilization civ in CivilizationsInWar.Values)
+        {
+            sum += civ.StatManager.MilitaryPower;
+        }
+        return sum;
     }
 
     public void Dispose()
@@ -92,7 +102,6 @@ public class MilitaryManager : IDisposable
         return null;
     }
 
-    //Itt lehet hogy ezeknek kéne feliratkozni a CombatantEnded eventre és magától eltakarítani, és nem a DfenderTask hívja meg
     public void RemoveCombatantFromDefenderEngagements(Combatant combatant) => CombatantsAlreadyEngagedByDefenders.Remove(combatant);
 
     public void AddCombatantToDefenderEngagements(Combatant combatant) => CombatantsAlreadyEngagedByDefenders.Add(combatant);

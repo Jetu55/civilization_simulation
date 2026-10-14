@@ -8,7 +8,7 @@ public class DelayedTimedAction : TimedAction
 
     public override bool Run()
     {
-        if (!runAlready)
+        if (runAlready)
         {
             action.Invoke();
             return true;

@@ -33,6 +33,7 @@ public class CivilizationStatManager : IDisposable
         get => totalStrength;
         private set
         {
+            if (totalStrength == value) return;
             totalStrength = value;
 
             float amount = race.Stats.HungerRatePerMinute + totalStrength * race.AttributeBonusesSO.HungerRateStrengthAdditiveNegativeBonus;
@@ -112,11 +113,14 @@ public class CivilizationStatManager : IDisposable
         localEvents.Citizen.CitizenRemoved -= OnCitizenRemoved;
         localEvents.Citizen.CitizenAttributesChanged -= OnCitizenAttributesChanged;
     }
+
     //Needs queries
     public float RequiredStorageCapacity => CitizenCount * baseNeeds.StorageCapacityPerCitizen;
     public int RequiredExpansion => Mathf.FloorToInt(CitizenCount / baseNeeds.CitizenPerTerritoryExpansion);
     public int RequiredResidencies => Mathf.FloorToInt(CitizenCount / baseNeeds.CitizenPerHousing);
+    public float MilitaryPower => CitizenCount * 10 + TotalStrength * 1 + TotalAgility * 0.5f; 
     //Needs queries end
+
     public float GetAverageCarryCapacity()
     {
         return race.Stats.ResourceCapacity + race.AttributeBonusesSO.ResourceCapacityStrengthBonus * AverageStrength;
@@ -135,6 +139,8 @@ public class CivilizationStatManager : IDisposable
         AverageStrength = TotalStrength / CitizenCount;
         AverageAgility = TotalAgility / CitizenCount;
         AverageIntelligence = TotalIntelligence / CitizenCount;
+
+        averagesDirty = false;
     }
 
     private void OnCitizenAdded(CitizenEntity citizen)

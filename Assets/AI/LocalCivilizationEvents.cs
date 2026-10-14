@@ -135,6 +135,10 @@ public class LocalCivilizationEvents
 
         public event Action NewBountyOnBoard;
         public void InvokeNewBountyOnBoard() => NewBountyOnBoard?.Invoke();
+
+
+        public event Action InsufficientCombatants;
+        public void InvokeInsufficientCombatants() => InsufficientCombatants?.Invoke();
     }
 
     //Citizen events

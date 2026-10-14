@@ -43,6 +43,7 @@ public class DefensiveCombatantSubTask : CombatTaskBase
         {
             if(targetAcquisitionAction.Run() && thisCombatant.Target == null)
             {
+                //Nem várja meg, hogy elérje az épületet
                 BuildingEntity building = context.BuildingQueries.GetRandomBuilding();
                 if(building != null)
                 {
@@ -85,6 +86,8 @@ public class DefensiveCombatantSubTask : CombatTaskBase
             thisCombatant.Target = enemyCombatant.Entity;
             militaryManager.AddCombatantToDefenderEngagements(enemyCombatant);
             enemyCombatant.CombatantEnded += OnTargetCombatantEnded;
+
+            enemyCombatant.AddEngagedCombatant(thisCombatant);
         }
     }
 
@@ -100,6 +103,7 @@ public class DefensiveCombatantSubTask : CombatTaskBase
             currentEngagedEnemy.CombatantEnded -= OnTargetCombatantEnded;
             militaryManager.RemoveCombatantFromDefenderEngagements(currentEngagedEnemy);
             currentEngagedEnemy = null;
+            thisCombatant.Target = null;
         }
     }
 

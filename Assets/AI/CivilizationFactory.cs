@@ -115,9 +115,10 @@ public class CivilizationFactory
         WorkplaceAssignerExecutor workplaceAssignerExecutor = new WorkplaceAssignerExecutor(workplaceManager, taskManager);
         BountyBidExecutor bountyBidExecutor = new (bountyBidHandler, bountyManager);
         ResourceTraderExecutor resourceTradeExecutor = new (id, resourceManager, bountyManager, civHistory);
+        CombatantAssignerExecutor combatantAssignerExecutor = new (militaryManager, civStatManager, taskManager);
 
         CivilizationDirector director = new CivilizationDirector(buildingManager, localEvents, resourceCollectionExecutor,
-            constructionOrchestrator, workplaceAssignerExecutor, bountyBidExecutor, resourceTradeExecutor);
+            constructionOrchestrator, workplaceAssignerExecutor, bountyBidExecutor, resourceTradeExecutor, combatantAssignerExecutor);
 
         ResourceMonitor resourceMonitor = new ResourceMonitor(resourceManager, localEvents);
         ResourceStorageMonitor resourceStorageMonitor = new ResourceStorageMonitor(resourceManager, localEvents, civStatManager);
@@ -126,6 +127,7 @@ public class CivilizationFactory
         ResourceGenerationWorkplaceMonitor resourceGenerationWorkplaceMonitor = new ResourceGenerationWorkplaceMonitor(resourceManager, localEvents);
         ResidencyMonitor residencyMonitor = new ResidencyMonitor(localEvents, buildingManager.Queries, civStatManager);
         BountyMonitor bountyMonitor = new BountyMonitor(bountyManager, localEvents);
+        CombatantAssignerMonitor combatantAssignerMonitor = new CombatantAssignerMonitor(militaryManager, civStatManager, localEvents);
 
         director.AddMonitor(resourceMonitor);
         director.AddMonitor(resourceStorageMonitor);
