@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class DefensiveCombatantSubTask : CombatTaskBase
+public class DefendingCombatantSubTask : CombatTaskBase
 {
     public override string Name => "DefendingCombatantSubTask";
 
@@ -15,7 +15,7 @@ public class DefensiveCombatantSubTask : CombatTaskBase
 
     Combatant currentEngagedEnemy;
 
-    public DefensiveCombatantSubTask(int piority) : base(piority)
+    public DefendingCombatantSubTask(int piority) : base(piority)
     {
         targetAcquisitionAction = new AutoTimedAction(AcquireNewTarget, 5f);
 
@@ -29,7 +29,7 @@ public class DefensiveCombatantSubTask : CombatTaskBase
 
     public override ICitizenTask CloneTask()
     {
-        return new DefensiveCombatantSubTask(Priority);
+        return new DefendingCombatantSubTask(Priority);
     }
 
     public override void UpdateTask(CitizenEntity executor, CitizenTaskContext context)

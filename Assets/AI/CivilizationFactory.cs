@@ -145,11 +145,13 @@ public class CivilizationFactory
         CitizenSpawnerRoutine citizenSpawner = new CitizenSpawnerRoutine(citizenRaceSO, civCombinedBonus, localEvents, citizenStartPos, id);
         MaintenanceRoutine maintenanceRoutine = new MaintenanceRoutine(buildingManager.Queries, resourceManager);
         ConflictRelationRoutine conflictRelationRoutine = new ConflictRelationRoutine(militaryManager, relationManager);
+        StartConflictRoutine startConflictRoutine = new StartConflictRoutine(relationManager, militaryManager, civilizationIdentifier, id);
 
         // - Routines assignment
         routineActions.Add(new AutoTimedAction(citizenSpawner.RunRoutine, citizenSpawner.RunFrequency));
         routineActions.Add(new AutoTimedAction(maintenanceRoutine.RunRoutine, maintenanceRoutine.RunFrequency));
         routineActions.Add(new AutoTimedAction(conflictRelationRoutine.RunRoutine, conflictRelationRoutine.RunFrequency));
+        routineActions.Add(new AutoTimedAction(startConflictRoutine.RunRoutine, startConflictRoutine.RunFrequency));
 
         for (int i = 0; i < initialPopulation; i++)
         {

@@ -15,6 +15,10 @@ public class MilitaryManager : IDisposable
     public Dictionary<CitizenEntity, Combatant> DefendingCombatants { get; } = new Dictionary<CitizenEntity, Combatant>();
     HashSet<Combatant> CombatantsAlreadyEngagedByDefenders { get; } = new HashSet<Combatant>();
     HashSet<Combatant> EnemyCombatantsThatAttackedAFriendly { get; } = new HashSet<Combatant>();
+    HashSet<ICitizenTask> OngoingAttackingTasks { get; } = new HashSet<ICitizenTask>(); //this is not the same as AttackingCombatants, this contains yet unclaimed tasks
+    public int OngoingAttackingTaskCount => OngoingAttackingTasks.Count;
+    HashSet<ICitizenTask> OngoingDefendingTasks { get; } = new HashSet<ICitizenTask>();
+    public int OngoingDefendingTaskCount => OngoingDefendingTasks.Count;
 
     public MilitaryManager(LocalCivilizationEvents localEvents, ICivilizationIdentifier civilizationIdentifier,
         GlobalCivilizationEvents globalEvents)
@@ -33,7 +37,7 @@ public class MilitaryManager : IDisposable
         float sum = 0f;
         foreach(Civilization civ in CivilizationsInWar.Values)
         {
-            sum += civ.StatManager.MilitaryPower;
+            sum += civ.CivStatManager.MilitaryPower;
         }
         return sum;
     }
@@ -118,6 +122,30 @@ public class MilitaryManager : IDisposable
         {
             localEvents.Military.InvokeCivilizationMadePeace(civId);
         }
+    }
+
+    public void AddAttackingTask(ICitizenTask task)
+    {
+        OngoingAttackingTasks.Add(task);
+        task.OnTaskEnded += OnAttackingTaskEnded;
+    }
+
+    public void AddDefendingTask(ICitizenTask task)
+    {
+        OngoingDefendingTasks.Add(task);
+        task.OnTaskEnded += OnDefendingTaskEnded;
+    }
+
+    void OnAttackingTaskEnded(ICitizenTask task, TaskResult _)
+    {
+        task.OnTaskEnded -= OnAttackingTaskEnded;
+        OngoingAttackingTasks.Remove(task);
+    }
+
+    void OnDefendingTaskEnded(ICitizenTask task, TaskResult _)
+    {
+        task.OnTaskEnded -= OnDefendingTaskEnded;
+        OngoingDefendingTasks.Remove(task);
     }
 
     void OnEnemyAttackedAFriendly(Combatant combatant)

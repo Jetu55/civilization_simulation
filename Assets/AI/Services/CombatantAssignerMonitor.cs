@@ -6,7 +6,8 @@ public class CombatantAssignerMonitor : IMonitor
 
     public float MonitorRunFrequency => 5;
 
-    const float DEFENDER_MODIFIER = 0.2f;
+    const float DEFENDER_MODIFIER = 0.1f;
+    const float ATTACKER_MODIFIER = 0.1f;
 
     public CombatantAssignerMonitor(MilitaryManager mm, CivilizationStatManager csm, LocalCivilizationEvents localEvents)
     {
@@ -17,9 +18,12 @@ public class CombatantAssignerMonitor : IMonitor
 
     public void Monitor()
     {
-        float EnemiesMilitaryPower = mm.EnemyCivilizationsAttackingPower();
-        if (EnemiesMilitaryPower == 0 || mm.DefendingCombatants.Count >= csm.CitizenCount * DEFENDER_MODIFIER) return;
+        bool needsDefenders = mm.DefendingCombatants.Count < csm.CitizenCount * DEFENDER_MODIFIER;
+        bool needsAttackers = mm.CivilizationsInWar.Count > 0 && mm.AttackingCombatants.Count < csm.CitizenCount * ATTACKER_MODIFIER;
 
-        localEvents.Signals.InvokeInsufficientCombatants();
+        if (needsDefenders || needsAttackers)
+        {
+            localEvents.Signals.InvokeInsufficientCombatants();
+        }
     }
 }

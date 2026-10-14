@@ -14,15 +14,17 @@ public class CombatantAssignerExecutor
         this.submitter = submitter;
     }
 
-    const float MIN_DEFENDER_MULTIPLIER = 0.2f;
+    const float MIN_DEFENDER_MULTIPLIER = 0.1f;
 
     public void CreateCombatantTasks()
     {
         float enemyMilitaryPower = mm.EnemyCivilizationsAttackingPower();
         float selfMilitaryPower = csm.MilitaryPower;
 
+        int civilizationsInWarCount = mm.CivilizationsInWar.Count;
+
         float attackerMultiplier = 0;
-        if (mm.CivilizationsInWar.Count > 0) attackerMultiplier = 1;
+        if (civilizationsInWarCount > 0) attackerMultiplier = 1;
 
         float powerRatio = selfMilitaryPower / enemyMilitaryPower;
 
@@ -31,27 +33,35 @@ public class CombatantAssignerExecutor
 
         int citizenCount = csm.CitizenCount;
 
-        int maxCombatant = 0;
+        int maxCombatant;
         if (powerRatio > 2) maxCombatant = Mathf.FloorToInt(citizenCount * 0.75f);
         else maxCombatant = Mathf.FloorToInt(citizenCount * 0.5f);
 
         int defenders = Mathf.FloorToInt(Mathf.Max(citizenCount * MIN_DEFENDER_MULTIPLIER, citizenCount * defenderPercent));
         int attackers = maxCombatant - defenders;
 
-        defenders -= mm.DefendingCombatants.Count;
-        attackers -= mm.AttackingCombatants.Count;
+        defenders -= mm.OngoingDefendingTaskCount;
+        attackers -= mm.OngoingAttackingTaskCount;
 
-        int random = Random.Range(0, mm.CivilizationsInWar.Count);
-        Civilization selectedCivilization = mm.CivilizationsInWar.Values.ElementAt(random);
-
-        for (int i = 0; i < attackers; i++)
+       
+        if(civilizationsInWarCount > 0)
         {
-            submitter.AddCitizenTask(new AttackingCombatantSubTask(30, selectedCivilization.BuildingManager.Queries.GetRandomBuilding()));
+            int random = Random.Range(0, civilizationsInWarCount);
+            Civilization selectedCivilization = mm.CivilizationsInWar.Values.ElementAt(random);
+
+            for (int i = 0; i < attackers; i++)
+            {
+                AttackingCombatantSubTask task = new AttackingCombatantSubTask(30, selectedCivilization.BuildingManager.Queries.GetRandomBuilding());
+                submitter.AddCitizenTask(task);
+                mm.AddAttackingTask(task);
+            }
         }
 
         for (int i = 0; i < defenders; i++)
         {
-            submitter.AddCitizenTask(new DefensiveCombatantSubTask(30));
+            DefendingCombatantSubTask task = new DefendingCombatantSubTask(30);
+            submitter.AddCitizenTask(task);
+            mm.AddDefendingTask(task);
         }
     }
 }
