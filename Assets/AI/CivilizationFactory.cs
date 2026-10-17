@@ -136,6 +136,7 @@ public class CivilizationFactory
         director.AddMonitor(resourceGenerationWorkplaceMonitor);
         director.AddMonitor(residencyMonitor);
         director.AddMonitor(bountyMonitor);
+        director.AddMonitor(combatantAssignerMonitor);
 
         Vector3 citizenStartPos = new Vector3(startPos.x + 0.5f, 0f, startPos.y - 0.5f);
 

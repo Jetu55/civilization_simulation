@@ -1,4 +1,5 @@
 using UnityEngine.Pool;
+using UnityEngine;
 
 public static class CombatantPool
 {
@@ -6,6 +7,7 @@ public static class CombatantPool
 
     public static Combatant Get(ICombatant entity)
     {
+        Debug.LogWarning("GET COMBATANT +++++++++++++");
         if (combatantPool == null) InitPool();
         
         Combatant combatant = combatantPool.Get();
@@ -16,6 +18,7 @@ public static class CombatantPool
 
     public static void Release(Combatant combatant)
     {
+        Debug.LogWarning("RELEASE COMBATANT -------------");
         if (combatantPool == null) InitPool();
         combatantPool.Release(combatant);
     }

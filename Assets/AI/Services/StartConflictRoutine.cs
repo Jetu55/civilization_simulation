@@ -21,13 +21,15 @@ public class StartConflictRoutine : IRoutine
     {
         //Nem kezd önszántából háborút ha már háborúznak
         if (mm.CivilizationsInWar.Count > 0) return;
+        Debug.LogWarning("HÁBORÓ HUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU");
         foreach(Relation relation in rm.Relations.Values)
         {
             byte enemyCivId = relation.TargetId;
-            if(relation.RelationValue <= -1000 && !mm.CivilizationsInWar.ContainsKey(enemyCivId))
+            if(relation.RelationValue <= 1000 && !mm.CivilizationsInWar.ContainsKey(enemyCivId))
             {
                 civilizationIdentifier.GetCivilization(enemyCivId).MilitaryManager.AddCivilizationToWar(id);
                 mm.AddCivilizationToWar(enemyCivId);
+                break;
             }
         }
     }

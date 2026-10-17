@@ -18,8 +18,8 @@ public class CombatantAssignerMonitor : IMonitor
 
     public void Monitor()
     {
-        bool needsDefenders = mm.DefendingCombatants.Count < csm.CitizenCount * DEFENDER_MODIFIER;
-        bool needsAttackers = mm.CivilizationsInWar.Count > 0 && mm.AttackingCombatants.Count < csm.CitizenCount * ATTACKER_MODIFIER;
+        bool needsDefenders = mm.OngoingDefendingTaskCount < csm.CitizenCount * DEFENDER_MODIFIER;
+        bool needsAttackers = mm.CivilizationsInWar.Count > 0 && mm.OngoingAttackingTaskCount < csm.CitizenCount * ATTACKER_MODIFIER;
 
         if (needsDefenders || needsAttackers)
         {

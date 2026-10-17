@@ -48,7 +48,7 @@ public class DefendingCombatantSubTask : CombatTaskBase
                 if(building != null)
                 {
                     Vector3 interactPosition = building.InteractPosition;
-                    interactPosition.z += 1;
+                    interactPosition.x += 1;
                     context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, interactPosition);
                     isPathGenerated = true;
                 }
