@@ -68,7 +68,7 @@ public class CombatantAssignerExecutor
             {
                 int random = Random.Range(0, civilizationsInWarCount);
 
-                BuildingEntity targetBuilding = civsInWar[random].BuildingManager.Queries.GetRandomBuilding();
+                BuildingEntity targetBuilding = civsInWar[random].BuildingManager.Queries.GetRandomBuilding(true);
 
                 if (targetBuilding != null)
                 {

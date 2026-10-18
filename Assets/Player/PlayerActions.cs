@@ -1,5 +1,6 @@
-using UnityEngine;
 using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class PlayerActions : MonoBehaviour
 {
@@ -10,6 +11,8 @@ public class PlayerActions : MonoBehaviour
     {
         if (Input.GetMouseButtonDown(0))
         {
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return;
             playerInteraction.HandleClick();
         }
         if (Input.GetKey(KeyCode.W))

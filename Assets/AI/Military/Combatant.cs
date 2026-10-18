@@ -69,7 +69,11 @@ public class Combatant
     public void ClearRuntimeState()
     {
         CombatantEnded?.Invoke(this);
-        foreach(Combatant c in EngagedCombatants)
+        //for(int i = EngagedCombatants.Count -1; i >= 0; i--)
+        //{
+        //    OnCombatantEnded(EngagedCombatants[i]);
+        //}
+        foreach (Combatant c in EngagedCombatants)
         {
             OnCombatantEnded(c);
         }
@@ -82,10 +86,11 @@ public class Combatant
         EngagedCombatants.Add(combatant);
     }
 
+    //TODO ez szerintem rossz. itt Entity == combatant.TempTarget és combatant.Target kéne szerintem
     void OnCombatantEnded(Combatant combatant)
     {
         combatant.CombatantEnded -= OnCombatantEnded;
         if (combatant.Entity == TempTarget) TempTarget = null;
-        EngagedCombatants.Remove(combatant);
+        //EngagedCombatants.Remove(combatant);
     }
 }

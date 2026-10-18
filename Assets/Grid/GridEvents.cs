@@ -4,11 +4,9 @@ using UnityEngine;
 public class GridEvents
 {
     //Called when the given grids data changes
-    public event Action<GridNodeData> OnGridChanged;
-    public void InvokeGridChanged(GridNodeData node)
-    {
-        OnGridChanged?.Invoke(node);
-    }
+    public event Action<int, int, GridNodeData> OnGridChanged;
+    public void InvokeGridChanged(int x, int z, GridNodeData node) => OnGridChanged?.Invoke(x, z, node);
+
 
     //called when an entity is added to the grid
     public event Action<IGridEntity> OnEntityAdded;
@@ -16,6 +14,7 @@ public class GridEvents
     {
         OnEntityAdded?.Invoke(entity);
     }
+
 
     //called when an entity is removed from the grid
     public event Action<IGridEntity> OnEntityRemoved;

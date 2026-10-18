@@ -109,10 +109,14 @@ public class BuildingManagerQueries
         return count;
     }
 
-    public BuildingEntity GetRandomBuilding()
+    public BuildingEntity GetRandomBuilding(bool skipMainBuilding = false)
     {
         if (buildings.Count == 0) return null;
-        int random = Random.Range(0, buildings.Count);
+        int startIndex = skipMainBuilding ? 1 : 0;
+        int random = Random.Range(Mathf.Min(startIndex, buildings.Count-1), buildings.Count);
+        if (buildings.Count < 0) Debug.LogError("buildings count < 0");
+        if (random < 0) Debug.LogError("random < 0 : random: " + random);
+        if (random >= buildings.Count) Debug.LogError("random > bulding count: random: " + random);
         return buildings[random];
     }
 }

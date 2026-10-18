@@ -44,10 +44,17 @@ public class GridSystem : IDisposable
         gridEvent.OnRemoveEntity -= RemoveEntity;
     }
 
+    public bool TryGetEntity(int x, int z, out IGridEntity entity)
+    {
+        GridNodeData node = GetNode(x, z);
+        if (entities.TryGetValue(node.GridEntityID, out entity)) return true;
+        return false;
+    }
+
     public void SetBiome(int x, int z, byte biomeIndex)
     {
         grids[x + z * Width].BiomeIndex = biomeIndex;
-        gridEvent.InvokeGridChanged(grids[x + z * Width]);
+        gridEvent.InvokeGridChanged(x, z, grids[x + z * Width]);
     }
 
     public BiomeDataSO GetBiomeData(int x, int z)

@@ -167,7 +167,7 @@ public class LocalCivilizationEvents
 
 
         public event Action<CitizenEntity, Combatant> CitizenRetiredFromAttackingCombatant;
-        public void InvokeCitizenRetiredFromAttackingCombatant(CitizenEntity citizen, Combatant combatant) => CitizenRetiredFromAttackingCombatant.Invoke(citizen, combatant);
+        public void InvokeCitizenRetiredFromAttackingCombatant(CitizenEntity citizen, Combatant combatant) => CitizenRetiredFromAttackingCombatant?.Invoke(citizen, combatant);
 
 
         public event Action<CitizenEntity, Combatant> CitizenJoinedAsDefendingCombatant;
@@ -175,7 +175,7 @@ public class LocalCivilizationEvents
 
 
         public event Action<CitizenEntity, Combatant> CitizenRetiredFromDefendingCombatant;
-        public void InvokeCitizenRetiredFromDefendingCombatant(CitizenEntity citizen, Combatant combatant) => CitizenRetiredFromDefendingCombatant.Invoke(citizen, combatant);
+        public void InvokeCitizenRetiredFromDefendingCombatant(CitizenEntity citizen, Combatant combatant) => CitizenRetiredFromDefendingCombatant?.Invoke(citizen, combatant);
 
 
         public event Action<byte> CivilizationStartedWar;

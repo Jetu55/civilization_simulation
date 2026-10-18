@@ -27,6 +27,16 @@ public class SelectionUIController : MonoBehaviour
         HidePanel();
     }
 
+    public void ShowEntity(IGridEntity entity)
+    {
+        //TODO
+    }
+
+    public void ShowCivilizationSummary(Civilization civ)
+    {
+        //TODO
+    }
+
     public void ShowEntityInfo(IUIDisplayCollection entity)
     {
         if (entity == null) return;
