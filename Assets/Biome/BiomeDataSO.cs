@@ -6,6 +6,7 @@ using UnityEngine;
 public class BiomeDataSO : ScriptableObject
 {
     [SerializeField] private string biomeName;
+    [SerializeField] Sprite icon;
     [SerializeField] private Color color;
 
     [Header("Biome Resources")]
@@ -13,6 +14,7 @@ public class BiomeDataSO : ScriptableObject
     [SerializeField] [Range(0f,1f)] private float resourceSpawnChance; //chance for a resource to spawn in this biome
 
     public string BiomeName => biomeName;
+    public Sprite Icon => icon;
     public Color Color => color;
     public List<ResourceSpawns> SpawnableResources => spawnableResources;
     public float ResourceSpawnChance => resourceSpawnChance;

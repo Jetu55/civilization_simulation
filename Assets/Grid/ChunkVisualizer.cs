@@ -6,6 +6,7 @@ using Random = UnityEngine.Random;
 public class ChunkVisualizer : MonoBehaviour
 {
     Mesh mesh;
+    Color[] colors;
     GridSystem gridSystem;
     GridEvents gridEvents;
     int chunkWidth;
@@ -36,7 +37,7 @@ public class ChunkVisualizer : MonoBehaviour
         GetComponent<MeshFilter>().mesh = mesh;
 
         Vector3[] vertices = new Vector3[(chunkWidth + 1) * (chunkHeight + 1)];
-        Color[] colors = new Color[(chunkWidth + 1) * (chunkHeight + 1)];
+        colors = new Color[(chunkWidth + 1) * (chunkHeight + 1)];
         int[] triangles = new int[chunkWidth * chunkHeight * 6];
 
         GenerateMesh(vertices, colors, triangles, mesh, heightMap);
@@ -134,14 +135,28 @@ public class ChunkVisualizer : MonoBehaviour
         return validCells > 0 ? blendedColor / validCells : Color.white;
     }
 
-    void OnGridNodeDataChanged(int x, int z, GridNodeData node)
+    void OnGridNodeDataChanged(int globalX, int globalZ, GridNodeData node)
     {
-        if (x < chunkStartPositionX || x > chunkStartPositionX + chunkWidth || z < chunkStartPositionZ || z > chunkStartPositionZ + chunkHeight) return;
-        Color[] colors = mesh.colors;
-        colors[CurrentVerticeIndex(x, z)] = GetBlendedColor(x, z);
-        colors[UpperVerticeIndex(x, z)] = GetBlendedColor(x, z);
-        colors[RightVerticeIndex(x, z)] = GetBlendedColor(x, z);
-        colors[UpperRightVerticeIndex(x, z)] = GetBlendedColor(x, z);
+        int localX = globalX - chunkStartPositionX;
+        int localZ = globalZ - chunkStartPositionZ;
+
+        if (localX < -1 || localX >= chunkWidth || localZ < -1 || localZ >= chunkHeight) return;
+
+        for (int dz = 0; dz <= 1; dz++)
+        {
+            for (int dx = 0; dx <= 1; dx++)
+            {
+                int vx = localX + dx;
+                int vz = localZ + dz;
+
+                if (vx >= 0 && vx <= chunkWidth && vz >= 0 && vz <= chunkHeight)
+                {
+                    int vertexIndex = vx + vz * (chunkWidth + 1);
+                    colors[vertexIndex] = GetBlendedColor(globalX + dx, globalZ + dz);
+                }
+            }
+        }
+
         mesh.colors = colors;
     }
 }

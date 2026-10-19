@@ -4,10 +4,11 @@ public class PlaceResourceTool : IPlayerTool
     readonly GridEvents gridEvents;
     readonly BiomeResourceCatalog biomeResourceCatalog;
 
-    public PlaceResourceTool(ResourceDataSO resourceToPlace, GridEvents gridEvents)
+    public PlaceResourceTool(ResourceDataSO resourceToPlace, GridEvents gridEvents, BiomeResourceCatalog biomeResourceCatalog)
     {
         this.resourceToPlace = resourceToPlace;
         this.gridEvents = gridEvents;
+        this.biomeResourceCatalog = biomeResourceCatalog;
     }
 
     public void OnEnter() { }

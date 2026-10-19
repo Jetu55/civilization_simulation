@@ -7,6 +7,7 @@ using System.Collections.Generic;
 public class CitizenRaceSO : ScriptableObject
 {
     [SerializeField] string raceName;
+    [SerializeField] Sprite icon;
     [SerializeField] CivilizationBaseNeedsSO baseNeedsSO;
     [SerializeField] CitizenAttributeBonusesSO attributeBonusesSO;
     [SerializeField] List<CitizenBiomeHappinessPair> biomeHappiness;
@@ -22,6 +23,7 @@ public class CitizenRaceSO : ScriptableObject
     Dictionary<CitizenRaceSO, float> defaultRelationValueDict = new();
 
     public string RaceName => raceName;
+    public Sprite Icon => icon;
     public BuildingVisualThemeSO BuildingVisuals => buildingsVisualTheme;
     public GameObject GetCitizenPrefab()
     {

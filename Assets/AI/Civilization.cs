@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 public class Civilization : IDisposable
 {
+    public string Name { get;}
     public CivilizationData Data { get; }
     public CitizenManager CitizenManager { get; }
     public BuildingManager BuildingManager { get; }
@@ -46,6 +47,8 @@ public class Civilization : IDisposable
         GlobalEvents = globalEvents;
 
         this.routineActions = routineActions;
+
+        Name = $"Civ - No.{Data.ID}";
     }
 
     public void UpdateCivilization()
