@@ -6,43 +6,41 @@ public class PlayerActions : MonoBehaviour
 {
     PlayerGridInteraction playerInteraction;
     CameraMover camMover;
-    UIInputBlocker inputBlocker; //TODO bekérni ctorban
+    UIInputBlocker inputBlocker;
 
     void Update()
     {
-        if (Input.GetMouseButtonDown(0))
+        bool overUI = inputBlocker != null && inputBlocker.IsPointerOverUI();
+
+        if (!overUI)
         {
-            //if (inputBlocker.IsPointerOverUI()) return;
-            playerInteraction.HandleClick();
+            playerInteraction.HandleHover();
+
+            if (Input.GetMouseButtonDown(0))
+            {
+                playerInteraction.HandleClick();
+            }
+            else if (Input.GetMouseButtonDown(1))
+            {
+                playerInteraction.HandleRightClick();
+            }
         }
-        if (Input.GetKey(KeyCode.W))
-        {
-            camMover.Forward();
-        }
-        if (Input.GetKey(KeyCode.S))
-        {
-            camMover.Back();
-        }
-        if (Input.GetKey(KeyCode.A))
-        {
-            camMover.Left();
-        }
-        if (Input.GetKey(KeyCode.D))
-        {
-            camMover.Right();
-        }
+
+        if (Input.GetKey(KeyCode.W)) camMover.Forward();
+        if (Input.GetKey(KeyCode.S)) camMover.Back();
+        if (Input.GetKey(KeyCode.A)) camMover.Left();
+        if (Input.GetKey(KeyCode.D)) camMover.Right();
+
         float wheelInput = Input.mouseScrollDelta.y;
         float unscaledDeltaTime = Time.unscaledDeltaTime;
         camMover.Zoom(wheelInput, unscaledDeltaTime);
         camMover.Move(unscaledDeltaTime);
     }
 
-    public void Init(PlayerGridInteraction playerInteraction, CameraMover camMover)
+    public void Init(PlayerGridInteraction playerInteraction, CameraMover camMover, UIInputBlocker inputBlocker)
     {
-        if (playerInteraction == null) throw new ArgumentNullException(nameof(playerInteraction));
-        if (camMover == null) throw new ArgumentNullException(nameof(camMover));
-
-        this.playerInteraction = playerInteraction;
-        this.camMover = camMover;
+        this.playerInteraction = playerInteraction ?? throw new ArgumentNullException(nameof(playerInteraction));
+        this.camMover = camMover ?? throw new ArgumentNullException(nameof(camMover));
+        this.inputBlocker = inputBlocker ?? throw new ArgumentNullException(nameof(inputBlocker));
     }
 }

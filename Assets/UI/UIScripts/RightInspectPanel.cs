@@ -39,6 +39,8 @@ public class RightInspectPanel : UIPanelBase
         {
             text = "Open Detailed View"
         };
+
+        Hide();
     }
 
     public void AddCivSummaryWidget(ICivUIWidget widget)
@@ -91,7 +93,9 @@ public class RightInspectPanel : UIPanelBase
         //}
     }
 
-    private void UnbindAll()
+    protected override void OnHide() => UnbindAll();
+
+    void UnbindAll()
     {
         //boundEntity = null;
         if (boundCiv != null)

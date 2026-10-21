@@ -2,13 +2,13 @@ using UnityEngine;
 
 public class InspectTool : IPlayerTool
 {
-    readonly SelectionUIController selectionUI;
+    readonly RightInspectPanel inspectPanel;
     readonly ICivilizationIdentifier civilizationIdentifier;
     readonly Transform highlight;
 
-    public InspectTool(SelectionUIController selectionUI, ICivilizationIdentifier civilizationIdentifier, Transform highlight)
+    public InspectTool(RightInspectPanel inspectPanel, ICivilizationIdentifier civilizationIdentifier, Transform highlight)
     {
-        this.selectionUI = selectionUI;
+        this.inspectPanel = inspectPanel;
         this.civilizationIdentifier = civilizationIdentifier;
         this.highlight = highlight;
     }
@@ -23,21 +23,21 @@ public class InspectTool : IPlayerTool
 
     public void OnUse(in GridInteractionContext context)
     {
-        if (context.GridSystem.TryGetEntity(context.GridPosition.x, context.GridPosition.y, out IGridEntity entity))
-        {
-            selectionUI.ShowEntity(entity);
-            return;
-        }
+        //if (context.GridSystem.TryGetEntity(context.GridPosition.x, context.GridPosition.y, out IGridEntity entity))
+        //{
+        //    selectionUI.ShowEntity(entity);
+        //    return;
+        //}
 
         if (context.NodeData.OwnerID != 0)
         {
             Civilization civ = civilizationIdentifier.GetCivilization(context.NodeData.OwnerID);
             if (civ != null)
             {
-                selectionUI.ShowCivilizationSummary(civ);
+                inspectPanel.ShowCivilization(civ);
             }
         }
     }
 
-    public void OnCancel() => selectionUI.HidePanel();
+    public void OnCancel() => inspectPanel.Hide();
 }

@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-public abstract class UIPanelBase : MonoBehaviour
+public abstract class UIPanelBase
 {
     public VisualElement Root { get; }
     public bool IsVisible { get; private set; }

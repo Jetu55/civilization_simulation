@@ -1,30 +1,35 @@
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 
-public class CenterDetailedModal : UIPanelBase
+public class CenterDetailedPanel : UIPanelBase
 {
-    private readonly Label windowTitle;
-    private readonly VisualElement tabButtonsContainer;
-    private readonly VisualElement tabContentContainer;
+    readonly Label windowTitle;
+    readonly VisualElement tabButtonsContainer;
+    readonly VisualElement tabContentContainer;
+    readonly VisualElement contentPanel;
 
-    private readonly Dictionary<string, ICivUIWidget> tabs = new();
-    private ICivUIWidget activeTabWidget;
-    private Civilization boundCiv;
+    readonly Dictionary<string, ICivUIWidget> tabs = new();
+    ICivUIWidget activeTabWidget;
+    Civilization boundCiv;
 
-    public CenterDetailedModal(VisualElement root) : base(root)
+    public CenterDetailedPanel(VisualElement root) : base(root)
     {
+        contentPanel = Root.Q<VisualElement>("CenterDetailPanel") ?? Root;
+
         VisualElement header = new VisualElement { style = { flexDirection = FlexDirection.Row, justifyContent = Justify.SpaceBetween } };
         windowTitle = new Label("Civilization Details");
         Button closeBtn = new Button(Hide) { text = "Close [X]" };
         header.Add(windowTitle);
         header.Add(closeBtn);
-        Root.Add(header);
+        contentPanel.Add(header);
 
         tabButtonsContainer = new VisualElement { style = { flexDirection = FlexDirection.Row } };
         tabContentContainer = new VisualElement { style = { flexGrow = 1 } };
 
-        Root.Add(tabButtonsContainer);
-        Root.Add(tabContentContainer);
+        contentPanel.Add(tabButtonsContainer);
+        contentPanel.Add(tabContentContainer);
+
+        Hide();
     }
 
     public void RegisterTab(string tabName, ICivUIWidget detailedWidget)

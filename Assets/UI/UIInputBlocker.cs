@@ -26,6 +26,6 @@ public class UIInputBlocker
 
         // A Pick visszaadja a legfelső olyan VisualElementet, aminek a PickingMode-ja Position!
         VisualElement picked = panel.Pick(panelPos);
-        return picked != null;
+        return picked != null && picked != uiDocument.rootVisualElement;
     }
 }

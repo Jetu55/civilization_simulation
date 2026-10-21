@@ -8,31 +8,26 @@ public class PlayerController : ValidatedMonoBehaviour
 
     [Header("References")]
     [Inject] PlayerActions playerActions;
-
-    PlayerGridInteraction playerInteraction;
-    CameraMover camMover;
-    WorldController worldController;
-    Transform selectionHighlight;
-    [SerializeField] SelectionUIController selectionUIController;
-
     [Inject] ILogger logger;
     [Inject] GameEvents gameEvents;
+    [Inject] CivilizationManager civManager;
+    [Inject] GameUIController gameUIController;
+
+    public PlayerGridInteraction PlayerGridInteraction { get; private set; }
+    CameraMover camMover;
+    Transform selectionHighlight;
 
     //Called by GameManager in Awake
     public void Init(WorldController worldController, ControlsSettings settings) //Basically awake
     {
-        if (worldController == null) throw new ArgumentNullException(nameof(PlayerController.worldController));
-        if (settings == null) throw new ArgumentNullException(nameof(settings));
-        if(gameEvents == null) throw new ArgumentNullException(nameof(gameEvents));
-        this.worldController = worldController;
-
         selectionHighlight = Instantiate(selectionHighlightPrefab);
         selectionHighlight.localScale *= worldController.GridSize;
 
-        playerInteraction = new PlayerGridInteraction(worldController.GridSystem, logger, worldController.GridSize, selectionHighlight, selectionUIController);
+        InspectTool defaultTool = new InspectTool(gameUIController.InspectPanel, civManager, selectionHighlight);
+        PlayerGridInteraction = new PlayerGridInteraction(worldController.GridSystem, logger, defaultTool);
 
         camMover = new CameraMover(Camera.main, settings, gameEvents, worldController.GridSystem.Width, worldController.GridSystem.Height);
 
-        playerActions.Init(playerInteraction, camMover);
+        playerActions.Init(PlayerGridInteraction, camMover, gameUIController.InputBlocker);
     }
 }
