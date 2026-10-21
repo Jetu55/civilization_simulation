@@ -1,0 +1,8 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="TopBarPanel" style="flex-grow: 1; background-color: rgb(0, 200, 255); height: 66px; max-height: 66px;"/>
+    <ui:VisualElement name="RightInspectPanel" style="flex-grow: 1; background-color: rgb(255, 0, 0); right: auto; top: auto; width: 20%; height: auto; left: auto; align-self: flex-end;"/>
+    <ui:VisualElement name="BottomToolbarPanel" style="flex-grow: 1; background-color: rgb(255, 253, 0); position: absolute; bottom: 0; left: 0; width: auto; min-width: 200px; max-width: 75%; height: 25%;"/>
+    <ui:VisualElement name="CenterDetailRoot" style="flex-grow: 1; position: absolute; width: 100%; height: 100%; backdrop-filter: tint(rgb(188, 188, 188)) blur(10);">
+        <ui:VisualElement name="CenterDetailPanel" style="align-self: center; opacity: 1; background-color: rgba(12, 255, 0, 0.498); position: absolute; height: 84%; width: 50%; bottom: auto; top: 8%; left: auto; right: auto; backdrop-filter: blur(5);"/>
+    </ui:VisualElement>
+</ui:UXML>

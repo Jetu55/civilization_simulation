@@ -6,13 +6,13 @@ public class PlayerActions : MonoBehaviour
 {
     PlayerGridInteraction playerInteraction;
     CameraMover camMover;
-    [Inject] UIInputBlocker inputBlocker;
+    UIInputBlocker inputBlocker; //TODO bekérni ctorban
 
     void Update()
     {
         if (Input.GetMouseButtonDown(0))
         {
-            if (inputBlocker.IsPointerOverUI()) return;
+            //if (inputBlocker.IsPointerOverUI()) return;
             playerInteraction.HandleClick();
         }
         if (Input.GetKey(KeyCode.W))

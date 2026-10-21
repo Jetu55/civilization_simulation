@@ -75,8 +75,8 @@ public class CivilizationFactory
         bool success = false;
         for (int i = 0; i < 10; i++)
         {
-            int x = Random.Range(50, 950);
-            int y = Random.Range(50, 950);
+            int x = Random.Range(50, 200);
+            int y = Random.Range(50, 200);
             startPos = new Vector2Int(x, y);
 
             if (buildingManager.ForcePlaceBuilding(BuildingType.MainBuilding, startPos))

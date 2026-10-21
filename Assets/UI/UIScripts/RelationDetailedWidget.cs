@@ -6,12 +6,14 @@ using UnityEngine.UIElements;
 public class RelationDetailedWidget : ICivUIWidget
 {
     public VisualElement ViewRoot { get; }
-    [Inject] ICivilizationIdentifier civilizationIdentifier;
+    readonly ICivilizationIdentifier civilizationIdentifier;
     readonly UIElementPool<Label> labels;
     RelationManager currentRelationManager;
 
-    public RelationDetailedWidget()
+    public RelationDetailedWidget(ICivilizationIdentifier civilizationIdentifier)
     {
+        this.civilizationIdentifier = civilizationIdentifier;
+
         ViewRoot = new VisualElement();
 
         Label mainTitle = new Label("Relations - Detailed");
@@ -44,8 +46,9 @@ public class RelationDetailedWidget : ICivUIWidget
         int index = 0;
         foreach(Relation rel in relations)
         {
-            string civilizationName = civilizationIdentifier.GetCivilization(rel.TargetId).Name;
-            activeLabels[index].text = $"{civilizationName} ({rel.TargetRace.RaceName}): {rel.RelationStatus} ({rel.RelationValue:F0})";
+            Civilization civ = civilizationIdentifier.GetCivilization(rel.TargetId);
+            if (civ == null) continue;
+            activeLabels[index].text = $"{civ.Name} ({rel.TargetRace.RaceName}): {rel.RelationStatus} ({rel.RelationValue:F0})";
             index++;
         }
     }

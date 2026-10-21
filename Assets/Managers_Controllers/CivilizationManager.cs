@@ -69,6 +69,12 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
         //lefoglaljuk a neutrális ID-t, hogy a többi civ ne kaphassa meg
         idProvider.TryGetID(out byte _);
 
+        //TEST
+        TESTCreateCivilization(0);
+        TESTCreateCivilization(1);
+
+        return;
+        //TEST END
         for (int i = 0; i < civilizationCount; i++)
         {
             CreateCivilization();
@@ -111,6 +117,20 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
         int randomIndex = Random.Range(0, citizenRaceList.Count);
 
         if(!factory.TryCreateCivilization(ID, citizenRaceList[randomIndex], initialPopulation, startWithMaxResources))
+        {
+            idProvider.RemoveID(ID);
+        }
+    }
+
+    private void TESTCreateCivilization(int raceIndex)
+    {
+        if (!idProvider.TryGetID(out byte ID))
+        {
+            Debug.LogWarning("Maximum number of civilizations reached, no more IDs available.");
+            return;
+        }
+
+        if (!factory.TryCreateCivilization(ID, citizenRaceList[raceIndex], initialPopulation, startWithMaxResources))
         {
             idProvider.RemoveID(ID);
         }
