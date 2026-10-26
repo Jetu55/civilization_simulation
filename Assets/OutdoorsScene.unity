@@ -870,7 +870,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1278664331}
   - component: {fileID: 1278664332}
-  - component: {fileID: 1278664333}
   m_Layer: 0
   m_Name: RightPanel
   m_TagString: Untagged
@@ -916,19 +915,6 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
---- !u!114 &1278664333
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1278664330}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6f73b14b7c4183b458f3b059b01dde6a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  blurPanel: {fileID: 1104897680}
 --- !u!1 &1292137395
 GameObject:
   m_ObjectHideFlags: 0

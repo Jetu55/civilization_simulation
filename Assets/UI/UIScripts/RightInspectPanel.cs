@@ -5,18 +5,20 @@ using UnityEngine.UIElements;
 
 public class RightInspectPanel : UIPanelBase
 {
-    readonly Label headerTitle;
-    readonly VisualElement entityInspectContainer;
-    readonly VisualElement civInspectContainer;
-    readonly Button openDetailedViewBtn;
+    Label headerTitle;
+    VisualElement entityInspectContainer;
+    VisualElement civInspectContainer;
+    Button openDetailedViewBtn;
 
     readonly List<ICivUIWidget> summaryWidgets = new List<ICivUIWidget>();
 
     Civilization boundCiv;
     public event Action<Civilization> OnRequestDetailedView;
 
-    public RightInspectPanel(VisualElement root) : base(root)
+    protected override void OnBuildUI()
     {
+        Root.Clear();
+
         VisualElement header = new VisualElement { style = { flexDirection = FlexDirection.Row, justifyContent = Justify.SpaceBetween } };
         headerTitle = new Label("Inspector");
         Button closeBtn = new Button(Hide) { text = "X" };
@@ -30,7 +32,10 @@ public class RightInspectPanel : UIPanelBase
         entityInspectContainer = new VisualElement();
         Root.Add(entityInspectContainer);
 
-        //entityStatPool = new UIElementPool<Label>(entityContainer, () => new Label());
+        foreach (ICivUIWidget widget in summaryWidgets)
+        {
+            civInspectContainer.Add(widget.ViewRoot);
+        }
 
         openDetailedViewBtn = new Button(() =>
         {
@@ -39,6 +44,7 @@ public class RightInspectPanel : UIPanelBase
         {
             text = "Open Detailed View"
         };
+        civInspectContainer.Add(openDetailedViewBtn);
 
         Hide();
     }
@@ -46,9 +52,11 @@ public class RightInspectPanel : UIPanelBase
     public void AddCivSummaryWidget(ICivUIWidget widget)
     {
         summaryWidgets.Add(widget);
-
-        civInspectContainer.Add(widget.ViewRoot);
-        civInspectContainer.Add(openDetailedViewBtn);
+        if(civInspectContainer != null)
+        {
+            civInspectContainer.Add(widget.ViewRoot);
+            civInspectContainer.Add(openDetailedViewBtn);
+        }
     }
 
     public void ShowCivilization(Civilization civ)
@@ -60,7 +68,6 @@ public class RightInspectPanel : UIPanelBase
 
         //entityInspectContainer.style.display = DisplayStyle.None;
         civInspectContainer.style.display = DisplayStyle.Flex;
-
         headerTitle.text = $"{civ.Name} ({civ.Data.RaceSO.RaceName})";
 
         foreach (ICivUIWidget widget in summaryWidgets)
@@ -73,24 +80,12 @@ public class RightInspectPanel : UIPanelBase
 
     public override void Refresh()
     {
-        if (!IsVisible) return;
+        if (!IsVisible || boundCiv == null) return;
 
-        if (boundCiv != null)
+        foreach (ICivUIWidget widget in summaryWidgets)
         {
-            foreach (ICivUIWidget widget in summaryWidgets)
-            {
-                widget.Refresh();
-            }
+            widget.Refresh();
         }
-        //else if (boundEntity != null)
-        //{
-        //    if (!boundEntity.IsValid)
-        //    {
-        //        Hide(); // Ha közben kivágták a fát vagy lerombolták az épületet, bezárjuk!
-        //        return;
-        //    }
-        //    RefreshEntityStats();
-        //}
     }
 
     protected override void OnHide() => UnbindAll();

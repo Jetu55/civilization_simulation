@@ -1,20 +1,23 @@
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 public class CenterDetailedPanel : UIPanelBase
 {
-    readonly Label windowTitle;
-    readonly VisualElement tabButtonsContainer;
-    readonly VisualElement tabContentContainer;
-    readonly VisualElement contentPanel;
+    Label windowTitle;
+    VisualElement tabButtonsContainer;
+    VisualElement tabContentContainer;
+    VisualElement contentPanel;
 
     readonly Dictionary<string, ICivUIWidget> tabs = new();
     ICivUIWidget activeTabWidget;
     Civilization boundCiv;
 
-    public CenterDetailedPanel(VisualElement root) : base(root)
+    protected override void OnBuildUI()
     {
-        contentPanel = Root.Q<VisualElement>("CenterDetailPanel") ?? Root;
+        contentPanel = Root.Q<VisualElement>("CenterDetailPanel");
+        if(contentPanel == null) Debug.LogError("[CenterDetailPanel] contentPanel is null");
+        contentPanel.Clear();
 
         VisualElement header = new VisualElement { style = { flexDirection = FlexDirection.Row, justifyContent = Justify.SpaceBetween } };
         windowTitle = new Label("Civilization Details");
@@ -29,12 +32,25 @@ public class CenterDetailedPanel : UIPanelBase
         contentPanel.Add(tabButtonsContainer);
         contentPanel.Add(tabContentContainer);
 
+        foreach (var kvp in tabs)
+        {
+            BuildTabElement(kvp.Key, kvp.Value);
+        }
+
         Hide();
     }
 
     public void RegisterTab(string tabName, ICivUIWidget detailedWidget)
     {
         tabs[tabName] = detailedWidget;
+        if (tabContentContainer != null)
+        {
+            BuildTabElement(tabName, detailedWidget);
+        }
+    }
+
+    private void BuildTabElement(string tabName, ICivUIWidget detailedWidget)
+    {
         detailedWidget.ViewRoot.style.display = DisplayStyle.None;
         tabContentContainer.Add(detailedWidget.ViewRoot);
 

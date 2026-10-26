@@ -3,35 +3,32 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-public class ResourceSummaryWidget : ICivUIWidget
+public class ResourceSummaryWidget : SummaryWidgetTemplate
 {
-    public VisualElement ViewRoot { get; }
-    readonly Dictionary<ResourceGroup, Label> resourceLabels = new Dictionary<ResourceGroup, Label>();
+    readonly Dictionary<ResourceGroup, StatLabel> resourceLabels = new Dictionary<ResourceGroup, StatLabel>();
+    protected override string MainTitle => "Resources";
+
     ResourceManager currentResourceManager;
 
-    public ResourceSummaryWidget()
+    public ResourceSummaryWidget() : base()
     {
-        ViewRoot = new VisualElement();
-
-        Label mainTitle = new Label("Resources");
-
-        ViewRoot.Add(mainTitle);
-
         foreach(ResourceGroup group in Enum.GetValues(typeof(ResourceGroup)))
         {
-            Label resourceLabel = new Label();
+            StatLabel resourceLabel = new StatLabel($"{group}");
+            resourceLabel.ChangeFlexDirection(FlexDirection.Column);
+
             resourceLabels[group] = resourceLabel;
             ViewRoot.Add(resourceLabel);
         }
     }
 
-    public void Bind(Civilization civ)
+    public override void Bind(Civilization civ)
     {
+        base.Bind(civ);
         currentResourceManager = civ.ResourceManager;
-        Refresh();
     }
 
-    public void Refresh()
+    public override void Refresh()
     {
         if (currentResourceManager == null) return;
 
@@ -39,11 +36,31 @@ public class ResourceSummaryWidget : ICivUIWidget
         {
             ResourceGroup group = kvp.Key;
 
-            resourceLabels[group].text = $"Stored: {kvp.Value.Stored:F0} / Max: {kvp.Value.MaxStorage:F0} | Production: {kvp.Value.Production:F1} --- Consumption: {kvp.Value.Consumption:F1}";
+            float stored = kvp.Value.Stored;
+            float maxStorage = kvp.Value.MaxStorage;
+
+            string capacityColorHex = ColorUtility.ToHtmlStringRGB(Color.Lerp(Color.red, Color.green, stored / maxStorage));
+            string productionColorHex = "xxxxxx";
+
+            float production = kvp.Value.Production;
+            float consumption = kvp.Value.Consumption;
+
+            if (production > consumption) productionColorHex = ColorUtility.ToHtmlStringRGB(Color.green);
+            else if (production < consumption) productionColorHex = ColorUtility.ToHtmlStringRGB(Color.red);
+
+            if(production == consumption)
+            {
+                resourceLabels[group].ValueText = $"Stored: <color=#{capacityColorHex}>{stored:F0}</color> / Max: {maxStorage:F0}\nProduction: {production:F1} --- Consumption: {consumption:F1}";
+            }
+            else
+            {
+                resourceLabels[group].ValueText = $"Stored: <color=#{capacityColorHex}>{stored:F0}</color> / Max: {maxStorage:F0}\nProduction: <color=#{productionColorHex}>{production:F1}</color> --- Consumption: <color=#{productionColorHex}>{consumption:F1}</color>";
+            }
+            
         }
     }
 
-    public void Unbind()
+    public override void Unbind()
     {
         currentResourceManager = null;
     }

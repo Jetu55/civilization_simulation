@@ -1,46 +1,63 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 [RequireComponent(typeof(PanelRenderer))]
-public class GameUIController : MonoBehaviour
+public class GameUIController : ValidatedMonoBehaviour
 {
-    [Inject] CivilizationManager civManager;
-    private UIDocument uiDocument;
+    [Inject] readonly CivilizationManager civManager;
+    PanelRenderer panelRenderer;
 
     public RightInspectPanel InspectPanel { get; private set; }
     public CenterDetailedPanel DetailedModal { get; private set; }
     public UIInputBlocker InputBlocker { get; private set; }
 
-    private AutoTimedAction uiRefreshTimer;
+    AutoTimedAction uiRefreshTimer;
 
-    private void Awake()
+    //Called by GameManager in Awake
+    public void Init()
     {
-        uiDocument = GetComponent<UIDocument>();
-        InputBlocker = new UIInputBlocker(uiDocument);
+        panelRenderer = GetComponent<PanelRenderer>();
 
-        VisualElement root = uiDocument.rootVisualElement;
+        InputBlocker = new UIInputBlocker();
 
-        // 1. Jobb oldali Inspect panel felépítése
-        VisualElement rightRoot = root.Q<VisualElement>("RightInspectPanel");
-        InspectPanel = new RightInspectPanel(rightRoot);
+        InspectPanel = new RightInspectPanel();
         InspectPanel.AddCivSummaryWidget(new ResourceSummaryWidget());
-        // Ide jöhet majd: InspectPanel.AddSummaryWidget(new CivStatsSummaryWidget());
+        InspectPanel.AddCivSummaryWidget(new BuildingSummaryWidget());
+        InspectPanel.AddCivSummaryWidget(new CitizenSummaryWidget());
+        InspectPanel.AddCivSummaryWidget(new MilitarySummaryWidget());
 
         // 2. Középső Részletes Modal ablak felépítése
-        VisualElement modalRoot = root.Q<VisualElement>("CenterDetailRoot");
-        DetailedModal = new CenterDetailedPanel(modalRoot);
+        DetailedModal = new CenterDetailedPanel();
         DetailedModal.RegisterTab("Relations", new RelationDetailedWidget(civManager));
         // Ide jöhet majd: DetailedModal.RegisterTab("Economy", new ResourceDetailedWidget());
         // DetailedModal.RegisterTab("Citizens", new CitizensDetailedWidget());
 
         // 3. Esemény összekötése: Ha a jobb oldali panelen rányomnak a "Detailed View" gombra, nyíljon meg a Modal!
         InspectPanel.OnRequestDetailedView += civ => DetailedModal.OpenForCivilization(civ);
+
+        uiRefreshTimer = new AutoTimedAction(RefreshActivePanels, 0.5f, 1f, 1f);
+
+        panelRenderer.RegisterUIReloadCallback(OnUIReload);
     }
 
-    private void Start()
+    private void OnUIReload(PanelRenderer renderer, VisualElement root, int version)
     {
-        // 4. 0.25 másodperces UI frissítő timer (4 FPS a szövegeknek bőven elég és 0 terhelés)
-        uiRefreshTimer = new AutoTimedAction(RefreshActivePanels, 0.25f, 1f, 1f);
+        InputBlocker.SetRoot(root);
+
+        VisualElement rightRoot = root.Q<VisualElement>("RightInspectPanel");
+        InspectPanel.BindRoot(rightRoot);
+
+        VisualElement modalRoot = root.Q<VisualElement>("CenterDetailRoot");
+        DetailedModal.BindRoot(modalRoot);
+    }
+
+    private void OnDestroy()
+    {
+        if (panelRenderer != null)
+        {
+            panelRenderer.UnregisterUIReloadCallback(OnUIReload);
+        }
     }
 
     private void Update()

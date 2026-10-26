@@ -1,8 +1,9 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <ui:VisualElement name="TopBarPanel" style="flex-grow: 1; background-color: rgb(0, 200, 255); height: 66px; max-height: 66px;"/>
-    <ui:VisualElement name="RightInspectPanel" style="flex-grow: 1; background-color: rgb(255, 0, 0); right: auto; top: auto; width: 20%; height: auto; left: auto; align-self: flex-end;"/>
-    <ui:VisualElement name="BottomToolbarPanel" style="flex-grow: 1; background-color: rgb(255, 253, 0); position: absolute; bottom: 0; left: 0; width: auto; min-width: 200px; max-width: 75%; height: 25%;"/>
+    <Style src="project://database/Assets/UI/USS/CustomStyleSheet.uss?fileID=7433441132597879392&amp;guid=c992285adae651849977947043ec49e2&amp;type=3#CustomStyleSheet"/>
+    <ui:VisualElement name="TopBarPanel" class="panel panel-bottom-border" style="flex-grow: 1; height: 66px; max-height: 66px;"/>
+    <ui:VisualElement name="RightInspectPanel" class="panel panel-left-border" style="flex-grow: 1; right: auto; top: auto; width: 20%; height: auto; left: auto; align-self: flex-end; backdrop-filter: blur(10);"/>
+    <ui:VisualElement name="BottomToolbarPanel" class="panel border-top-right-radius panel-top-border panel-right-border" style="flex-grow: 1; position: absolute; bottom: 0; left: 0; width: auto; min-width: 200px; max-width: 75%; height: 25%;"/>
     <ui:VisualElement name="CenterDetailRoot" style="flex-grow: 1; position: absolute; width: 100%; height: 100%; backdrop-filter: tint(rgb(188, 188, 188)) blur(10);">
-        <ui:VisualElement name="CenterDetailPanel" style="align-self: center; opacity: 1; background-color: rgba(12, 255, 0, 0.498); position: absolute; height: 84%; width: 50%; bottom: auto; top: 8%; left: auto; right: auto; backdrop-filter: blur(5);"/>
+        <ui:VisualElement name="CenterDetailPanel" class="panel border-bottom-left-radius border-bottom-right-radius border-top-left-radius border-top-right-radius panel-top-border panel-right-border panel-bottom-border panel-left-border" style="align-self: center; opacity: 1; position: absolute; height: 84%; width: 50%; bottom: auto; top: 8%; left: auto; right: auto; backdrop-filter: none;"/>
     </ui:VisualElement>
 </ui:UXML>

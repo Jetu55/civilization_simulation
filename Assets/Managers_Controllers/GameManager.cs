@@ -10,6 +10,7 @@ public class GameManager : ValidatedMonoBehaviour, IDIInitializer
     [Inject] CivilizationManager civilizationManager;
     //[Inject] CitizenVisualizer citizenVisualizer;
     [Inject] BuildingVisualizer buildingVisualizer;
+    [Inject] GameUIController gameUIController;
 
     [Header("References")]
     [SerializeField] GameSettings gameSettings;
@@ -43,6 +44,8 @@ public class GameManager : ValidatedMonoBehaviour, IDIInitializer
 
         InitCitizenSO();
         SpatialEntityRegistry registry = new SpatialEntityRegistry(gridEvents);
+
+        gameUIController.Init();
 
         worldController.Init(biomeList);
         playerController.Init(worldController, gameSettings.ControlsSettings);
