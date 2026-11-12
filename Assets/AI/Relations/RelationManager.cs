@@ -32,18 +32,28 @@ public class RelationManager : IDisposable
         localEvents.Military.CivilizationMadePeace += OnCivilizationMadePeace;
     }
 
-    public float GetRelationValue(byte civId)
+    public bool TryGetRelationValue(byte civId, out float relationValue)
     {
-        if (Relations.TryGetValue(civId, out Relation value)) return value.RelationValue;
-        Debug.LogError("[RelationManager] Civ is not inside the Relations dict");
-        return -1;
+        if (Relations.TryGetValue(civId, out Relation value))
+        {
+            relationValue = value.RelationValue;
+            return true;
+        }
+
+        relationValue = -1;
+        return false;
     }
 
-    public RelationStatus GetRelationStatus(byte civId)
+    public bool TryGetRelationStatus(byte civId, out RelationStatus status)
     {
-        if (Relations.TryGetValue(civId, out Relation value)) return value.RelationStatus;
-        Debug.LogError("[RelationManager] Civ is not inside the Relations dict");
-        return RelationStatus.Enemy;
+        if (Relations.TryGetValue(civId, out Relation value))
+        {
+            status = value.RelationStatus;
+            return true;
+        }
+
+        status = RelationStatus.Enemy;
+        return false;
     }
 
     public bool TryAddRelationValue(byte civId, float amount)

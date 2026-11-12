@@ -3,7 +3,7 @@ using System;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-public class CitizenEntity : IStoreMerged, ICombatant
+public class CitizenEntity : IStoreMerged, ICombatant, IDisposable
 {
     const float MIN_TO_SEC = 1f / 60f;
     const float STRENGTH_ACCUMULATION_TO_LEVEL_UP = 10f;
@@ -324,6 +324,14 @@ public class CitizenEntity : IStoreMerged, ICombatant
     public void AddFlatMaxHP(string key, float amount) => stats.HealthScript.MaxHealthStat.SetFlatAdditive(key, amount);
     public void RemoveFlatMaxHP(string key) => stats.HealthScript.MaxHealthStat.RemoveFlatAdditive(key);
 
+    public void Dispose()
+    {
+        stats.HealthScript.Died -= OnCitizenDied;
+        CurrentTask?.Cancel();
+        localEvents.Citizen.InvokeCitizenRemoved(this);
+        isDead = true;
+    }
+
     private void CalcHappiness(float deltaTime)
     {
         float happinessChange = biomeHappinessPerSec + stats.HappinessPerSec;
@@ -332,10 +340,7 @@ public class CitizenEntity : IStoreMerged, ICombatant
 
     void OnCitizenDied(IHealth health)
     {
-        health.Died -= OnCitizenDied;
-        CurrentTask?.Cancel();
-        localEvents.Citizen.InvokeCitizenRemoved(this);
-        isDead = true;
+        Dispose();
     }
 
     public void WriteCitizenStats()

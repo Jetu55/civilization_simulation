@@ -26,9 +26,11 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IAttackable
     public Vector3 InteractPosition { get; private set; }
     public byte OwnerID { get; private set; }
     public IEnumerable<BuildingType> ModuleTypes => modules.Keys;
+    public IReadOnlyCollection<IBuildingModule> Modules => modules.Values;
     public int TerritoryRadius => BuildingData.TerritoryRadius;
     public bool IsTerritoryExpander => BuildingData.IsTerritoryExpander;
     public List<ResourceGroupValuePair> MaintenanceCosts => BuildingData.MaintenanceCosts;
+    public int ModuleCount => modules.Count;
 
     public bool IsValid { get; private set; } = true;
 
@@ -50,6 +52,24 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IAttackable
 
             modules[module.BuildingType] = module;
         }
+    }
+
+    public void PlaceEntityToGridSystem(int x, int z, GridSystem gridSystem)
+    {
+        if (!gridSystem.TryAllocateEntity(this, out int ID)) return;
+        gridSystem.AddEntity_(x, z, this, ID);
+        gridSystem.AddLock(x, z, this, this);
+        gridSystem.AddTerritory(x, z, this, this);
+        gridSystem.InvokeEntityAdded(this);
+    }
+
+    public void RemoveEntityFromGridSystem(int x, int z, GridSystem gridSystem)
+    {
+        if (!gridSystem.CheckEntityAvailability(x, z)) return;
+        gridSystem.RemoveEntity_(x, z, this);
+        gridSystem.RemoveLock(x, z, this, this);
+        gridSystem.RemoveTerritory(x, z, this, this);
+        gridSystem.InvokeEntityRemoved(this);
     }
 
     public bool HasModule(BuildingType type)
@@ -145,6 +165,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IAttackable
     }
 
     public string DisplayName => "Building Entity";
+
     public Dictionary<string, string> GetUIStats()
     {
         Dictionary<string, string> stats = new Dictionary<string, string>();

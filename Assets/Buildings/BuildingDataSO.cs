@@ -38,6 +38,7 @@ public class BuildingDataSO : ScriptableObject
     public int MaxBuildingNumber => baseMaxBuilding;
     public float BaseMaxHealth => baseMaxHealth;
 
+
     public IReadOnlyList<BuildingServiceDataSO> Services => services.AsReadOnly();
 
     public bool TryGetServiceScore(BuildingType neededType, out float score)

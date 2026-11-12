@@ -76,6 +76,12 @@ public class CivilizationStatManager : IDisposable
     AutoTimedAction UpdateHappiness;
     void HappinessCalc()
     {
+        if(CitizenCount == 0)
+        {
+            Happiness.Value = 0;
+            return;
+        }
+
         float sum = 0;
         for(int i = 0; i < CitizenCount; i++)
         {

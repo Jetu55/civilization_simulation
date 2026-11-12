@@ -39,6 +39,18 @@ public class BlueprintEntity : IGridEntity, ILockGrid
         InteractPosition = new Vector3(position.x + 0.5f, 0, position.y - 0.5f);
     }
 
+    public void PlaceEntityToGridSystem(int x, int z, GridSystem gridSystem)
+    {
+        gridSystem.AddLock(x, z, this, this);
+        gridSystem.InvokeEntityAdded(this);
+    }
+
+    public void RemoveEntityFromGridSystem(int x, int z, GridSystem gridSystem)
+    {
+        gridSystem.RemoveLock(x, z, this, this);
+        gridSystem.InvokeEntityRemoved(this);
+    }
+
     public void Execute(CitizenEntity citizen)
     {
         if (IsCompleted) return;

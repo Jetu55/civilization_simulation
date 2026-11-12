@@ -22,7 +22,7 @@ public class ChunkVisualizer : MonoBehaviour
         gridEvents.OnGridChanged -= OnGridNodeDataChanged;
     }
 
-    public void Init(GridSystem gridSystem, GridEvents gridEvents, int chunkWidth, int chunkHeight, float gridSize, int chunkStartPositionX, int chunkStartPositionZ, float[] heightMap)
+    public void Init(GridSystem gridSystem, GridEvents gridEvents, int chunkWidth, int chunkHeight, int chunkStartPositionX, int chunkStartPositionZ, float[] heightMap)
     {
         if (gridSystem == null) throw new ArgumentNullException(nameof(gridSystem));
         if (gridEvents == null) throw new ArgumentNullException(nameof(gridEvents));

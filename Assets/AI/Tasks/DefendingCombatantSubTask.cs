@@ -4,9 +4,6 @@ public class DefendingCombatantSubTask : CombatTaskBase
 {
     public override string Name => "DefendingCombatantSubTask";
 
-    public override int Priority { get; protected set; }
-    public override bool IsCompleted { get; protected set; }
-
     bool isPathGenerated = false;
 
     const int DETECTION_GRID_RANGE = 40;
@@ -113,10 +110,9 @@ public class DefendingCombatantSubTask : CombatTaskBase
         militaryManager.AddCitizenAsDefendingCombatant(executor, thisCombatant);
     }
 
-    protected override void EndTask(TaskResult result)
+    protected override void OnCleanUpInitializedState()
     {
         ClearCurrentEngagedEnemy();
         militaryManager.RemoveCitizenFromDefendingCombatants(citizen);
-        base.EndTask(result);
     }
 }

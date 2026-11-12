@@ -10,10 +10,25 @@ public class RightInspectPanel : UIPanelBase
     VisualElement civInspectContainer;
     Button openDetailedViewBtn;
 
-    readonly List<ICivUIWidget> summaryWidgets = new List<ICivUIWidget>();
+    readonly List<ICivUIWidget> summaryWidgets = new();
+    readonly Dictionary<Type, IGridEntityUIWidget> entityWidgets = new();
 
     Civilization boundCiv;
+    IGridEntity boundEntity;
+    IGridEntityUIWidget activeEntityWidget;
+
+    readonly UIEvents uiEvents;
+
     public event Action<Civilization> OnRequestDetailedView;
+
+    public RightInspectPanel(UIEvents uiEvents)
+    {
+        this.uiEvents = uiEvents;
+
+        uiEvents.InspectTool.EntitySelected += ShowEntity;
+        uiEvents.InspectTool.CivilizationSelected += ShowCivilization;
+        uiEvents.InspectTool.ToolCancelled += Hide;
+    }
 
     protected override void OnBuildUI()
     {
@@ -46,7 +61,43 @@ public class RightInspectPanel : UIPanelBase
         };
         civInspectContainer.Add(openDetailedViewBtn);
 
+        foreach (var widget in entityWidgets.Values)
+        {
+            widget.ViewRoot.style.display = DisplayStyle.None;
+            entityInspectContainer.Add(widget.ViewRoot);
+        }
+
         Hide();
+    }
+
+    public void RegisterEntityWidget<TEntity>(IGridEntityUIWidget widget) where TEntity : IGridEntity
+    {
+        entityWidgets[typeof(TEntity)] = widget;
+        if (entityInspectContainer != null)
+        {
+            widget.ViewRoot.style.display = DisplayStyle.None;
+            entityInspectContainer.Add(widget.ViewRoot);
+        }
+    }
+
+    public void ShowEntity(IGridEntity entity)
+    {
+        if (entity == null || !entity.IsValid) return;
+
+        UnbindAll();
+        boundEntity = entity;
+
+        civInspectContainer.style.display = DisplayStyle.None;
+        entityInspectContainer.style.display = DisplayStyle.Flex;
+        headerTitle.text = "Entity Inspector";
+
+        if (entityWidgets.TryGetValue(entity.GetType(), out activeEntityWidget))
+        {
+            activeEntityWidget.ViewRoot.style.display = DisplayStyle.Flex;
+            activeEntityWidget.Bind(entity);
+        }
+
+        Show();
     }
 
     public void AddCivSummaryWidget(ICivUIWidget widget)
@@ -66,7 +117,7 @@ public class RightInspectPanel : UIPanelBase
         UnbindAll();
         boundCiv = civ;
 
-        //entityInspectContainer.style.display = DisplayStyle.None;
+        entityInspectContainer.style.display = DisplayStyle.None;
         civInspectContainer.style.display = DisplayStyle.Flex;
         headerTitle.text = $"{civ.Name} ({civ.Data.RaceSO.RaceName})";
 
@@ -80,23 +131,42 @@ public class RightInspectPanel : UIPanelBase
 
     public override void Refresh()
     {
-        if (!IsVisible || boundCiv == null) return;
+        if (!IsVisible) return;
 
-        foreach (ICivUIWidget widget in summaryWidgets)
+        if (boundCiv != null)
         {
-            widget.Refresh();
+            if (!boundCiv.IsValid) { Hide(); return; }
+            foreach (ICivUIWidget widget in summaryWidgets) widget.Refresh();
+        }
+        else if (boundEntity != null)
+        {
+            if (!boundEntity.IsValid) { Hide(); return; }
+            activeEntityWidget?.Refresh();
         }
     }
 
-    protected override void OnHide() => UnbindAll();
+    protected override void OnHide()
+    {
+        UnbindAll();
+    }
 
     void UnbindAll()
     {
-        //boundEntity = null;
         if (boundCiv != null)
         {
             foreach (var widget in summaryWidgets) widget.Unbind();
             boundCiv = null;
+        }
+
+        if (boundEntity != null)
+        {
+            if (activeEntityWidget != null)
+            {
+                activeEntityWidget.Unbind();
+                activeEntityWidget.ViewRoot.style.display = DisplayStyle.None;
+                activeEntityWidget = null;
+            }
+            boundEntity = null;
         }
     }
 }

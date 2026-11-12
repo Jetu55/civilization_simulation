@@ -25,5 +25,5 @@ MonoBehaviour:
   height: 5
   lockRadius: 1
   territoryRadius: 14
-  baseMaxBuilding: 4
+  baseMaxBuilding: 400
   baseMaxHealth: 500

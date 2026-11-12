@@ -1,58 +1,71 @@
-using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 [RequireComponent(typeof(PanelRenderer))]
 public class GameUIController : ValidatedMonoBehaviour
 {
-    [Inject] readonly CivilizationManager civManager;
+    [Inject] CivilizationManager civManager;
     PanelRenderer panelRenderer;
 
+    public BottomBarPanel BottomBarPanel { get; private set; }
     public RightInspectPanel InspectPanel { get; private set; }
-    public CenterDetailedPanel DetailedModal { get; private set; }
-    public UIInputBlocker InputBlocker { get; private set; }
+    public CenterDetailedPanel DetailedPanel { get; private set; }
+    public TopBarPanel TopBarPanel { get; private set; }
+    [Inject] UIInputBlocker inputBlocker;
+    [Inject] UIEvents uiEvents;
 
     AutoTimedAction uiRefreshTimer;
 
     //Called by GameManager in Awake
-    public void Init()
+    public void Init(BiomeResourceCatalog catalog, List<CitizenRaceSO> raceList)
     {
         panelRenderer = GetComponent<PanelRenderer>();
 
-        InputBlocker = new UIInputBlocker();
+        BottomBarPanel = new BottomBarPanel(uiEvents);
+        BottomBarPanel.RegisterTab("Civilization", new CivilizationToolPanel(uiEvents, raceList));
+        BottomBarPanel.RegisterTab("Resources", new ResourceToolPanel(uiEvents, catalog));
 
-        InspectPanel = new RightInspectPanel();
+        InspectPanel = new RightInspectPanel(uiEvents);
         InspectPanel.AddCivSummaryWidget(new ResourceSummaryWidget());
         InspectPanel.AddCivSummaryWidget(new BuildingSummaryWidget());
         InspectPanel.AddCivSummaryWidget(new CitizenSummaryWidget());
         InspectPanel.AddCivSummaryWidget(new MilitarySummaryWidget());
+        InspectPanel.RegisterEntityWidget<BuildingEntity>(new BuildingEntitySummaryWidget());
+        InspectPanel.RegisterEntityWidget<ResourceEntity>(new ResourceEntitySummaryWidget());
 
-        // 2. Középső Részletes Modal ablak felépítése
-        DetailedModal = new CenterDetailedPanel();
-        DetailedModal.RegisterTab("Relations", new RelationDetailedWidget(civManager));
-        // Ide jöhet majd: DetailedModal.RegisterTab("Economy", new ResourceDetailedWidget());
-        // DetailedModal.RegisterTab("Citizens", new CitizensDetailedWidget());
+        InspectPanel.OnRequestDetailedView += civ => DetailedPanel.OpenForCivilization(civ);
 
-        // 3. Esemény összekötése: Ha a jobb oldali panelen rányomnak a "Detailed View" gombra, nyíljon meg a Modal!
-        InspectPanel.OnRequestDetailedView += civ => DetailedModal.OpenForCivilization(civ);
+        DetailedPanel = new CenterDetailedPanel();
+        DetailedPanel.RegisterTab("Relations", new RelationDetailedWidget(civManager));
+        DetailedPanel.RegisterTab("Resources", new ResourceDetailedWidget());
+        DetailedPanel.RegisterTab("Buildings", new BuildingDetailedWidget());
+
+        TopBarPanel = new TopBarPanel();
 
         uiRefreshTimer = new AutoTimedAction(RefreshActivePanels, 0.5f, 1f, 1f);
 
         panelRenderer.RegisterUIReloadCallback(OnUIReload);
     }
 
-    private void OnUIReload(PanelRenderer renderer, VisualElement root, int version)
+    void OnUIReload(PanelRenderer renderer, VisualElement root, int version)
     {
-        InputBlocker.SetRoot(root);
+        inputBlocker.SetRoot(root);
+
+        VisualElement bottomRoot = root.Q<VisualElement>("BottomToolbarPanel");
+        BottomBarPanel.BindRoot(bottomRoot);
 
         VisualElement rightRoot = root.Q<VisualElement>("RightInspectPanel");
         InspectPanel.BindRoot(rightRoot);
 
         VisualElement modalRoot = root.Q<VisualElement>("CenterDetailRoot");
-        DetailedModal.BindRoot(modalRoot);
+        DetailedPanel.BindRoot(modalRoot);
+
+        VisualElement topBarRoot = root.Q<VisualElement>("TopBarPanel");
+        TopBarPanel.BindRoot(topBarRoot);
     }
 
-    private void OnDestroy()
+    void OnDestroy()
     {
         if (panelRenderer != null)
         {
@@ -60,14 +73,14 @@ public class GameUIController : ValidatedMonoBehaviour
         }
     }
 
-    private void Update()
+    void Update()
     {
         uiRefreshTimer?.Run();
     }
 
-    private void RefreshActivePanels()
+    void RefreshActivePanels()
     {
         InspectPanel?.Refresh();
-        DetailedModal?.Refresh();
+        DetailedPanel?.Refresh();
     }
 }

@@ -14,11 +14,9 @@ public class WorldController : ValidatedMonoBehaviour
     [SerializeField] int worldWidth;
     [SerializeField] int worldHeight;
     [SerializeField] int chunkSize;
-    [SerializeField] int gridSize;
     [SerializeField] bool useHeightMap;
     [Range(0f, 10f)]
     [SerializeField] float resourceNumberMulitplier;
-    public int GridSize => gridSize;
 
     [Inject] GridEvents gridEvents;
     public GridSystem GridSystem { get; private set; }
@@ -30,8 +28,8 @@ public class WorldController : ValidatedMonoBehaviour
     public void Init(List<BiomeDataSO> biomeList)
     {
         this.biomeList = biomeList;
-        GridSystem = new GridSystem(worldWidth, worldHeight, gridEvents, GridSize, logger, biomeList);
-        resourceVisualizer.Init(worldWidth, worldHeight, chunkSize, GridSize);
+        GridSystem = new GridSystem(worldWidth, worldHeight, gridEvents, logger, biomeList);
+        resourceVisualizer.Init(worldWidth, worldHeight, chunkSize);
     }
     void OnDestroy()
     {
@@ -63,15 +61,15 @@ public class WorldController : ValidatedMonoBehaviour
             {
                 GameObject chunk = Instantiate(chunkPrefab);
                 ChunkVisualizer chunkVisualizer = chunk.GetComponent<ChunkVisualizer>();
-                chunkVisualizer.Init(GridSystem, gridEvents, chunkSize, chunkSize, GridSize, x * chunkSize, z * chunkSize, heightArray);
-                chunk.transform.position = new Vector3(x * chunkSize * gridSize, 0, z * chunkSize * gridSize);
+                chunkVisualizer.Init(GridSystem, gridEvents, chunkSize, chunkSize, x * chunkSize, z * chunkSize, heightArray);
+                chunk.transform.position = new Vector3(x * chunkSize, 0, z * chunkSize);
                 chunk.transform.SetParent(chunkHolder);
             }
         }
 
         BoxCollider collider = chunkHolder.gameObject.AddComponent<BoxCollider>();
-        collider.size = new Vector3(worldWidth * gridSize, 1f, worldHeight * gridSize);
-        collider.center = new Vector3(worldWidth * gridSize / 2f, -0.5f, worldHeight * gridSize / 2f);
+        collider.size = new Vector3(worldWidth, 1f, worldHeight);
+        collider.center = new Vector3(worldWidth * 0.5f, -0.5f, worldHeight * 0.5f);
         collider.enabled = true;
     }
 }

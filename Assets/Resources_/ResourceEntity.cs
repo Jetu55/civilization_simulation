@@ -29,6 +29,20 @@ public class ResourceEntity : IGridEntity
         InteractPosition = new Vector3(position.x + 0.5f, 0, position.y + 0.5f);
     }
 
+    public void PlaceEntityToGridSystem(int x, int z, GridSystem gridSystem)
+    {
+        if (!gridSystem.TryAllocateEntity(this, out int ID)) return;
+        gridSystem.AddEntity_(x, z, this, ID);
+        gridSystem.InvokeEntityAdded(this);
+    }
+
+    public void RemoveEntityFromGridSystem(int x, int z, GridSystem gridSystem)
+    {
+        if (!gridSystem.CheckEntityAvailability(x, z)) return;
+        gridSystem.RemoveEntity_(x, z, this);
+        gridSystem.InvokeEntityRemoved(this);
+    }
+
     public void Execute(CitizenEntity citizen)
     {
         float citizenCapacity = citizen.RemainingCarryCapacity;

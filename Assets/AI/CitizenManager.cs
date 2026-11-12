@@ -29,6 +29,11 @@ public class CitizenManager : IDisposable
     {
         localEvents.Citizen.CitizenAdded -= OnCitizenAdded;
         localEvents.Citizen.CitizenRemoved -= OnCitizenRemoved;
+        foreach(CitizenEntity citizen in citizens)
+        {
+            citizen.Dispose();
+        }
+        citizens.Clear();
     }
 
     public IReadOnlyList<CitizenEntity> Citizens => citizens.AsReadOnly();

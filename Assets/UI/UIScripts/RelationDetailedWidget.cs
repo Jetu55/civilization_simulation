@@ -6,33 +6,53 @@ using UnityEngine.UIElements;
 public class RelationDetailedWidget : ICivUIWidget
 {
     public VisualElement ViewRoot { get; }
-    readonly ICivilizationIdentifier civilizationIdentifier;
-    readonly UIElementPool<Label> labels;
+
+    readonly ListView listView;
+    readonly List<Relation> activeRelationsList = new();
+
+    readonly Label mainTitle;
     RelationManager currentRelationManager;
+    MilitaryManager currentMilitaryManager;
 
     public RelationDetailedWidget(ICivilizationIdentifier civilizationIdentifier)
     {
-        this.civilizationIdentifier = civilizationIdentifier;
-
         ViewRoot = new VisualElement();
 
-        Label mainTitle = new Label("Relations - Detailed");
+        mainTitle = new Label("Relations - Detailed");
+        mainTitle.AddToClassList("h2");
         ViewRoot.Add(mainTitle);
 
-        VisualElement listContainer = new VisualElement();
-        ViewRoot.Add(listContainer);
-
-        labels = new UIElementPool<Label>(listContainer,
-            () =>
+        listView = new ListView
+        {
+            itemsSource = activeRelationsList,
+            fixedItemHeight = 80,
+            selectionType = SelectionType.None,
+            makeItem = () => new RelationRow(),
+            bindItem = (element, index) =>
             {
-                Label label = new Label();
-                return label;
-            });
+                if (index < 0 || index >= activeRelationsList.Count) return;
+
+                RelationRow row = (RelationRow)element;
+                Relation relation = activeRelationsList[index];
+
+                bool isInWar = currentMilitaryManager.CivilizationsInWar.ContainsKey(relation.TargetId);
+                
+                row.SetData(
+                    relation,
+                    civilizationIdentifier.GetCivilization(relation.TargetId).Name,
+                    isInWar
+                    );
+            }
+        };
+        listView.AddToClassList("list-view");
+        ViewRoot.Add(listView);
     }
 
     public void Bind(Civilization civ)
     {
         currentRelationManager = civ.RelationManager;
+        currentMilitaryManager = civ.MilitaryManager;
+        mainTitle.style.color = civ.Data.CivColor;
         Refresh();
     }
 
@@ -40,21 +60,19 @@ public class RelationDetailedWidget : ICivUIWidget
     {
         if (currentRelationManager == null) return;
 
-        var relations = currentRelationManager.Relations.Values;
-        IReadOnlyList<Label> activeLabels = labels.PrepareActiveElements(relations.Count);
-
-        int index = 0;
-        foreach(Relation rel in relations)
+        activeRelationsList.Clear();
+        foreach(Relation rel in currentRelationManager.Relations.Values)
         {
-            Civilization civ = civilizationIdentifier.GetCivilization(rel.TargetId);
-            if (civ == null) continue;
-            activeLabels[index].text = $"{civ.Name} ({rel.TargetRace.RaceName}): {rel.RelationStatus} ({rel.RelationValue:F0})";
-            index++;
+            activeRelationsList.Add(rel);
         }
+        listView.RefreshItems();
     }
 
     public void Unbind()
     {
         currentRelationManager = null;
+        currentMilitaryManager = null;
+        activeRelationsList.Clear();
+        listView.RefreshItems();
     }
 }

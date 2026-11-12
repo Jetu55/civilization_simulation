@@ -13,4 +13,6 @@ public class GameEvents
 
     public event Action<CameraPosition> CameraHeightChanged;
     public void InvokeCameraPositionChanged(CameraPosition camPos) => CameraHeightChanged?.Invoke(camPos);
+
+    public event Action<BuildingEntity>
 }

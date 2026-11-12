@@ -15,6 +15,7 @@ MonoBehaviour:
   prefabVariations:
   - {fileID: 210022664650945734, guid: 1eafc846eabd42e499c933f26e317ac6, type: 3}
   - {fileID: 5194232274776880889, guid: 5806a23385831ec4f848d4a97b08c6f1, type: 3}
+  icon: {fileID: 21300000, guid: d52b48fd294e56648beb5d55a75e8a84, type: 3}
   resourceName: Oak Tree
   resourceGroup: 0
   amountPerGather: 1

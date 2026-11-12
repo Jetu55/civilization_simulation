@@ -21,12 +21,14 @@ public class CenterDetailedPanel : UIPanelBase
 
         VisualElement header = new VisualElement { style = { flexDirection = FlexDirection.Row, justifyContent = Justify.SpaceBetween } };
         windowTitle = new Label("Civilization Details");
-        Button closeBtn = new Button(Hide) { text = "Close [X]" };
+        windowTitle.AddToClassList("h2");
+
+        Button closeBtn = new Button(Hide) { text = "X" };
         header.Add(windowTitle);
         header.Add(closeBtn);
         contentPanel.Add(header);
 
-        tabButtonsContainer = new VisualElement { style = { flexDirection = FlexDirection.Row } };
+        tabButtonsContainer = new VisualElement { style = { flexDirection = FlexDirection.Row, marginBottom = 12 } };
         tabContentContainer = new VisualElement { style = { flexGrow = 1 } };
 
         contentPanel.Add(tabButtonsContainer);

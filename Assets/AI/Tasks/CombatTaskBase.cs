@@ -5,9 +5,8 @@ public abstract class CombatTaskBase : ICitizenTask
 {
     public abstract string Name { get; }
 
-    public abstract int Priority { get; protected set; }
-
-    public abstract bool IsCompleted { get; protected set; }
+    public int Priority { get; protected set; }
+    public bool IsCompleted { get; protected set; }
 
     public event Action<ICitizenTask, TaskResult> OnTaskEnded;
 
@@ -39,13 +38,27 @@ public abstract class CombatTaskBase : ICitizenTask
 
     public abstract void UpdateTask(CitizenEntity executor, CitizenTaskContext context);
 
-    protected virtual void EndTask(TaskResult result)
+    protected void EndTask(TaskResult result)
     {
-        RemoveEquipment();
-        CombatantPool.Release(thisCombatant);
+        if (IsCompleted) return;
         IsCompleted = true;
+
+        if(isInitialized)
+        {
+            OnCleanUpInitializedState();
+            RemoveEquipment();
+
+            if(thisCombatant != null)
+            {
+                CombatantPool.Release(thisCombatant);
+                thisCombatant = null;
+            }
+        }
+
         OnTaskEnded?.Invoke(this, result);
     }
+
+    protected abstract void OnCleanUpInitializedState();
 
     protected virtual void FirstUpdate(CitizenEntity citizen, CitizenTaskContext context)
     {

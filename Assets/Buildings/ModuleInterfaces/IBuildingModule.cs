@@ -21,10 +21,21 @@ public interface IWorkplaceModule : IResourceUsageModule
 
 public interface IStorageModule : IBuildingModule, IResourceProvider, IResourceReciever
 {
+    public float MaxStorage { get; }
 }
 
 public interface IResourceGeneratorModule : IWorkplaceModule
 {
+    public float NeededWork { get; }
+    public float CurrentWork { get; }
+    public float ProductionScale { get; }
+    public IReadOnlyList<ResourceGroupValuePair> ResourceYields { get; }
+    public List<ResourceGroupValuePair> UsageCosts { get; }
+}
+
+public interface IResidentialBuildngModule : IBuildingModule
+{
+    public float CitizenSpawnRateBonus { get; }
 }
 
 public interface IHospitalModule : IResourceUsageModule

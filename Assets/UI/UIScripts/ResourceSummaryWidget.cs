@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-public class ResourceSummaryWidget : SummaryWidgetTemplate
+public class ResourceSummaryWidget : CivSummaryWidgetTemplate
 {
     readonly Dictionary<ResourceGroup, StatLabel> resourceLabels = new Dictionary<ResourceGroup, StatLabel>();
     protected override string MainTitle => "Resources";
@@ -14,10 +14,11 @@ public class ResourceSummaryWidget : SummaryWidgetTemplate
     {
         foreach(ResourceGroup group in Enum.GetValues(typeof(ResourceGroup)))
         {
-            StatLabel resourceLabel = new StatLabel($"{group}");
+            StatLabel resourceLabel = new StatLabel(group.ToString());
             resourceLabel.ChangeFlexDirection(FlexDirection.Column);
 
             resourceLabels[group] = resourceLabel;
+
             ViewRoot.Add(resourceLabel);
         }
     }

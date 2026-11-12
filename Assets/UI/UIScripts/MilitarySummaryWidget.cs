@@ -1,35 +1,31 @@
 using UnityEngine.UIElements;
 
-public class MilitarySummaryWidget : SummaryWidgetTemplate
+public class MilitarySummaryWidget : CivSummaryWidgetTemplate
 {
     protected override string MainTitle => "Military";
-    readonly StatLabel militaryPower;
-    readonly StatLabel civilizationsInWar;
-    readonly StatLabel currentAttackerCount;
-    readonly StatLabel currentDefenderCount;
+    readonly StatCard powerCard;
+    readonly StatCard conflictCard;
+    readonly StatCard attackersCard;
+    readonly StatCard defendersCard;
     MilitaryManager currentMilitaryManager;
     CivilizationStatManager currentStatManager;
 
     public MilitarySummaryWidget()
     {
-        GridTemplate grid = new GridTemplate(FlexDirection.Row, 2);
+        GridContainer grid = new GridContainer();
         ViewRoot.Add(grid);
 
-        militaryPower = new StatLabel("Power:");
-        militaryPower.SetTemplateToSummaryGridElement();
-        grid.Add(militaryPower);
+        powerCard = new StatCard("Power");
+        grid.Add(powerCard);
 
-        civilizationsInWar = new StatLabel("Conflicts: ");
-        civilizationsInWar.SetTemplateToSummaryGridElement();
-        grid.Add(civilizationsInWar);
+        conflictCard = new StatCard("Conflicts");
+        grid.Add(conflictCard);
 
-        currentAttackerCount = new StatLabel("Own Attackers: ");
-        currentAttackerCount.SetTemplateToSummaryGridElement();
-        grid.Add(currentAttackerCount);
+        attackersCard = new StatCard("Own Attackers");
+        grid.Add(attackersCard);
 
-        currentDefenderCount = new StatLabel("Own Defenders: ");
-        currentDefenderCount.SetTemplateToSummaryGridElement();
-        grid.Add(currentDefenderCount);
+        defendersCard = new StatCard("Own Defenders");
+        grid.Add(defendersCard);
     }
 
     public override void Bind(Civilization civ)
@@ -43,10 +39,10 @@ public class MilitarySummaryWidget : SummaryWidgetTemplate
     {
         if (currentMilitaryManager == null || currentStatManager == null) return;
 
-        militaryPower.ValueText = $"{currentStatManager.MilitaryPower:F0}";
-        civilizationsInWar.ValueText = $"{currentMilitaryManager.CivilizationsInWar.Count}";
-        currentAttackerCount.ValueText = $"{currentMilitaryManager.AttackingCombatants.Count}";
-        currentDefenderCount.ValueText = $"{currentMilitaryManager.DefendingCombatants.Count}";
+        powerCard.Value = $"{currentStatManager.MilitaryPower:F0}";
+        conflictCard.Value = $"{currentMilitaryManager.CivilizationsInWar.Count}";
+        attackersCard.Value = $"{currentMilitaryManager.AttackingCombatants.Count}";
+        defendersCard.Value = $"{currentMilitaryManager.DefendingCombatants.Count}";
     }
 
     public override void Unbind()

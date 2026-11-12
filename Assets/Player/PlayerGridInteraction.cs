@@ -4,16 +4,20 @@ using UnityEngine;
 public class PlayerGridInteraction
 {
     GridSystem gridSystem;
-    ILogger logger;
+    GridEvents gridEvents;
+    readonly ILogger logger;
     readonly IPlayerTool defaultInspectTool;
+    readonly UIEvents uiEvents;
 
     IPlayerTool currentTool;
 
-    public PlayerGridInteraction(GridSystem gridSystem, ILogger logger, IPlayerTool defaultInspectTool)
+    public PlayerGridInteraction(GridSystem gridSystem, GridEvents gridEvents, ILogger logger, IPlayerTool defaultInspectTool, UIEvents uiEvents)
     {
         this.gridSystem = gridSystem ?? throw new ArgumentNullException(nameof(gridSystem));
+        this.gridEvents = gridEvents ?? throw new ArgumentNullException(nameof(gridEvents));
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         this.defaultInspectTool = defaultInspectTool ?? throw new ArgumentNullException(nameof(defaultInspectTool));
+        this.uiEvents = uiEvents ?? throw new ArgumentNullException(nameof(uiEvents));
 
         SetTool(this.defaultInspectTool);
     }
@@ -23,6 +27,7 @@ public class PlayerGridInteraction
         currentTool?.OnExit();
         currentTool = newTool ?? defaultInspectTool;
         currentTool.OnEnter();
+        uiEvents.PlayerTool.InvokePlayerToolChanged(newTool);
     }
 
     public void ResetToDefaultTool() => SetTool(defaultInspectTool);
@@ -67,7 +72,7 @@ public class PlayerGridInteraction
             {
                 Vector2Int gridPos = new Vector2Int(x, z);
                 GridNodeData nodeData = gridSystem.GetNode(x, z);
-                context = new GridInteractionContext(gridPos, hit.point, nodeData, gridSystem);
+                context = new GridInteractionContext(gridPos, hit.point, nodeData, gridSystem, gridEvents);
                 return true;
             }
         }

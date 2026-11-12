@@ -1,46 +1,49 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-public class CitizenSummaryWidget : SummaryWidgetTemplate
+public class CitizenSummaryWidget : CivSummaryWidgetTemplate
 {
     protected override string MainTitle => "Citizens";
 
     CivilizationStatManager currentStatManager;
 
-    readonly StatLabel citizenCount;
-    readonly StatLabel averageHappiness;
-    readonly StatLabel averageStrength;
-    readonly StatLabel totalStrength;
-    readonly StatLabel averageAgility;
-    readonly StatLabel totalAgility;
-    readonly StatLabel averageIntelligence;
-    readonly StatLabel totalIntelligence;
+    readonly StatCard citizenCount;
+    readonly StatCard averageHappiness;
+    readonly StatCard averageStrength;
+    readonly StatCard totalStrength;
+    readonly StatCard averageAgility;
+    readonly StatCard totalAgility;
+    readonly StatCard averageIntelligence;
+    readonly StatCard totalIntelligence;
 
     public CitizenSummaryWidget()
     {
-        citizenCount = new StatLabel("Citizen Count: ");
-        ViewRoot.Add(citizenCount);
+        GridContainer grid = new GridContainer();
+        ViewRoot.Add(grid);
 
-        averageHappiness = new StatLabel("Average Happiness: ");
-        ViewRoot.Add(averageHappiness);
+        citizenCount = new StatCard("Citizen Count");
+        grid.Add(citizenCount);
 
-        averageStrength = new StatLabel("Average Strength: ");
-        ViewRoot.Add(averageStrength);
+        averageHappiness = new StatCard("Average Happiness");
+        grid.Add(averageHappiness);
 
-        totalStrength = new StatLabel("Total Strength: ");
-        ViewRoot.Add(totalStrength);
+        averageStrength = new StatCard("Average Strength");
+        grid.Add(averageStrength);
 
-        averageAgility = new StatLabel("Average Agility: ");
-        ViewRoot.Add(averageAgility);
+        totalStrength = new StatCard("Total Strength");
+        grid.Add(totalStrength);
 
-        totalAgility = new StatLabel("Total Agility: ");
-        ViewRoot.Add(totalAgility);
+        averageAgility = new StatCard("Average Agility");
+        grid.Add(averageAgility);
 
-        averageIntelligence = new StatLabel("Average Intelligence: ");
-        ViewRoot.Add(averageIntelligence);
+        totalAgility = new StatCard("Total Agility: ");
+        grid.Add(totalAgility);
 
-        totalIntelligence = new StatLabel("Total Intelligence: ");
-        ViewRoot.Add(totalIntelligence);
+        averageIntelligence = new StatCard("Average Intelligence");
+        grid.Add(averageIntelligence);
+
+        totalIntelligence = new StatCard("Total Intelligence");
+        grid.Add(totalIntelligence);
     }
 
     public override void Bind(Civilization civ)
@@ -53,17 +56,17 @@ public class CitizenSummaryWidget : SummaryWidgetTemplate
     {
         if (currentStatManager == null) return;
 
-        citizenCount.ValueText = $"{currentStatManager.CitizenCount}";
-        averageHappiness.ValueText = $"{currentStatManager.Happiness.Value:F0}";
+        citizenCount.Value = $"{currentStatManager.CitizenCount}";
+        averageHappiness.Value = $"{currentStatManager.Happiness.Value:F0}";
 
-        averageStrength.ValueText = $"{currentStatManager.AverageStrength:F1}";
-        totalStrength.ValueText = $"{currentStatManager.TotalStrength}";
+        averageStrength.Value = $"{currentStatManager.AverageStrength:F1}";
+        totalStrength.Value = $"{currentStatManager.TotalStrength}";
 
-        averageAgility.ValueText = $"{currentStatManager.AverageAgility:F1}";
-        totalAgility.ValueText = $"{currentStatManager.TotalAgility}";
+        averageAgility.Value = $"{currentStatManager.AverageAgility:F1}";
+        totalAgility.Value = $"{currentStatManager.TotalAgility}";
 
-        averageIntelligence.ValueText = $"{currentStatManager.AverageIntelligence:F1}";
-        totalIntelligence.ValueText = $"{currentStatManager.TotalIntelligence}";
+        averageIntelligence.Value = $"{currentStatManager.AverageIntelligence:F1}";
+        totalIntelligence.Value = $"{currentStatManager.TotalIntelligence}";
     }
 
     public override void Unbind()

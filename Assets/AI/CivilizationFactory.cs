@@ -23,6 +23,8 @@ public class CivilizationFactory
 
     private const int MAX_RESOURCE_SEARCH_ITERATIONS = 2;
 
+    delegate bool PlacementMethod(BuildingManager buildingManager, out Vector2Int pos);
+
     public CivilizationFactory(Dictionary<byte, Civilization> civDict, List<BuildingDataSO> defaultBuildingsList,
         GlobalCivilizationEvents globalEvents, SpatialEntityRegistry entityRegistry,
         TerritoryVisualizer territoryVisualizer, GridSystem gridSystem, GridEvents gridEvents,
@@ -45,12 +47,34 @@ public class CivilizationFactory
         this.taskQueries = new TaskQueries();
     }
 
-    public bool TryCreateCivilization(byte id, CitizenRaceSO citizenRaceSO, float initialPopulation, bool startWithMaxResources)
+    public bool TryCreateCivilization(byte id, CitizenRaceSO citizenRaceSO, float initialPopulation, bool startWithMaxResources, out Civilization civ)
+    {
+        if(!TryCreateCivilization(id, citizenRaceSO, initialPopulation, startWithMaxResources, RandomizedPosition, out civ))
+        {
+            civ = null;
+            return false;
+        }
+
+        return true;
+    }
+
+    public bool TryCreateCivilization(byte id, CitizenRaceSO citizenRaceSO, float initialPopulation, bool startWithMaxResources, Vector2Int pos, out Civilization civ)
+    {
+        if (!TryCreateCivilization(id, citizenRaceSO, initialPopulation, startWithMaxResources, (BuildingManager buildingManager, out Vector2Int position) => FixPosition(pos, buildingManager, out position), out civ))
+        {
+            civ = null;
+            return false;
+        }
+
+        return true;
+    }
+
+    bool TryCreateCivilization(byte id, CitizenRaceSO citizenRaceSO, float initialPopulation, bool startWithMaxResources, PlacementMethod placementMethod, out Civilization civ)
     {
         if (citizenRaceSO == null) throw new ArgumentNullException(nameof(citizenRaceSO));
 
         ConstructionOrchestrator constructionOrchestrator = new ConstructionOrchestrator();
-        CivilizationData data = new CivilizationData(Color.red, id, citizenRaceSO);
+        CivilizationData data = new CivilizationData(ColorGenerator.GetColor(), id, citizenRaceSO);
         LocalCivilizationEvents localEvents = new LocalCivilizationEvents();
 
         CitizenResearchBonusProvider citizenResearchBonuses = new CitizenResearchBonusProvider(localEvents);
@@ -68,31 +92,39 @@ public class CivilizationFactory
 
         BuildingContext _buildingContext = new BuildingContext(localEvents, resourceManager, civCombinedBonus);
         BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, localEvents);
-        BuildingManager buildingManager = new BuildingManager(buildingRegistry, territoryVisualizer, id, gridSystem, Color.green, localEvents, taskManager, _buildingContext, citizenRaceSO.BuildingVisuals);
+        BuildingManager buildingManager = new BuildingManager(buildingRegistry, territoryVisualizer, id, gridSystem, data.CivColor, localEvents, taskManager, _buildingContext, citizenRaceSO.BuildingVisuals);
 
-        //TEST CIV SPAWN
-        Vector2Int startPos = Vector2Int.zero;
-        bool success = false;
-        for (int i = 0; i < 10; i++)
+        if(!placementMethod.Invoke(buildingManager, out Vector2Int startPos))
         {
-            int x = Random.Range(50, 200);
-            int y = Random.Range(50, 200);
-            startPos = new Vector2Int(x, y);
-
-            if (buildingManager.ForcePlaceBuilding(BuildingType.MainBuilding, startPos))
-            {
-                success = true;
-                break;
-            }
-        }
-
-        if (!success)
-        {
-            Debug.LogError("Couldnt place MainBuilding in multiple tries. Civ was not created");
+            Debug.LogWarning("[CivilizationFactory] Could not place main building, civilization creation was aborted");
+            civ = null;
             return false;
         }
 
-        //TEST CIV SPAWN END
+        ////TEST CIV SPAWN
+        //Vector2Int startPos = Vector2Int.zero;
+        //bool success = false;
+        //for (int i = 0; i < 10; i++)
+        //{
+        //    int x = Random.Range(50, 950);
+        //    int y = Random.Range(50, 950);
+        //    startPos = new Vector2Int(x, y);
+
+        //    if (buildingManager.ForcePlaceBuilding(BuildingType.MainBuilding, startPos))
+        //    {
+        //        success = true;
+        //        break;
+        //    }
+        //}
+
+        //if (!success)
+        //{
+        //    Debug.LogError("Couldnt place MainBuilding in multiple tries. Civ was not created");
+        //    civ = null;
+        //    return false;
+        //}
+
+        ////TEST CIV SPAWN END
 
         CivilizationHistory civHistory = new CivilizationHistory();
         RelationManager relationManager = new RelationManager(CivIds, data, globalEvents, localEvents, civilizationIdentifier);
@@ -159,7 +191,7 @@ public class CivilizationFactory
             citizenSpawner.AddCitizen();
         }
 
-        Civilization createdCiv = new Civilization(
+        civ = new Civilization(
             data,
             citizenManager,
             buildingManager,
@@ -174,11 +206,48 @@ public class CivilizationFactory
             civBuildingBonusProvider,
             globalEvents,
             routineActions,
-            militaryManager);
+            militaryManager,
+            localEvents
+            );
 
-        civDict[id] = createdCiv;
+        civDict[id] = civ;
 
         globalEvents.InvokeCivilizationCreated(id);
         return true;
+    }
+
+    bool RandomizedPosition(BuildingManager buildingManager, out Vector2Int pos)
+    {
+        //TEST CIV SPAWN
+        pos = Vector2Int.zero;
+        bool success = false;
+        for (int i = 0; i < 10; i++)
+        {
+            int x = Random.Range(50, 950);
+            int y = Random.Range(50, 950);
+            pos = new Vector2Int(x, y);
+
+            if (buildingManager.ForcePlaceBuilding(BuildingType.MainBuilding, pos))
+            {
+                success = true;
+                break;
+            }
+        }
+
+
+        return success;
+
+        //TEST CIV SPAWN END
+    }
+
+    bool FixPosition(Vector2Int inPos, BuildingManager buildingManager, out Vector2Int pos)
+    {
+        pos = inPos;
+        if (buildingManager.ForcePlaceBuilding(BuildingType.MainBuilding, pos))
+        {
+            return true;
+        }
+
+        return false;
     }
 }

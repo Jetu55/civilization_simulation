@@ -1,29 +1,32 @@
 using UnityEngine.UIElements;
 
-public class BuildingSummaryWidget : SummaryWidgetTemplate
+public class BuildingSummaryWidget : CivSummaryWidgetTemplate
 {
     protected override string MainTitle => "Buildings";
 
-    readonly StatLabel numberOfBuildings;
-    readonly StatLabel buildingsUnderConstruction;
-    readonly StatLabel numberOfTerritoryExpanders;
-    readonly StatLabel averageBuildingHpPercent;
+    readonly StatCard numberOfBuildings;
+    readonly StatCard buildingsUnderConstruction;
+    readonly StatCard numberOfTerritoryExpanders;
+    readonly StatCard averageBuildingHpPercent;
 
     BuildingManagerQueries currentQueries;
 
     public BuildingSummaryWidget()
     {
-        numberOfBuildings = new StatLabel("Number of buildings: ");
-        ViewRoot.Add(numberOfBuildings);
+        GridContainer grid = new GridContainer();
+        ViewRoot.Add(grid);
 
-        buildingsUnderConstruction = new StatLabel("Buildings under construction: ");
-        ViewRoot.Add(buildingsUnderConstruction);
+        numberOfBuildings = new StatCard("Count");
+        grid.Add(numberOfBuildings);
 
-        numberOfTerritoryExpanders = new StatLabel("Number of territory expanders: ");
-        ViewRoot.Add(numberOfTerritoryExpanders);
+        buildingsUnderConstruction = new StatCard("Constructing");
+        grid.Add(buildingsUnderConstruction);
 
-        averageBuildingHpPercent = new StatLabel("Average Building HP Percent: ");
-        ViewRoot.Add(averageBuildingHpPercent);
+        numberOfTerritoryExpanders = new StatCard("Expanders");
+        grid.Add(numberOfTerritoryExpanders);
+
+        averageBuildingHpPercent = new StatCard("Average HP");
+        grid.Add(averageBuildingHpPercent);
     }
 
     public override void Bind(Civilization civ)
@@ -36,10 +39,10 @@ public class BuildingSummaryWidget : SummaryWidgetTemplate
     {
         if (currentQueries == null) return;
 
-        numberOfBuildings.ValueText = $"{currentQueries.BuildingCount}";
-        buildingsUnderConstruction.ValueText = $"{currentQueries.ActiveConstructionCount}";
-        numberOfTerritoryExpanders.ValueText = $"{currentQueries.BuiltTerritoryExpanderCount()}";
-        averageBuildingHpPercent.ValueText = $"{currentQueries.AverageBuildingHealthPercent():F0}%";
+        numberOfBuildings.Value = $"{currentQueries.BuildingCount}";
+        buildingsUnderConstruction.Value = $"{currentQueries.ActiveConstructionCount}";
+        numberOfTerritoryExpanders.Value = $"{currentQueries.BuiltTerritoryExpanderCount()}";
+        averageBuildingHpPercent.Value = $"{currentQueries.AverageBuildingHealthPercent():F0}%";
     }
 
     public override void Unbind()

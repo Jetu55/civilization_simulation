@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using static UnityEngine.EventSystems.EventTrigger;
 
 public class GridSystem : IDisposable
 {
@@ -8,7 +9,6 @@ public class GridSystem : IDisposable
     private GridNodeData[] grids; //references to the GridNodes
     private Dictionary<int, IGridEntity> entities = new Dictionary<int, IGridEntity>();
 
-    public float GridSize {  get; private set; }
     public int Width { get; private set; } //width of the GridSystem
     public int Height { get; private set; } //height of the GridSystem
 
@@ -18,7 +18,7 @@ public class GridSystem : IDisposable
 
     const int TERRITORY_EXPANDER_EXTRA_RANGE = 10;
 
-    public GridSystem(int width, int height, GridEvents gridEvent, float gridSize, ILogger logger, List<BiomeDataSO> biomeList)
+    public GridSystem(int width, int height, GridEvents gridEvent,  ILogger logger, List<BiomeDataSO> biomeList)
     {
         if (width <= 0) throw new ArgumentException("Width must be greater than 0 " + nameof(width));
         if (height <= 0) throw new ArgumentException("Height must be greater than 0 " + nameof(height));
@@ -28,7 +28,6 @@ public class GridSystem : IDisposable
 
         Width = width;
         Height = height;
-        GridSize = gridSize;
         this.gridEvent = gridEvent;
         this.logger = logger;
         this.biomeList = biomeList;
@@ -36,12 +35,12 @@ public class GridSystem : IDisposable
         grids = new GridNodeData[width * height];
         FillGrid();
 
-        gridEvent.OnRemoveEntity += RemoveEntity;
+        gridEvent.OnRemoveEntity += RemovePlacedEntity;
     }
 
     public void Dispose()
     {
-        gridEvent.OnRemoveEntity -= RemoveEntity;
+        gridEvent.OnRemoveEntity -= RemovePlacedEntity;
     }
 
     public bool TryGetEntity(int x, int z, out IGridEntity entity)
@@ -68,60 +67,77 @@ public class GridSystem : IDisposable
         grids[x + z * Width].BiomeIndex = biomeIndex;
     }
 
-    public void AddEntity(int x, int z, IGridEntity entity)
+    public bool TryAllocateEntity(IGridEntity entity, out int ID)
     {
-        //Debug.Log($"AddEntity called: {entity}");
-        if (!idProvider.TryGetID(out int ID))
+        if (!idProvider.TryGetID(out ID))
         {
             Debug.LogWarning("GridSystem entites reached the limit");
-            return;
+            return false;
         }
         entities[ID] = entity;
-
-        EntityAction(entity, x, z, (currentX, currentZ) => AddEntityToGrid(currentX, currentZ, entity, ID));
-
-        if (entity is ILockGrid gridLocker)
-        {
-            LockEntityAction(gridLocker, entity, x, z, AddEntityLock);
-        }
-
-        if (entity is ITerritory territory)
-        {
-            ApplyTerritory(territory, entity.Width, entity.Height, x, z, AddTerritory);
-        }
-
-        gridEvent.InvokeEntityAdded(entity);
+        return true;
     }
 
-    public void RemoveEntity(IGridEntity entity)
+    public void AddEntity_(int x, int z, IGridEntity entity, int ID)
     {
-        RemoveEntity(entity.Position.x, entity.Position.y);
+        EntityAction(entity, x, z, (currentX, currentZ) => AddEntityToGrid(currentX, currentZ, entity, ID));
     }
 
-    public void RemoveEntity(int x, int z)
+    public bool CheckEntityAvailability(int x, int z)
     {
         int index = x + z * Width;
         int id = grids[index].GridEntityID;
 
-        if (id == -1 || !entities.ContainsKey(id)) return;
+        if (id == -1 || !entities.ContainsKey(id)) return false;
+        return true;
+    }
 
-        IGridEntity entityToRemove = entities[id];
+    public void RemoveEntity_(int x, int z, IGridEntity entityToRemove)
+    {
+        int index = x + z * Width;
+        int id = grids[index].GridEntityID;
 
         EntityAction(entityToRemove, x, z, RemoveEntityFromGrid);
 
-        if(entityToRemove is ILockGrid gridlocker)
+        if (id != -1)
         {
-            LockEntityAction(gridlocker, entityToRemove, x, z, RemoveEntityLock);
+            idProvider.RemoveID(id);
+            entities.Remove(id);
         }
+    }
 
-        if (entityToRemove is ITerritory territory)
-        {
-            ApplyTerritory(territory, entityToRemove.Width, entityToRemove.Height, x, z, RemoveTerritory);
-        }
+    public void AddLock(int x, int z, ILockGrid gridLocker, IGridEntity entity)
+    {
+        LockEntityAction(gridLocker, entity, x, z, AddEntityLock);
+    }
 
-        idProvider.RemoveID(id);
-        entities[id] = null;
-        gridEvent.InvokeEntityRemoved(entityToRemove);
+    public void RemoveLock(int x, int z, ILockGrid gridLocker, IGridEntity entityToRemove)
+    {
+        LockEntityAction(gridLocker, entityToRemove, x, z, RemoveEntityLock);
+    }
+
+    public void AddTerritory(int x, int z, ITerritory territory, IGridEntity entity)
+    {
+        ApplyTerritory(territory, entity.Width, entity.Height, x, z, AddTerritory);
+    }
+
+    public void RemoveTerritory(int x, int z, ITerritory territory, IGridEntity entityToRemove)
+    {
+        ApplyTerritory(territory, entityToRemove.Width, entityToRemove.Height, x, z, RemoveTerritory);
+    }
+
+    public void InvokeEntityAdded(IGridEntity entity) => gridEvent.InvokeEntityAdded(entity);
+
+    public void InvokeEntityRemoved(IGridEntity entity) => gridEvent.InvokeEntityRemoved(entity);
+
+    public void PlaceEntity(int x, int z, IGridEntity entity)
+    {
+        entity.PlaceEntityToGridSystem(x, z, this);
+    }
+
+    public void RemovePlacedEntity(IGridEntity entity)
+    {
+        entity.RemoveEntityFromGridSystem(entity.Position.x, entity.Position.y, this);
     }
 
     private void LockEntityAction(ILockGrid gridLocker, IGridEntity entity, int posX, int posZ, Action<int> action)
@@ -289,59 +305,19 @@ public class GridSystem : IDisposable
 
     public GridNodeData GetNode(Vector2Int pos) => GetNode(pos.x, pos.y);
 
-    //UI Test
-    public bool TryGetUI(int x, int z, out IUIDisplayCollection ui)
-    {
-        GridNodeData node = GetNode(x, z);
-        if(node.GridEntityID != -1)
-        {
-            if (entities.TryGetValue(node.GridEntityID, out IGridEntity entity))
-            {
-                ui = entity;
-                return true;
-            }
-        }
-        ui = null;
-        return false;
-    }
-
     public bool IsGridWalkable(int x, int z) => grids[x + z * Width].IsWalkable;
 
     public bool IsGridWalkable(Vector2Int pos) => IsGridWalkable(pos.x, pos.y);
 
     public bool IsGridWalkable(Vector3 worldPos)
     {
-        int x = Mathf.FloorToInt(worldPos.x / GridSize);
-        int z = Mathf.FloorToInt(worldPos.z / GridSize);
+        int x = Mathf.FloorToInt(worldPos.x);
+        int z = Mathf.FloorToInt(worldPos.z);
         if (x >= 0 && x < Width && z >= 0 && z < Height)
         {
             return IsGridWalkable(x, z);
         }
         return false;
-    }
-
-    //Ez kell mert jelenlegi logika alapján blueprint entity nem kerül bele a a Grids-be, csak lockolja azt
-    public void AddBlueprint(int x, int z, BlueprintEntity blueprint)
-    {
-        if (blueprint is ILockGrid gridLocker)
-        {
-            LockEntityAction(gridLocker, blueprint, x, z, AddEntityLock);
-        }
-
-        gridEvent.InvokeEntityAdded(blueprint);
-    }
-
-    //Ez kell mert jelenlegi logika alapján blueprint entity nem kerül bele a a Grids-be, csak lockolja azt
-    public void RemoveBlueprint(BlueprintEntity blueprint)
-    {
-        if (blueprint is ILockGrid gridLocker)
-        {
-            int x = blueprint.Position.x;
-            int z = blueprint.Position.y;
-            LockEntityAction(gridLocker, blueprint, blueprint.Position.x, blueprint.Position.y, RemoveEntityLock);
-        }
-
-        gridEvent.InvokeEntityRemoved(blueprint);
     }
 
     public void ForceRemoveEntitiesInArea(int x, int z, int width, int height)
@@ -358,7 +334,7 @@ public class GridSystem : IDisposable
                     int entityID = grids[index].GridEntityID;
                     if (entityID != -1 && entities.TryGetValue(entityID, out IGridEntity entity))
                     {
-                        RemoveEntity(entity);
+                        RemovePlacedEntity(entity);
                     }
                 }
             }

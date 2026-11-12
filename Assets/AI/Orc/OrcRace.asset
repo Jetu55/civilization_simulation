@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: OrcRace
   m_EditorClassIdentifier: 
   raceName: Orc
+  icon: {fileID: -4175232065902793345, guid: 962b51b1c7abbdd4a933199438f85dc1, type: 3}
   baseNeedsSO: {fileID: 11400000, guid: 94e07cf78326dce4998d6d292039520e, type: 2}
   attributeBonusesSO: {fileID: 11400000, guid: 11c697c5c1852eb4ab865bf01d4762a1, type: 2}
   biomeHappiness:
@@ -22,8 +23,7 @@ MonoBehaviour:
     biomeHappiness: -5
   prefabVariations:
   - {fileID: 3277927224012181479, guid: 92e776adfbee3d642aa4693d41d11039, type: 3}
-  buildingsVisualTheme: {fileID: 11400000, guid: 9aebe619db17b3e4787873302f8e6709,
-    type: 2}
+  buildingsVisualTheme: {fileID: 11400000, guid: 9aebe619db17b3e4787873302f8e6709, type: 2}
   stats:
     maxHP: 120
     moveSpeed: 10

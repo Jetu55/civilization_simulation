@@ -1,16 +1,17 @@
 using System;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 public class PlayerActions : MonoBehaviour
 {
     PlayerGridInteraction playerInteraction;
     CameraMover camMover;
-    UIInputBlocker inputBlocker;
+    [Inject] UIInputBlocker inputBlocker;
 
     void Update()
     {
         bool overUI = inputBlocker != null && inputBlocker.IsPointerOverUI();
+
+        float wheelInput = 0;
 
         if (!overUI)
         {
@@ -24,6 +25,8 @@ public class PlayerActions : MonoBehaviour
             {
                 playerInteraction.HandleRightClick();
             }
+
+            wheelInput = Input.mouseScrollDelta.y;
         }
 
         if (Input.GetKey(KeyCode.W)) camMover.Forward();
@@ -31,16 +34,14 @@ public class PlayerActions : MonoBehaviour
         if (Input.GetKey(KeyCode.A)) camMover.Left();
         if (Input.GetKey(KeyCode.D)) camMover.Right();
 
-        float wheelInput = Input.mouseScrollDelta.y;
         float unscaledDeltaTime = Time.unscaledDeltaTime;
         camMover.Zoom(wheelInput, unscaledDeltaTime);
         camMover.Move(unscaledDeltaTime);
     }
 
-    public void Init(PlayerGridInteraction playerInteraction, CameraMover camMover, UIInputBlocker inputBlocker)
+    public void Init(PlayerGridInteraction playerInteraction, CameraMover camMover)
     {
         this.playerInteraction = playerInteraction ?? throw new ArgumentNullException(nameof(playerInteraction));
         this.camMover = camMover ?? throw new ArgumentNullException(nameof(camMover));
-        this.inputBlocker = inputBlocker ?? throw new ArgumentNullException(nameof(inputBlocker));
     }
 }

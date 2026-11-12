@@ -77,7 +77,7 @@ public class BuildingManager : IDisposable
 
         //Blueprint létrehozása és elhelyezése a térképen
         BlueprintEntity blueprintEntity = new BlueprintEntity(buildingData, buildingVisualThemeSO.GetPrefab(buildingData), startPos, localEvents.InvokeBlueprintCreated);
-        gridSystem.AddBlueprint(startPos.x, startPos.y, blueprintEntity);
+        gridSystem.PlaceEntity(startPos.x, startPos.y, blueprintEntity);
 
         //A blokkoló resourcok megkeresése
         List<ResourceEntity> blockingResources = gridSystem.GetResourcesInArea(startPos.x, startPos.y, buildingData.Width, buildingData.Height);
@@ -155,7 +155,7 @@ public class BuildingManager : IDisposable
             {
                 Debug.LogError("Ez nem error, csak jelzés, hogy volt olyan épület aminek Failed lett a ConstructionQueue-ja");
                 UpdateBuildingLimits(blueprint.BuildingData, 0, 0, -1);
-                gridSystem.RemoveBlueprint(blueprint);
+                gridSystem.RemovePlacedEntity(blueprint);
             }
             activeConstructions.Remove(task);
             localEvents.InvokeBlueprintDestroyed(blueprint);
@@ -200,7 +200,7 @@ public class BuildingManager : IDisposable
         BuildingEntity newBuilding = new BuildingEntity(buildingData, buildingVisualThemeSO.GetPrefab(buildingData), startPos, civID, buildingContext);
         buildings.Add(newBuilding);
 
-        gridSystem.AddEntity(startPos.x, startPos.y, newBuilding);
+        gridSystem.PlaceEntity(startPos.x, startPos.y, newBuilding);
         territoryVisualizer.UpdateTerritory(civID, startPos, buildingData.TerritoryRadius, civColor, newBuilding.Width, newBuilding.Height);
 
         UpdateBuildingLimits(buildingData, 0, 1, -1);
@@ -213,18 +213,28 @@ public class BuildingManager : IDisposable
         localEvents.BuildingDestroyed -= BuildingDestroyed;
         localEvents.BlueprintCreated -= OnBlueprintCompleted;
         localEvents.Research.NumberOfMaxBuildingsChanged -= BuildingLimitChanged;
+        foreach(BuildingEntity building in buildings)
+        {
+            gridSystem.RemovePlacedEntity(building);
+        }
+        buildings.Clear();
+
+        foreach(BlueprintEntity blueprint in activeConstructions.Values)
+        {
+            gridSystem.RemovePlacedEntity(blueprint);
+        }
     }
 
     private void BuildingDestroyed(BuildingEntity destroyedBuilding)
     {
         buildings.Remove(destroyedBuilding);
-        gridSystem.RemoveEntity(destroyedBuilding);
+        gridSystem.RemovePlacedEntity(destroyedBuilding);
         UpdateBuildingLimits(destroyedBuilding.BuildingData, 0, -1, 0);
     }
 
     private void OnBlueprintCompleted(BlueprintEntity blueprintEntity)
     {
-        gridSystem.RemoveBlueprint(blueprintEntity);
+        gridSystem.RemovePlacedEntity(blueprintEntity);
         FinalizeBuilding(blueprintEntity.BuildingData, blueprintEntity.Position);
     }
 

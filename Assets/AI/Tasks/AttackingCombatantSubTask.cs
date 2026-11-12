@@ -5,10 +5,6 @@ public class AttackingCombatantSubTask : CombatTaskBase
 {
     public override string Name => "AttackingCombatantSubTask";
 
-    public override int Priority { get; protected set; }
-
-    public override bool IsCompleted { get; protected set; }
-
     IAttackable primaryTarget;
 
     public AttackingCombatantSubTask(int priority, IAttackable primaryTarget) : base(priority)
@@ -47,9 +43,8 @@ public class AttackingCombatantSubTask : CombatTaskBase
         context.MilitaryManager.AddCitizenAsAttackingCombatant(executor, thisCombatant);
     }
 
-    protected override void EndTask(TaskResult result)
+    protected override void OnCleanUpInitializedState()
     {
         militaryManager.RemoveCitizenFromAttackingCombatants(citizen);
-        base.EndTask(result);
     }
 }

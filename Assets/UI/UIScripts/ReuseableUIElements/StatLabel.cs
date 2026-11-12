@@ -28,21 +28,16 @@ public class StatLabel : VisualElement
     public StatLabel(string summaryText = "", string valueText = "")
     {
         style.flexDirection = FlexDirection.Column;
-        AddToClassList("statLabel");
+        AddToClassList("stat-label");
 
         SummaryLabel = new Label(summaryText);
-        SummaryLabel.AddToClassList("statLabelSummary");
+        SummaryLabel.AddToClassList("stat-label-summary");
         Add(SummaryLabel);
 
         ValueLabel = new Label(valueText);
-        ValueLabel.AddToClassList("statLabelValue");
+        ValueLabel.AddToClassList("stat-label-value");
         Add(ValueLabel);
     }
 
     public void ChangeFlexDirection(FlexDirection direction) => style.flexDirection = direction;
-    public void ChangeBackgroundColor(Color color) => style.backgroundColor = color;
-
-    public void SetTemplateToSummaryGridElement()
-    {
-    }
 }

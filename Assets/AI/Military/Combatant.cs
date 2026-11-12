@@ -64,20 +64,26 @@ public class Combatant
     public void ResetForReuse()
     {
         Entity = null;
+        Target = null;
+        TempTarget = null;
+        CombatantEnded = null;
+        EngagedCombatants.Clear();
     }
 
     public void ClearRuntimeState()
     {
         CombatantEnded?.Invoke(this);
-        //for(int i = EngagedCombatants.Count -1; i >= 0; i--)
-        //{
-        //    OnCombatantEnded(EngagedCombatants[i]);
-        //}
-        foreach (Combatant c in EngagedCombatants)
+        CombatantEnded = null;
+
+        for (int i = EngagedCombatants.Count - 1; i >= 0; i--)
         {
-            OnCombatantEnded(c);
+            EngagedCombatants[i].CombatantEnded -= OnCombatantEnded;
         }
         EngagedCombatants.Clear();
+
+        Entity = null;
+        Target = null;
+        TempTarget = null;
     }
 
     public void AddEngagedCombatant(Combatant combatant)
@@ -86,11 +92,15 @@ public class Combatant
         EngagedCombatants.Add(combatant);
     }
 
-    //TODO ez szerintem rossz. itt Entity == combatant.TempTarget és combatant.Target kéne szerintem
-    void OnCombatantEnded(Combatant combatant)
+    void OnCombatantEnded(Combatant endedCombatant)
     {
-        combatant.CombatantEnded -= OnCombatantEnded;
-        if (combatant.Entity == TempTarget) TempTarget = null;
-        //EngagedCombatants.Remove(combatant);
+        endedCombatant.CombatantEnded -= OnCombatantEnded;
+        EngagedCombatants.Remove(endedCombatant);
+
+        if (endedCombatant.Entity != null)
+        {
+            if (TempTarget == endedCombatant.Entity) TempTarget = null;
+            if (Target == endedCombatant.Entity) Target = null;
+        }
     }
 }

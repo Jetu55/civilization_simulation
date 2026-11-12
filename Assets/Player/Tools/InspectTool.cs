@@ -2,13 +2,14 @@ using UnityEngine;
 
 public class InspectTool : IPlayerTool
 {
-    readonly RightInspectPanel inspectPanel;
+    public string ToolName => "InspectTool";
+    readonly UIEvents uiEvents;
     readonly ICivilizationIdentifier civilizationIdentifier;
     readonly Transform highlight;
 
-    public InspectTool(RightInspectPanel inspectPanel, ICivilizationIdentifier civilizationIdentifier, Transform highlight)
+    public InspectTool(UIEvents uiEvents, ICivilizationIdentifier civilizationIdentifier, Transform highlight)
     {
-        this.inspectPanel = inspectPanel;
+        this.uiEvents = uiEvents;
         this.civilizationIdentifier = civilizationIdentifier;
         this.highlight = highlight;
     }
@@ -23,21 +24,21 @@ public class InspectTool : IPlayerTool
 
     public void OnUse(in GridInteractionContext context)
     {
-        //if (context.GridSystem.TryGetEntity(context.GridPosition.x, context.GridPosition.y, out IGridEntity entity))
-        //{
-        //    selectionUI.ShowEntity(entity);
-        //    return;
-        //}
+        if (context.GridSystem.TryGetEntity(context.GridPosition.x, context.GridPosition.y, out IGridEntity entity))
+        {
+            uiEvents.InspectTool.InvokeEntitySelected(entity);
+            return;
+        }
 
         if (context.NodeData.OwnerID != 0)
         {
             Civilization civ = civilizationIdentifier.GetCivilization(context.NodeData.OwnerID);
             if (civ != null)
             {
-                inspectPanel.ShowCivilization(civ);
+                uiEvents.InspectTool.InvokeCivilizationSelected(civ);
             }
         }
     }
 
-    public void OnCancel() => inspectPanel.Hide();
+    public void OnCancel() => uiEvents.InspectTool.InvokeToolCancelled();
 }

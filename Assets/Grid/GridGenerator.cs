@@ -30,7 +30,7 @@ public static class GridGenerator
                 gridSystem.InitialSetBiome(x, z, (byte)map[x + z * width]);
                 if (entities[x + z * width] != null)
                 {
-                    gridSystem.AddEntity(x, z, entities[x + z * width]);
+                    gridSystem.PlaceEntity(x, z, entities[x + z * width]);
                 }
             }
         }

@@ -143,6 +143,11 @@ public class BuildingManagerQueries
 
     public float AverageBuildingHealthPercent()
     {
+        if (buildings.Count == 0)
+        {
+            return 0f;
+        }
+
         float totalPercent = 0;
 
         foreach(BuildingEntity building in buildings)
