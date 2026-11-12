@@ -5,11 +5,12 @@ using Random = UnityEngine.Random;
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class ChunkVisualizer : MonoBehaviour
 {
+    Mesh mesh;
+    Color[] colors;
     GridSystem gridSystem;
     GridEvents gridEvents;
     int chunkWidth;
     int chunkHeight;
-    float gridSize;
 
     int chunkStartPositionX;
     int chunkStartPositionZ;
@@ -18,10 +19,10 @@ public class ChunkVisualizer : MonoBehaviour
 
     void OnDestroy()
     {
-
+        gridEvents.OnGridChanged -= OnGridNodeDataChanged;
     }
 
-    public void Init(GridSystem gridSystem, GridEvents gridEvents, int chunkWidth, int chunkHeight, float gridSize, int chunkStartPositionX, int chunkStartPositionZ, float[] heightMap)
+    public void Init(GridSystem gridSystem, GridEvents gridEvents, int chunkWidth, int chunkHeight, int chunkStartPositionX, int chunkStartPositionZ, float[] heightMap)
     {
         if (gridSystem == null) throw new ArgumentNullException(nameof(gridSystem));
         if (gridEvents == null) throw new ArgumentNullException(nameof(gridEvents));
@@ -29,18 +30,18 @@ public class ChunkVisualizer : MonoBehaviour
         this.gridEvents = gridEvents;
         this.chunkWidth = chunkWidth;
         this.chunkHeight = chunkHeight;
-        this.gridSize = gridSize;
         this.chunkStartPositionX = chunkStartPositionX;
         this.chunkStartPositionZ = chunkStartPositionZ;
 
-        Mesh mesh = new Mesh();
+        mesh = new Mesh();
         GetComponent<MeshFilter>().mesh = mesh;
 
         Vector3[] vertices = new Vector3[(chunkWidth + 1) * (chunkHeight + 1)];
-        Color[] colors = new Color[(chunkWidth + 1) * (chunkHeight + 1)];
+        colors = new Color[(chunkWidth + 1) * (chunkHeight + 1)];
         int[] triangles = new int[chunkWidth * chunkHeight * 6];
 
         GenerateMesh(vertices, colors, triangles, mesh, heightMap);
+        gridEvents.OnGridChanged += OnGridNodeDataChanged;
     }
 
     private void GenerateMesh(Vector3[] vertices, Color[] colors, int[] triangles, Mesh mesh, float[] heightMap = null)
@@ -53,8 +54,8 @@ public class ChunkVisualizer : MonoBehaviour
                 int globalX = chunkStartPositionX + x;
                 int globalZ = chunkStartPositionZ + z;
                 float randomY = Random.Range(-0.06f, 0.04f);
-                if (heightMap != null) vertices[z * (chunkWidth + 1) + x] = new Vector3(x * gridSize, heightMap[globalX + (gridSystem.Width + 1) * globalZ], z * gridSize);
-                else vertices[z * (chunkWidth + 1) + x] = new Vector3(x * gridSize, randomY, z * gridSize);
+                if (heightMap != null) vertices[z * (chunkWidth + 1) + x] = new Vector3(x, heightMap[globalX + (gridSystem.Width + 1) * globalZ], z);
+                else vertices[z * (chunkWidth + 1) + x] = new Vector3(x, randomY, z);
 
                 colors[z * (chunkWidth + 1) + x] = GetBlendedColor(globalX, globalZ);
                 //colors.Add(GetBlendedColor(globalX, globalZ));
@@ -132,5 +133,30 @@ public class ChunkVisualizer : MonoBehaviour
         }
 
         return validCells > 0 ? blendedColor / validCells : Color.white;
+    }
+
+    void OnGridNodeDataChanged(int globalX, int globalZ, GridNodeData node)
+    {
+        int localX = globalX - chunkStartPositionX;
+        int localZ = globalZ - chunkStartPositionZ;
+
+        if (localX < -1 || localX >= chunkWidth || localZ < -1 || localZ >= chunkHeight) return;
+
+        for (int dz = 0; dz <= 1; dz++)
+        {
+            for (int dx = 0; dx <= 1; dx++)
+            {
+                int vx = localX + dx;
+                int vz = localZ + dz;
+
+                if (vx >= 0 && vx <= chunkWidth && vz >= 0 && vz <= chunkHeight)
+                {
+                    int vertexIndex = vx + vz * (chunkWidth + 1);
+                    colors[vertexIndex] = GetBlendedColor(globalX + dx, globalZ + dz);
+                }
+            }
+        }
+
+        mesh.colors = colors;
     }
 }

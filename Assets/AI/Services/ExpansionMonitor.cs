@@ -24,7 +24,7 @@ public class ExpansionMonitor : IMonitor
 
     public void Monitor()
     {
-        if(bmQueries.CurrentTerritoryExpanders() < civStats.RequiredExpansion)
+        if(bmQueries.AllTerritoryExpanderCount() < civStats.RequiredExpansion)
         {
             localEvents.Signals.InvokeExpanderRequired();
         }

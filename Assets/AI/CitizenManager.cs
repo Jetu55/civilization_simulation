@@ -5,45 +5,35 @@ public class CitizenManager : IDisposable
 {
     private List<CitizenEntity> citizens;
     private List<CitizenEntity> citizensToRemove = new List<CitizenEntity>();
-    private byte civilizationID;
-
-    private SpatialEntityRegistry entityRegistry;
-    private GridSystem gridSystem;
-    private IPathFinding pathFinding;
+    private LocalCivilizationEvents localEvents;
     private ITaskProvider taskProvider;
-    private LocalCivilizationEvents localCivilizationEvents;
 
-    private PerformanceDebug performanceDebug = new PerformanceDebug(20000);
-
-    private const int MAX_RESOURCE_SEARCH_ITERATIONS = 2;
     private readonly CitizenTaskContext taskContext;
 
-    public CitizenManager(CivilizationContext civContext, List<CitizenEntity> citizens)
+    public CitizenManager(CivilizationContext civContext, List<CitizenEntity> citizens,
+        CitizenTaskContext taskContext)
     {
-        if(civContext == null) throw new ArgumentNullException(nameof(civContext));
-        if (citizens == null) throw new ArgumentNullException(nameof(citizens));
+        if (civContext == null) throw new ArgumentNullException(nameof(civContext));
+        this.citizens = citizens ?? throw new ArgumentNullException(nameof(citizens));
+        this.taskContext = taskContext ?? throw new ArgumentNullException(nameof(taskContext));
 
-        gridSystem = civContext.GridSystem;
-        entityRegistry = civContext.SpatialEntityRegistry;
-        pathFinding = civContext.PathFinding;
-        civilizationID = civContext.ID;
         taskProvider = civContext.TaskProvider;
-        localCivilizationEvents = civContext.LocalCivilizationEvents;
-        this.citizens = citizens;
 
-
-        TaskQueries _taskQueries = new TaskQueries();
-
-        taskContext = new CitizenTaskContext(gridSystem, entityRegistry, pathFinding, civilizationID, MAX_RESOURCE_SEARCH_ITERATIONS, civContext.TaskSubmitter, _taskQueries);
+        localEvents = civContext.LocalCivilizationEvents;
         
-        localCivilizationEvents.Citizen.CitizenAdded += OnCitizenAdded;
-        localCivilizationEvents.Citizen.CitizenRemoved += OnCitizenRemoved;
+        localEvents.Citizen.CitizenAdded += OnCitizenAdded;
+        localEvents.Citizen.CitizenRemoved += OnCitizenRemoved;
     }
 
     public void Dispose()
     {
-        localCivilizationEvents.Citizen.CitizenAdded -= OnCitizenAdded;
-        localCivilizationEvents.Citizen.CitizenRemoved -= OnCitizenRemoved;
+        localEvents.Citizen.CitizenAdded -= OnCitizenAdded;
+        localEvents.Citizen.CitizenRemoved -= OnCitizenRemoved;
+        foreach(CitizenEntity citizen in citizens)
+        {
+            citizen.Dispose();
+        }
+        citizens.Clear();
     }
 
     public IReadOnlyList<CitizenEntity> Citizens => citizens.AsReadOnly();

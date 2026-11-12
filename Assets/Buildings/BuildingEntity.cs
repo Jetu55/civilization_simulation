@@ -2,10 +2,16 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IProvideHealth
+public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IAttackable
 {
     public BuildingDataSO BuildingData { get; private set; }
     public BuildingHP HP { get; private set; }
+
+    //Combat interface getters
+    public IHealth GetHealth() => HP.Health;
+    public Vector3 GetPosition => InteractPosition;
+    public Vector2Int GetGridPosition => Position;
+    //
 
     private readonly Dictionary<BuildingType, IBuildingModule> modules = new Dictionary<BuildingType, IBuildingModule>();
 
@@ -20,10 +26,11 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IProvideHealth
     public Vector3 InteractPosition { get; private set; }
     public byte OwnerID { get; private set; }
     public IEnumerable<BuildingType> ModuleTypes => modules.Keys;
+    public IReadOnlyCollection<IBuildingModule> Modules => modules.Values;
     public int TerritoryRadius => BuildingData.TerritoryRadius;
     public bool IsTerritoryExpander => BuildingData.IsTerritoryExpander;
     public List<ResourceGroupValuePair> MaintenanceCosts => BuildingData.MaintenanceCosts;
-    public IHealth GetHealth() => HP.Health;
+    public int ModuleCount => modules.Count;
 
     public bool IsValid { get; private set; } = true;
 
@@ -45,6 +52,24 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IProvideHealth
 
             modules[module.BuildingType] = module;
         }
+    }
+
+    public void PlaceEntityToGridSystem(int x, int z, GridSystem gridSystem)
+    {
+        if (!gridSystem.TryAllocateEntity(this, out int ID)) return;
+        gridSystem.AddEntity_(x, z, this, ID);
+        gridSystem.AddLock(x, z, this, this);
+        gridSystem.AddTerritory(x, z, this, this);
+        gridSystem.InvokeEntityAdded(this);
+    }
+
+    public void RemoveEntityFromGridSystem(int x, int z, GridSystem gridSystem)
+    {
+        if (!gridSystem.CheckEntityAvailability(x, z)) return;
+        gridSystem.RemoveEntity_(x, z, this);
+        gridSystem.RemoveLock(x, z, this, this);
+        gridSystem.RemoveTerritory(x, z, this, this);
+        gridSystem.InvokeEntityRemoved(this);
     }
 
     public bool HasModule(BuildingType type)
@@ -90,6 +115,11 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IProvideHealth
 
     public void TakeUnmaintainedDMG() => HP.TakeDamage(HP.Health.MaxHealthStat.Value * 0.1f);
     public void TakeDamage(float damage) => HP.TakeDamage(damage);
+    public void TakeCombatDamage(Combatant combatant, float damage)
+    {
+        if (combatant != null) localEvents.Military.InvokeEnemyAttackedAFriendly(combatant);
+        TakeDamage(damage);
+    }
 
     public void Repair() => HP.AddHP(HP.Health.MaxHealthStat.Value * 0.2f);
 
@@ -135,6 +165,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IProvideHealth
     }
 
     public string DisplayName => "Building Entity";
+
     public Dictionary<string, string> GetUIStats()
     {
         Dictionary<string, string> stats = new Dictionary<string, string>();

@@ -3,13 +3,13 @@ using UnityEngine;
 
 public class GameManager : ValidatedMonoBehaviour, IDIInitializer
 {
-    [Inject] ILogger logger;
     [Header("Controller References")]
     [Inject] WorldController worldController;
     [Inject] PlayerController playerController;
     [Inject] CivilizationManager civilizationManager;
     //[Inject] CitizenVisualizer citizenVisualizer;
     [Inject] BuildingVisualizer buildingVisualizer;
+    [Inject] GameUIController gameUIController;
 
     [Header("References")]
     [SerializeField] GameSettings gameSettings;
@@ -17,9 +17,12 @@ public class GameManager : ValidatedMonoBehaviour, IDIInitializer
     [SerializeField] DayNightCycle dayNightCycle;
     [SerializeField] List<BiomeDataSO> biomeList;
     [SerializeField] List<CitizenRaceSO> citizenRaceList;
+    [SerializeField] Transform selectionHighlightPrefab;
 
     GridEvents gridEvents = new GridEvents();
     GameEvents gameEvents = new GameEvents();
+    UIEvents uiEvents = new UIEvents();
+    ILogger logger = new Logger();
 
     void OnApplicationQuit()
     {
@@ -30,9 +33,10 @@ public class GameManager : ValidatedMonoBehaviour, IDIInitializer
     {
         return new object[]
         {
+            uiEvents,
             gridEvents,
             gameEvents,
-            new Logger(),
+            logger
         };
     }
 
@@ -41,17 +45,28 @@ public class GameManager : ValidatedMonoBehaviour, IDIInitializer
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = -1;
 
+        Transform selectionHighlight = Instantiate(selectionHighlightPrefab);
+
         InitCitizenSO();
         SpatialEntityRegistry registry = new SpatialEntityRegistry(gridEvents);
 
+        BiomeResourceCatalog biomeResourceCatalog = new BiomeResourceCatalog(biomeList);
+        
         worldController.Init(biomeList);
-        playerController.Init(worldController, gameSettings.ControlsSettings);
+        
+        gameUIController.Init(biomeResourceCatalog, citizenRaceList);
+
+        PlayerToolManager playerToolManager = new PlayerToolManager(uiEvents, civilizationManager, selectionHighlight, biomeResourceCatalog, civilizationManager);
+        PlayerGridInteraction playerGridInteraction = new PlayerGridInteraction(worldController.GridSystem, gridEvents, logger, playerToolManager.DefaultTool, uiEvents);
+        new UIEventsHandler(uiEvents, playerToolManager, playerGridInteraction);
+
+        playerController.Init(worldController, gameSettings.ControlsSettings, playerGridInteraction);
         dayNightCycle.Init(gameSettings.VisualSettings, gameEvents);
 
         IPathFinding pathFinding = new GreedyPathFinding(worldController.GridSystem);
 
-        buildingVisualizer.Init(worldController.GridSize);
-        civilizationManager.Init(worldController.GridSystem, worldController.GridSize, registry, pathFinding, civParentHolder, citizenRaceList);
+        buildingVisualizer.Init();
+        civilizationManager.Init(worldController.GridSystem, registry, pathFinding, civParentHolder, citizenRaceList);
     }
 
     void InitCitizenSO()

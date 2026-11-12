@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Plain
   m_EditorClassIdentifier: 
   biomeName: Plains
+  icon: {fileID: 0}
   color: {r: 0.2379464, g: 0.5566038, b: 0.07088822, a: 0}
   spawnableResources:
   - Resource: {fileID: 11400000, guid: 8fc8b92897a9fcf41a87946fb9a70805, type: 2}

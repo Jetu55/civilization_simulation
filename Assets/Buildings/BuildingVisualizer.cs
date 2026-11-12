@@ -5,7 +5,6 @@ using UnityEngine;
 public class BuildingVisualizer : MonoBehaviour
 {
     [Inject] GridEvents gridEvents;
-    float gridSize;
 
     readonly Dictionary<BlueprintEntity, GameObject> blueprints = new Dictionary<BlueprintEntity, GameObject>();
     readonly Dictionary<BuildingEntity, GameObject> buildings = new Dictionary<BuildingEntity, GameObject>();
@@ -24,10 +23,8 @@ public class BuildingVisualizer : MonoBehaviour
         }
     }
 
-    public void Init(float gridSize)
+    public void Init()
     {
-        this.gridSize = gridSize;
-
         gridEvents.OnEntityAdded += HandleEntityAdded;
         gridEvents.OnEntityRemoved += HandleEntityRemoved;
     }
@@ -36,14 +33,14 @@ public class BuildingVisualizer : MonoBehaviour
     {
         if(entity is BlueprintEntity blueprint)
         {
-            Vector3 worldPos = new Vector3(blueprint.Position.x * gridSize, 0, blueprint.Position.y * gridSize);
+            Vector3 worldPos = new Vector3(blueprint.Position.x, 0, blueprint.Position.y);
             GameObject blueprintGO = Instantiate(blueprint.Prefab, worldPos, Quaternion.identity);
             blueprintGO.GetComponent<Renderer>().sharedMaterial = blueprintMaterial;
             blueprints[blueprint] = blueprintGO;
         }
         else if(entity is BuildingEntity building)
         {
-            Vector3 worldPos = new Vector3(building.Position.x * gridSize, 0, building.Position.y * gridSize);
+            Vector3 worldPos = new Vector3(building.Position.x, 0, building.Position.y);
             GameObject buildingGO = Instantiate(building.Prefab, worldPos, Quaternion.identity);
             BuildingDeteriorationVisualizer visualizer = new BuildingDeteriorationVisualizer(building.HP, buildingGO.GetComponent<Renderer>());
             deteriorationVisualizers[building] = visualizer;
@@ -80,7 +77,7 @@ public class BuildingVisualizer : MonoBehaviour
     {
         int radius = building.BuildingData.TerritoryRadius;
 
-        Vector3 center = new Vector3(building.Position.x * gridSize + building.Width * gridSize / 2, 0.01f, building.Position.y * gridSize + building.Height * gridSize / 2);
+        Vector3 center = new Vector3(building.Position.x + building.Width / 2, 0.01f, building.Position.y + building.Height);
         GameObject territoryGO = GameObject.CreatePrimitive(PrimitiveType.Cube);
 
         int size = 0;
@@ -92,7 +89,7 @@ public class BuildingVisualizer : MonoBehaviour
 
         territoryGO.transform.SetParent(buildingGO.transform);
         territoryGO.transform.position = center;
-        territoryGO.transform.localScale = new Vector3(finalWidth * gridSize, 0.06f, finalHeight * gridSize);
+        territoryGO.transform.localScale = new Vector3(finalWidth, 0.06f, finalHeight);
 
         territoryGO.GetComponent<Renderer>().material = material;
         Destroy(territoryGO.GetComponent<Collider>());

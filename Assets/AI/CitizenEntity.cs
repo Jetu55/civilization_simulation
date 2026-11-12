@@ -3,7 +3,7 @@ using System;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-public class CitizenEntity : IStoreMerged, IProvideHealth
+public class CitizenEntity : IStoreMerged, ICombatant, IDisposable
 {
     const float MIN_TO_SEC = 1f / 60f;
     const float STRENGTH_ACCUMULATION_TO_LEVEL_UP = 10f;
@@ -13,7 +13,15 @@ public class CitizenEntity : IStoreMerged, IProvideHealth
 
     private readonly CitizenStats stats;
     private readonly CivilizationCombinedBonus civCombinedBonuses;
-    private readonly LocalCivilizationEvents civEvents;
+    private readonly LocalCivilizationEvents localEvents;
+
+    //Interface getters
+    public float GetDamage => stats.DMG;
+    public Vector3 GetPosition => WorldPosition;
+    public Vector2Int GetGridPosition => GridPosition;
+    public bool IsValid => !isDead;
+    //
+
     public CitizenRaceSO Race { get; private set; }
 
     public GameObject VisualPrefab { get; private set; }
@@ -36,7 +44,7 @@ public class CitizenEntity : IStoreMerged, IProvideHealth
 
     //private bool HasActivePath => CurrentPathIndex >= 0 && CurrentPathIndex < Path.Count && Path.Count != 0;
 
-    private bool HasActivePath => Path.Count != 0 && CurrentPathIndex < Path.Count;
+    public bool HasActivePath => Path.Count != 0 && CurrentPathIndex < Path.Count;
 
     public bool HasReachedTarget => CurrentPathIndex == Path.Count;
 
@@ -147,6 +155,11 @@ public class CitizenEntity : IStoreMerged, IProvideHealth
     public void PathChanged()
     {
         CurrentPathIndex = 0;
+        if(Path.Count > 0)
+        {
+            Vector3 v = Path[0];
+            TargetWorldPosition = new Vector3(v.x + 0.5f, 0, v.z + 0.5f);
+        }
     }
 
     public CitizenEntity(CitizenRaceSO race, CivilizationCombinedBonus civBonuses, LocalCivilizationEvents civEvents, Vector3 startPos, byte ownerID)
@@ -161,7 +174,7 @@ public class CitizenEntity : IStoreMerged, IProvideHealth
         TargetWorldPosition = startPos;
         OwnerID = ownerID;
         this.civCombinedBonuses = civBonuses;
-        this.civEvents = civEvents;
+        this.localEvents = civEvents;
 
         State = CitizenState.Idle;
 
@@ -251,20 +264,20 @@ public class CitizenEntity : IStoreMerged, IProvideHealth
     {
         stats.AddStrength(amount);
         AttributeStats delta = new AttributeStats(amount, 0, 0);
-        civEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
+        localEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
     }
     public void AddAgility(int amount)
     {
         stats.AddAgility(amount);
         AttributeStats delta = new AttributeStats(0, amount, 0 );
-        civEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
+        localEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
     }
 
     public void AddIntelligence(int amount)
     {
         stats.AddIntelligence(amount);
         AttributeStats delta = new AttributeStats(0, 0, amount);
-        civEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
+        localEvents.Citizen.InvokeCitizenAttributesChanged(this, delta);
     }
 
     public int GetStrength => stats.Strength;
@@ -302,6 +315,23 @@ public class CitizenEntity : IStoreMerged, IProvideHealth
         stats.RemoveHP(damage);
     }
 
+    public void TakeCombatDamage(Combatant combatant, float damage)
+    {
+        if (combatant != null) localEvents.Military.InvokeEnemyAttackedAFriendly(combatant);
+        TakeDamage(damage);
+    }
+
+    public void AddFlatMaxHP(string key, float amount) => stats.HealthScript.MaxHealthStat.SetFlatAdditive(key, amount);
+    public void RemoveFlatMaxHP(string key) => stats.HealthScript.MaxHealthStat.RemoveFlatAdditive(key);
+
+    public void Dispose()
+    {
+        stats.HealthScript.Died -= OnCitizenDied;
+        CurrentTask?.Cancel();
+        localEvents.Citizen.InvokeCitizenRemoved(this);
+        isDead = true;
+    }
+
     private void CalcHappiness(float deltaTime)
     {
         float happinessChange = biomeHappinessPerSec + stats.HappinessPerSec;
@@ -310,10 +340,7 @@ public class CitizenEntity : IStoreMerged, IProvideHealth
 
     void OnCitizenDied(IHealth health)
     {
-        health.Died -= OnCitizenDied;
-        CurrentTask?.Cancel();
-        civEvents.Citizen.InvokeCitizenRemoved(this);
-        isDead = true;
+        Dispose();
     }
 
     public void WriteCitizenStats()

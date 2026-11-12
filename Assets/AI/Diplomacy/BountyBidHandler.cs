@@ -21,8 +21,7 @@ public class BountyBidHandler
     public void HandleResourceBountyBid(ResourceBountyRequest request)
     {
         if (request.CreatorCivId == civId) return;
-
-        RelationStatus relationStatus = relationManager.GetRelationStatus(request.CreatorCivId);
+        if (!relationManager.TryGetRelationStatus(request.CreatorCivId, out RelationStatus relationStatus)) return;
         if (relationStatus == RelationStatus.Enemy) return;
 
         StorageLevel requestedResourceLevel = resourceManager.GetStorageLevel(request.RequestedType);

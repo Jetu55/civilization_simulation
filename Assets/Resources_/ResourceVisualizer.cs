@@ -7,7 +7,6 @@ public class ResourceVisualizer : MonoBehaviour
 {
     [Inject] GridEvents gridEvents;
     [Inject] GameEvents gameEvents;
-    private float gridSize;
     private int chunkSize;
     private int chunksCountX;
     private int chunksCountZ;
@@ -26,9 +25,8 @@ public class ResourceVisualizer : MonoBehaviour
         public int Index;
     }
 
-    public void Init(int worldWidth, int worldHeight, int chunkSize, float gridSize)
+    public void Init(int worldWidth, int worldHeight, int chunkSize)
     {
-        this.gridSize = gridSize;
         this.chunkSize = chunkSize;
 
         chunksCountX = Mathf.CeilToInt((float)worldWidth / chunkSize);
@@ -42,13 +40,13 @@ public class ResourceVisualizer : MonoBehaviour
             {
                 // Chunk közepe világkoordinátákban
                 Vector3 center = new Vector3(
-                    (x * chunkSize + chunkSize * 0.5f) * gridSize,
+                    (x * chunkSize + chunkSize * 0.5f),
                     15f, // A fák magasságát lefedő vertikális közép
-                    (z * chunkSize + chunkSize * 0.5f) * gridSize
+                    (z * chunkSize + chunkSize * 0.5f)
                 );
 
                 // Chunk mérete (a magasság bőkezű 50m, hogy a dombokon lévő fák se essenek ki)
-                Vector3 size = new Vector3(chunkSize * gridSize, 50f, chunkSize * gridSize)/1.1f;
+                Vector3 size = new Vector3(chunkSize, 50f, chunkSize)/1.1f;
 
                 chunks[x, z] = new ResourceChunk(center, size, camPos, gameEvents);
             }
@@ -70,9 +68,9 @@ public class ResourceVisualizer : MonoBehaviour
             int chunkZ = Mathf.Clamp(entity.Position.y / chunkSize, 0, chunksCountZ - 1);
 
             Vector3 position = new Vector3(
-                entity.Position.x * gridSize + (0.5f + Random.Range(-0.15f, 0.15f)) * gridSize,
+                entity.Position.x + (0.5f + Random.Range(-0.15f, 0.15f)),
                 0,
-                entity.Position.y * gridSize + (0.5f + Random.Range(-0.15f, 0.15f)) * gridSize);
+                entity.Position.y + (0.5f + Random.Range(-0.15f, 0.15f)));
 
             Quaternion rotation = Quaternion.Euler(Random.Range(-5f, 5f), Random.Range(0f, 360f), 0);
             Vector3 scale = Vector3.one * Random.Range(0.2f, 0.4f);
@@ -110,7 +108,6 @@ public class ResourceVisualizer : MonoBehaviour
     private void Update()
     {
         if (chunks == null) return;
-        //if (camPos == CameraPosition.FAR) return;
 
         for (int x = 0; x < chunksCountX; x++)
         {

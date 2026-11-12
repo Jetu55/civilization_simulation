@@ -124,7 +124,8 @@ public class ResourceBountyRequest : BountyRequest
         List<BidValue> bidList = new();
         foreach (ResourceBountyBid bid in bids)
         {
-            RelationStatus relation = creator.RelationManager.GetRelationStatus(bid.BidderCivId);
+            //Civ does not exist anymore
+            if (!creator.RelationManager.TryGetRelationStatus(bid.BidderCivId, out RelationStatus relation)) continue;
 
             if (relation == RelationStatus.Enemy)
             {

@@ -2,15 +2,15 @@ using System.Collections.Generic;
 using UnityEngine;
 using System;
 
-public class BountyBoardService : ICivilizationIdentifier
+public class BountyBoardService
 {
     public BountyBoard GlobalBoard { get; } = new();
-    readonly Dictionary<byte, Civilization> civDict;
     readonly AutoTimedAction refreshAction;
+    ICivilizationIdentifier civilizationIdentifier;
 
-    public BountyBoardService(Dictionary<byte, Civilization> civDict)
+    public BountyBoardService(ICivilizationIdentifier civilizationIdentifier)
     {
-        this.civDict = civDict;
+        this.civilizationIdentifier = civilizationIdentifier;
         refreshAction = new AutoTimedAction(UpdateBoard, 1f);
     }
 
@@ -26,15 +26,9 @@ public class BountyBoardService : ICivilizationIdentifier
             BountyRequest req = active[i];
             if (now >= req.ExpiryTimestamp && !req.IsResolved)
             {
-                req.Resolve(this);
+                req.Resolve(civilizationIdentifier);
                 GlobalBoard.RemoveRequest(req);
             }
         }
-    }
-
-    public Civilization GetCivilization(byte civId)
-    {
-        if (civDict.TryGetValue(civId, out Civilization value)) return value;
-        throw new ArgumentNullException($"[BountyBoardService] Civilization with ID: {civId} not found");
     }
 }

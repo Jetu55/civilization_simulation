@@ -8,7 +8,7 @@ public class StorageModule : IStorageModule
 
     private readonly LocalCivilizationEvents localCivEvents;
     private readonly IResourceManager resourceManager;
-    private readonly float maxStorage;
+    public float MaxStorage { get; }
 
     public StorageModule(float MaxCapacity, BuildingContext buildingContext, BuildingType type)
     {
@@ -20,7 +20,7 @@ public class StorageModule : IStorageModule
         {
             localCivEvents.Resource.InvokeResourceStorageChanged(group, MaxCapacity);
         }
-        maxStorage = MaxCapacity;
+        MaxStorage = MaxCapacity;
     }
 
     // Returns the amount that was added to the storage
@@ -57,14 +57,14 @@ public class StorageModule : IStorageModule
 
     public override string ToString()
     {
-        return $"StorageModule: {maxStorage} Storage space ";
+        return $"StorageModule: {MaxStorage} Storage space ";
     }
 
     public void OnDestroy()
     {
         foreach (ResourceGroup group in System.Enum.GetValues(typeof(ResourceGroup)))
         {
-            localCivEvents.Resource.InvokeResourceStorageChanged(group, -maxStorage);
+            localCivEvents.Resource.InvokeResourceStorageChanged(group, -MaxStorage);
         }
     }
 
@@ -74,7 +74,7 @@ public class StorageModule : IStorageModule
     public Dictionary<string, string> GetUIStats()
     {
         Dictionary<string, string> dict = new Dictionary<string, string>();
-        dict.Add("Storage Capacity: ", maxStorage.ToString());
+        dict.Add("Storage Capacity: ", MaxStorage.ToString());
         dict.Add("CurrentPriority: ", GetCurrentWorkplacePriority().ToString());
         foreach(ResourceGroup group in System.Enum.GetValues(typeof(ResourceGroup)))
         {
@@ -92,17 +92,17 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
     private readonly IResourceManager resourceManager;
     private readonly CivilizationCombinedBonus civBonus;
 
-    private readonly float neededWork;
-    private float currentWork;
-    private readonly IReadOnlyList<ResourceGroupValuePair> resourceYields;
-    private readonly List<ResourceGroupValuePair> usageCosts;
+    public float NeededWork { get; }
+    public float CurrentWork { get; private set; }
+    public IReadOnlyList<ResourceGroupValuePair> ResourceYields { get; }
+    public List<ResourceGroupValuePair> UsageCosts { get; }
 
     private CitizenAttributeAccumulationData accumulationData;
     private CitizenAttributeWorkModifier workModifier;
     private float minimumTimeBetween;
 
     private float timeUntilLocked;
-    private readonly float productionScale;
+    public float ProductionScale { get; }
 
     private bool paidUsageCost = false;
     private bool timeLocked => timeUntilLocked > Time.time;
@@ -117,16 +117,16 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
         this.resourceManager = context.ResourceManager;
         this.civBonus = context.CombinedBonus;
 
-        this.neededWork = neededWork;
+        this.NeededWork = neededWork;
 
-        this.resourceYields = resourceYields;
-        this.usageCosts = usageCosts;
+        this.ResourceYields = resourceYields;
+        this.UsageCosts = usageCosts;
 
         this.minimumTimeBetween = minimumTimeBetween;
         this.accumulationData = accumulationData;
         this.workModifier = workModifier;
 
-        this.productionScale = productionScale;
+        this.ProductionScale = productionScale;
 
         foreach(var resource in resourceYields)
         {
@@ -147,7 +147,7 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
             (citizen.GetStrength * workModifier.StrengthMultiplier +
             citizen.GetAgility * workModifier.AgilityMultiplier +
             citizen.GetIntelligence * workModifier.IntelligenceMultiplier)/10;
-        currentWork += workDone * deltaTime;
+        CurrentWork += workDone * deltaTime;
 
         if(accumulationData.StrengthAccumulation >= 0)
         {
@@ -163,19 +163,19 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
         }
 
 
-        if (currentWork > neededWork)
+        if (CurrentWork > NeededWork)
         {
-            currentWork = 0;
+            CurrentWork = 0;
             timeUntilLocked = Time.time + minimumTimeBetween;
             paidUsageCost = false;
 
             //kézzel megpróbáljuk kifizetni, hogy ne akadjon be a taskba az ember
-            if (resourceManager.TryRemoveResources(usageCosts))
+            if (resourceManager.TryRemoveResources(UsageCosts))
             {
                 paidUsageCost = true;
             }
 
-            foreach (ResourceGroupValuePair resource in resourceYields)
+            foreach (ResourceGroupValuePair resource in ResourceYields)
             {
                 resourceManager.AddResource(resource.Type, resource.Value * civBonus.CivilizationBonus.Value.ResourceGenerationMultiplier);
             }
@@ -185,17 +185,17 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
     public bool IsReadyForWorker()
     {
         if (paidUsageCost) return true;
-        return resourceManager.HaveEnoughResourcesFor(usageCosts);
+        return resourceManager.HaveEnoughResourcesFor(UsageCosts);
     }
 
     public void PayUsageCost()
     {
-        if (paidUsageCost || usageCosts.Count == 0 || usageCosts == null)
+        if (paidUsageCost || UsageCosts.Count == 0 || UsageCosts == null)
         {
             paidUsageCost = true;
             return;
         }
-        if (resourceManager.TryRemoveResources(usageCosts))
+        if (resourceManager.TryRemoveResources(UsageCosts))
         {
             //Debug.LogError("Most vont le használati pénzt");
             paidUsageCost = true; 
@@ -208,7 +208,7 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
         if (!IsReadyForWorker() || timeLocked) return -1;
 
         StorageLevel worstStorageLevel = StorageLevel.Max;
-        foreach(ResourceGroupValuePair resource in resourceYields)
+        foreach(ResourceGroupValuePair resource in ResourceYields)
         {
             StorageLevel currentResourceLevel = resourceManager.GetStorageLevel(resource.Type);
             if(worstStorageLevel > currentResourceLevel)
@@ -247,20 +247,25 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
 
     public void OnDestroy()
     {
-        foreach (var resource in resourceYields)
+        foreach (var resource in ResourceYields)
         {
-            localCivEvents.Resource.InvokeResourceProductionChanged(resource.Type, -resource.Value / productionScale);
+            localCivEvents.Resource.InvokeResourceProductionChanged(resource.Type, -resource.Value / ProductionScale);
+        }
+
+        foreach (var resource in UsageCosts)
+        {
+            localCivEvents.Resource.InvokeResourceConsumptionChanged(resource.Type, -resource.Value / ProductionScale);
         }
     }
 
     public override string ToString()
     {
         string resources = "";
-        foreach (var resource in resourceYields)
+        foreach (var resource in ResourceYields)
         {
             resources += resource.String();
         }
-        return $"ResourceGenerationModule -> ResourceYields: {resources},  NeededWork/CurrentWork: {neededWork}/{currentWork}, MinimumTimeBetween: {minimumTimeBetween} ";
+        return $"ResourceGenerationModule -> ResourceYields: {resources},  NeededWork/CurrentWork: {NeededWork}/{CurrentWork}, MinimumTimeBetween: {minimumTimeBetween} ";
     }
 
     //UI TEST
@@ -269,15 +274,15 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
     public Dictionary<string, string> GetUIStats()
     {
         Dictionary<string, string> dict = new Dictionary<string, string>();
-        dict.Add("Needed Work: ", neededWork.ToString());
-        dict.Add("Current Work: ", currentWork.ToString());
+        dict.Add("Needed Work: ", NeededWork.ToString());
+        dict.Add("Current Work: ", CurrentWork.ToString());
 
-        foreach(var resource in resourceYields)
+        foreach(var resource in ResourceYields)
         {
             dict.Add(resource.Type.ToString() + " yield: ", resource.Value.ToString());
         }
 
-        foreach (var resource in usageCosts)
+        foreach (var resource in UsageCosts)
         {
             dict.Add(resource.Type.ToString() + " cost: ", resource.Value.ToString());
         }
@@ -364,13 +369,13 @@ public class ResidentialBuildingModule : IBuildingModule
     private BuildingType type;
     public BuildingType BuildingType => type;
     private LocalCivilizationEvents localEvents;
-    float citizenSpawnRateBonus;
+    public float CitizenSpawnRateBonus { get; }
 
     public ResidentialBuildingModule(BuildingContext context, float citizenSpawnRateBonus, BuildingType type)
     {
         this.type = type;
         this.localEvents = context.LocalEvents;
-        this.citizenSpawnRateBonus = citizenSpawnRateBonus;
+        this.CitizenSpawnRateBonus = citizenSpawnRateBonus;
 
         CivilizationBonusData civBonusData = new CivilizationBonusData(0, 0, 0, citizenSpawnRateBonus);
         localEvents.General.InvokeBuildingBonusAdded(civBonusData);
@@ -387,12 +392,12 @@ public class ResidentialBuildingModule : IBuildingModule
 
     public override string ToString()
     {
-        return $"ResidentialBuildingModule: Increases the number of citizens spawned {citizenSpawnRateBonus*100}% (additive) ";
+        return $"ResidentialBuildingModule: Increases the number of citizens spawned {CitizenSpawnRateBonus*100}% (additive) ";
     }
 
     public void OnDestroy()
     {
-        CivilizationBonusData civBonusData = new CivilizationBonusData(0, 0, 0, -citizenSpawnRateBonus);
+        CivilizationBonusData civBonusData = new CivilizationBonusData(0, 0, 0, -CitizenSpawnRateBonus);
         localEvents.General.InvokeBuildingBonusRemoved(civBonusData);
     }
 
@@ -402,7 +407,7 @@ public class ResidentialBuildingModule : IBuildingModule
     public Dictionary<string, string> GetUIStats()
     {
         Dictionary<string, string> dict = new Dictionary<string, string>();
-        dict.Add("Citizen Spawn Rate Bonus: ", $"+{(citizenSpawnRateBonus*100)}%");
+        dict.Add("Citizen Spawn Rate Bonus: ", $"+{(CitizenSpawnRateBonus*100)}%");
 
         dict.Add("CurrentPriority: ", GetCurrentWorkplacePriority().ToString());
         return dict;

@@ -9,9 +9,11 @@ public class CitizenTaskContext
     public int MaxSearchIterations { get; set; }
     public ITaskSubmitter TaskSubmitter { get; private set; }
     public TaskQueries TaskQueries { get; private set; }
+    public MilitaryManager MilitaryManager { get; private set; }
+    public BuildingManagerQueries BuildingQueries { get; private set; }
     public CitizenTaskContext(GridSystem gridSystem, SpatialEntityRegistry spatialEntityRegistry,
         IPathFinding pathFinding, byte civID, int maxSearchIterations, ITaskSubmitter taskSubmitter,
-        TaskQueries taskQueries)
+        TaskQueries taskQueries, MilitaryManager militaryManager, BuildingManagerQueries buildingQueries)
     {
         GridSystem = gridSystem;
         SpatialEntityRegistry = spatialEntityRegistry;
@@ -20,6 +22,8 @@ public class CitizenTaskContext
         MaxSearchIterations = maxSearchIterations;
         TaskSubmitter = taskSubmitter;
         TaskQueries = taskQueries;
+        MilitaryManager = militaryManager;
+        BuildingQueries = buildingQueries;
     }
 }
 

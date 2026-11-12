@@ -4,46 +4,80 @@ using UnityEngine;
 public class PlayerGridInteraction
 {
     GridSystem gridSystem;
-    ILogger logger;
-    float gridSize;
-    Transform selectionHighlight;
-    SelectionUIController selectionUIController;
+    GridEvents gridEvents;
+    readonly ILogger logger;
+    readonly IPlayerTool defaultInspectTool;
+    readonly UIEvents uiEvents;
 
-    public PlayerGridInteraction(GridSystem gridSystem, ILogger logger, float gridSize, Transform selectionHighlight, SelectionUIController selectionUIController)
+    IPlayerTool currentTool;
+
+    public PlayerGridInteraction(GridSystem gridSystem, GridEvents gridEvents, ILogger logger, IPlayerTool defaultInspectTool, UIEvents uiEvents)
     {
-        if (gridSystem == null) throw new ArgumentNullException(nameof(gridSystem));
-        if (logger == null) throw new ArgumentNullException(nameof(logger));
+        this.gridSystem = gridSystem ?? throw new ArgumentNullException(nameof(gridSystem));
+        this.gridEvents = gridEvents ?? throw new ArgumentNullException(nameof(gridEvents));
+        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        this.defaultInspectTool = defaultInspectTool ?? throw new ArgumentNullException(nameof(defaultInspectTool));
+        this.uiEvents = uiEvents ?? throw new ArgumentNullException(nameof(uiEvents));
 
-        this.gridSystem = gridSystem;
-        this.logger = logger;
-        this.gridSize = gridSize;
-        this.selectionHighlight = selectionHighlight;
-        this.selectionUIController = selectionUIController;
+        SetTool(this.defaultInspectTool);
+    }
+
+    public void SetTool(IPlayerTool newTool)
+    {
+        currentTool?.OnExit();
+        currentTool = newTool ?? defaultInspectTool;
+        currentTool.OnEnter();
+        uiEvents.PlayerTool.InvokePlayerToolChanged(newTool);
+    }
+
+    public void ResetToDefaultTool() => SetTool(defaultInspectTool);
+
+    public void HandleHover()
+    {
+        if (TryGetGridContext(out GridInteractionContext context))
+        {
+            currentTool?.OnHover(in context);
+        }
     }
 
     public void HandleClick()
     {
-        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-        if (Physics.Raycast(ray, out RaycastHit hit))
+        if (TryGetGridContext(out GridInteractionContext context))
         {
-            selectionHighlight.transform.position = new Vector3((int)hit.point.x * gridSize, 0.05f, (int)hit.point.z * gridSize);
-            logger.Log(gridSystem.ToString((int)(hit.point.x * gridSize), (int)(hit.point.z * gridSize)));
-            if(gridSystem.TryGetUI((int)(hit.point.x * gridSize), (int)(hit.point.z * gridSize), out IUIDisplayCollection ui))
-            {
-                selectionUIController.ShowEntityInfo(ui);
-            }
+            logger.Log(gridSystem.ToString(context.GridPosition.x, context.GridPosition.y));
+            currentTool?.OnUse(in context);
         }
     }
 
-    //public void HandleClick()
-    //{
-    //    Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-    //    if(Physics.Raycast(ray, out RaycastHit hit))
-    //    {
-    //        GridNode node = gridSystem.GetNodeFromWorldPosition(hit.point);
-    //        if (node == null) return;
-    //        logger.Log(node.ToString());
-    //        selectionHighlight.transform.position = new Vector3(node.X * gridSize, 0.05f, node.Z * gridSize);
-    //    }
-    //}
+    public void HandleRightClick()
+    {
+        currentTool?.OnCancel();
+        // Ha nem az alapértelmezett InspectTool-ban voltunk (hanem pl. fát raktunk le), 
+        // jobb klikkre lépjen vissza Inspect módba!
+        if (currentTool != defaultInspectTool)
+        {
+            ResetToDefaultTool();
+        }
+    }
+
+    private bool TryGetGridContext(out GridInteractionContext context)
+    {
+        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        if (Physics.Raycast(ray, out RaycastHit hit))
+        {
+            int x = Mathf.FloorToInt(hit.point.x);
+            int z = Mathf.FloorToInt(hit.point.z);
+
+            if (x >= 0 && x < gridSystem.Width && z >= 0 && z < gridSystem.Height)
+            {
+                Vector2Int gridPos = new Vector2Int(x, z);
+                GridNodeData nodeData = gridSystem.GetNode(x, z);
+                context = new GridInteractionContext(gridPos, hit.point, nodeData, gridSystem, gridEvents);
+                return true;
+            }
+        }
+
+        context = default;
+        return false;
+    }
 }

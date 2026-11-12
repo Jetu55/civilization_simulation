@@ -135,6 +135,10 @@ public class LocalCivilizationEvents
 
         public event Action NewBountyOnBoard;
         public void InvokeNewBountyOnBoard() => NewBountyOnBoard?.Invoke();
+
+
+        public event Action InsufficientCombatants;
+        public void InvokeInsufficientCombatants() => InsufficientCombatants?.Invoke();
     }
 
     //Citizen events
@@ -158,14 +162,31 @@ public class LocalCivilizationEvents
     public MilitaryEvents Military { get; } = new MilitaryEvents();
     public class MilitaryEvents
     {
-        public event Action<CitizenEntity> CitizenJoinedAsAttackingCombatant;
-        public void InvokeCitizenJoinedAsAttackingCombatant(CitizenEntity citizen) => CitizenJoinedAsAttackingCombatant?.Invoke(citizen);
+        public event Action<CitizenEntity, Combatant> CitizenJoinedAsAttackingCombatant;
+        public void InvokeCitizenJoinedAsAttackingCombatant(CitizenEntity citizen, Combatant combatant) => CitizenJoinedAsAttackingCombatant?.Invoke(citizen, combatant);
 
 
-        public event Action<CitizenEntity> CitizenRetiredFromAttackingCombatant;
-        public void InvokeCitizenRetiredFromAtackingCombatant(CitizenEntity citizen) => CitizenRetiredFromAttackingCombatant.Invoke(citizen);
+        public event Action<CitizenEntity, Combatant> CitizenRetiredFromAttackingCombatant;
+        public void InvokeCitizenRetiredFromAttackingCombatant(CitizenEntity citizen, Combatant combatant) => CitizenRetiredFromAttackingCombatant?.Invoke(citizen, combatant);
 
 
+        public event Action<CitizenEntity, Combatant> CitizenJoinedAsDefendingCombatant;
+        public void InvokeCitizenJoinedAsDefendingCombatant(CitizenEntity citizen, Combatant combatant) => CitizenJoinedAsDefendingCombatant?.Invoke(citizen, combatant);
 
+
+        public event Action<CitizenEntity, Combatant> CitizenRetiredFromDefendingCombatant;
+        public void InvokeCitizenRetiredFromDefendingCombatant(CitizenEntity citizen, Combatant combatant) => CitizenRetiredFromDefendingCombatant?.Invoke(citizen, combatant);
+
+
+        public event Action<byte> CivilizationStartedWar;
+        public void InvokeCivilizationStartedWar(byte civId) => CivilizationStartedWar?.Invoke(civId);
+
+
+        public event Action<byte> CivilizationMadePeace;
+        public void InvokeCivilizationMadePeace(byte civId) => CivilizationMadePeace?.Invoke(civId);
+
+
+        public event Action<Combatant> EnemyAttackedAFriendly;
+        public void InvokeEnemyAttackedAFriendly(Combatant combatant) => EnemyAttackedAFriendly?.Invoke(combatant);
     }
 }

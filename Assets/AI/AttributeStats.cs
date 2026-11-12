@@ -32,15 +32,6 @@ public readonly struct AttributeStats
     public AttributeStats Zero => new AttributeStats(0, 0, 0);
 }
 
-public class AttributeStatsClass
-{
-    public AttributeStats AttributeStats { get; set;}
-    public AttributeStatsClass(AttributeStats attribStats)
-    {
-        AttributeStats = attribStats;
-    }
-}
-
 [System.Serializable]
 public struct CitizenAttributeAccumulationData
 {

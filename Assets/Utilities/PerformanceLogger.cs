@@ -26,7 +26,7 @@ public static class PerformanceLogger
 
     public static void Record(string profilerName, double elapsedMillis)
     {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR
         if (!TotalRuntimeDict.TryGetValue(profilerName, out double currentTotal))
         {
             TotalRuntimeDict[profilerName] = elapsedMillis;
@@ -41,7 +41,7 @@ public static class PerformanceLogger
 
     public static string GetRuntimeInfoLog()
     {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR
         long sessionElapsedTicks = Stopwatch.GetTimestamp() - sessionStartTimestamp;
         double uptimeMillis = (double)sessionElapsedTicks / Stopwatch.Frequency * 1000.0;
         double measuredSum = 0.0;
@@ -79,7 +79,7 @@ public static class PerformanceLogger
 
 public readonly ref struct ProfilerSample
 {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR
     private readonly string markerName;
     private readonly long startTimestamp;
 

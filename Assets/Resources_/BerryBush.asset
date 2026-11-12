@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   prefabVariations:
   - {fileID: 3283896364546703900, guid: b5f030c32e2fe464cbc853937b191059, type: 3}
+  icon: {fileID: 21300000, guid: 135c0f2c772257444be47ed40e4a7ace, type: 3}
   resourceName: Berry Bush
   resourceGroup: 3
   amountPerGather: 2

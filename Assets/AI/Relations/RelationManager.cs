@@ -8,34 +8,52 @@ public class RelationManager : IDisposable
     readonly CitizenRaceSO ownRace;
     readonly GlobalCivilizationEvents globalEvents;
     readonly LocalCivilizationEvents localEvents;
+    readonly ICivilizationIdentifier civilizationIdentifier;
     readonly byte ownId;
 
-    public RelationManager(IReadOnlyCollection<Civilization> civList, CivilizationData civData, GlobalCivilizationEvents globalEvents, LocalCivilizationEvents localEvents)
+    public RelationManager(IReadOnlyCollection<byte> civIds, CivilizationData civData,
+        GlobalCivilizationEvents globalEvents, LocalCivilizationEvents localEvents,
+        ICivilizationIdentifier civilizationIdentifier
+        )
     {
         if (civData == null) throw new ArgumentNullException(nameof(civData));
         this.ownRace = civData.RaceSO;
         this.globalEvents = globalEvents ?? throw new ArgumentNullException(nameof(globalEvents));
         this.localEvents = localEvents ?? throw new ArgumentNullException(nameof(localEvents));
         ownId = civData.ID;
+        this.civilizationIdentifier = civilizationIdentifier ?? throw new ArgumentNullException(nameof(civilizationIdentifier));
 
-        foreach (Civilization otherCiv in civList) InitCivilizationRelations(otherCiv);
+        foreach (byte civId in civIds) InitCivilizationRelations(civId);
 
         globalEvents.CivilizationCreated += OnCivilizationCreated;
         globalEvents.CivilizationDisposed += OnCivilizationDisposed;
+
+        localEvents.Military.CivilizationStartedWar += OnCivilizationStartedWar;
+        localEvents.Military.CivilizationMadePeace += OnCivilizationMadePeace;
     }
 
-    public float GetRelationValue(byte civId)
+    public bool TryGetRelationValue(byte civId, out float relationValue)
     {
-        if (Relations.TryGetValue(civId, out Relation value)) return value.RelationValue;
-        Debug.LogError("[RelationManager] Civ is not inside the Relations dict");
-        return -1;
+        if (Relations.TryGetValue(civId, out Relation value))
+        {
+            relationValue = value.RelationValue;
+            return true;
+        }
+
+        relationValue = -1;
+        return false;
     }
 
-    public RelationStatus GetRelationStatus(byte civId)
+    public bool TryGetRelationStatus(byte civId, out RelationStatus status)
     {
-        if (Relations.TryGetValue(civId, out Relation value)) return value.RelationStatus;
-        Debug.LogError("[RelationManager] Civ is not inside the Relations dict");
-        return RelationStatus.Enemy;
+        if (Relations.TryGetValue(civId, out Relation value))
+        {
+            status = value.RelationStatus;
+            return true;
+        }
+
+        status = RelationStatus.Enemy;
+        return false;
     }
 
     public bool TryAddRelationValue(byte civId, float amount)
@@ -49,25 +67,30 @@ public class RelationManager : IDisposable
         return false;
     }
 
-    void InitCivilizationRelations(Civilization otherCiv)
+    void InitCivilizationRelations(byte civId)
     {
-        if (otherCiv.Data.ID == ownId) return;
-        Relations[otherCiv.Data.ID] = new Relation(ownRace.GetDefaultRaceRelations(otherCiv.Data.RaceSO), localEvents, otherCiv.Data);
+        if (civId == ownId) return;
+        Civilization civ = civilizationIdentifier.GetCivilization(civId);
+        Relations[civId] = new Relation(ownRace.GetDefaultRaceRelations(civ.Data.RaceSO), localEvents, civ.Data);
     }
 
-    void OnCivilizationCreated(Civilization civ)
+    void OnCivilizationCreated(byte civId)
     {
-        InitCivilizationRelations(civ);
+        InitCivilizationRelations(civId);
     }
 
-    void OnCivilizationDisposed(Civilization civ)
+    void OnCivilizationDisposed(byte civId)
     {
-        if (Relations.TryGetValue(civ.Data.ID, out Relation relations))
+        if (Relations.TryGetValue(civId, out Relation relations))
         {
             relations.Dispose();
-            Relations.Remove(civ.Data.ID);
+            Relations.Remove(civId);
         }
     }
+
+    void OnCivilizationStartedWar(byte civId) => TryAddRelationValue(civId, -800);
+
+    void OnCivilizationMadePeace(byte civId) => TryAddRelationValue(civId, 800);
 
     public void Dispose()
     {
@@ -75,5 +98,8 @@ public class RelationManager : IDisposable
 
         globalEvents.CivilizationCreated -= OnCivilizationCreated;
         globalEvents.CivilizationDisposed -= OnCivilizationDisposed;
+
+        localEvents.Military.CivilizationStartedWar -= OnCivilizationStartedWar;
+        localEvents.Military.CivilizationMadePeace -= OnCivilizationMadePeace;
     }
 }

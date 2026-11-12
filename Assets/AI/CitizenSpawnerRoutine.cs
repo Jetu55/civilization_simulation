@@ -2,17 +2,17 @@ using UnityEngine;
 
 public class CitizenSpawnerRoutine : IRoutine
 {
-    private CitizenRaceSO race;
-    private CivilizationCombinedBonus civCombinedBonus;
-    private LocalCivilizationEvents localEvents;
-    private Vector3 spawnPos;
-    private byte civId;
-    public float RunFrequency => 500f;
+    readonly CitizenRaceSO raceSO;
+    readonly CivilizationCombinedBonus civCombinedBonus;
+    readonly LocalCivilizationEvents localEvents;
+    readonly Vector3 spawnPos;
+    readonly byte civId;
+    public float RunFrequency => 10f;
 
     public CitizenSpawnerRoutine(CitizenRaceSO raceSO, CivilizationCombinedBonus civCombinedBonus, LocalCivilizationEvents localEvents,
         Vector3 spawnPos, byte civId)
     {
-        this.race = raceSO;
+        this.raceSO = raceSO;
         this.civCombinedBonus = civCombinedBonus;
         this.localEvents = localEvents;
         this.spawnPos = spawnPos;
@@ -38,6 +38,6 @@ public class CitizenSpawnerRoutine : IRoutine
 
     public void AddCitizen()
     {
-        CitizenEntity newCitizen = new CitizenEntity(race, civCombinedBonus, localEvents, spawnPos, civId);
+        new CitizenEntity(raceSO, civCombinedBonus, localEvents, spawnPos, civId);
     }
 }

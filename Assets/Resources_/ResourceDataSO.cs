@@ -6,6 +6,7 @@ using Random = UnityEngine.Random;
 public class ResourceDataSO : ScriptableObject
 {
     [SerializeField] GameObject[] prefabVariations;
+    [SerializeField] Sprite icon;
 
     [SerializeField] string resourceName;
     [SerializeField] ResourceGroup resourceGroup;
@@ -15,6 +16,7 @@ public class ResourceDataSO : ScriptableObject
     [SerializeField] int maxAmount; //the maximum amount of resource that can be generated
 
     public string ResourceName => resourceName;
+    public Sprite Icon => icon;
     public ResourceGroup ResourceGroup => resourceGroup;
     public float AmountPerGather => amountPerGather;
     public int MinAmount => minAmount;
