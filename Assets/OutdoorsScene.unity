@@ -327,6 +327,8 @@ GameObject:
   - component: {fileID: 275857655}
   - component: {fileID: 275857654}
   - component: {fileID: 275857653}
+  - component: {fileID: 275857658}
+  - component: {fileID: 275857659}
   m_Layer: 0
   m_Name: Visualizers
   m_TagString: Untagged
@@ -403,6 +405,36 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &275857658
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 275857652}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17ed7376e8eadf84a81e4302b475b47e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FullTerritoryVisualizer
+  opacity: 100
+  heightOffset: 0.04
+  urpUnlitShader: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
+--- !u!114 &275857659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 275857652}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 785272be68ae4494caf8d6c2b7d87af7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BorderTerritoryVisualizer
+  opacity: 255
+  heightOffset: 0.05
+  urpUnlitShader: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
 --- !u!1 &555214482
 GameObject:
   m_ObjectHideFlags: 0
@@ -1381,7 +1413,6 @@ MonoBehaviour:
   worldWidth: 1000
   worldHeight: 1000
   chunkSize: 100
-  gridSize: 1
   useHeightMap: 0
   resourceNumberMulitplier: 1
 --- !u!4 &1498867075
@@ -1455,7 +1486,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ae9ed3a721892764dbf921f690240bad, type: 2}
   - {fileID: 11400000, guid: 256468f6f909b9f4a982a545bd5df434, type: 2}
   - {fileID: 11400000, guid: c68fdff4a19bec7499070a21cf277a3c, type: 2}
-  civilizationCount: 1
+  civilizationCount: 4
   startWithMaxResources: 1
 --- !u!114 &1498867083
 MonoBehaviour:
@@ -1480,6 +1511,8 @@ MonoBehaviour:
   - {fileID: 275857653}
   - {fileID: 1823688469}
   - {fileID: 1391073547}
+  - {fileID: 275857658}
+  - {fileID: 275857659}
   initializerMb: {fileID: 1498867077}
 --- !u!1 &1589055097
 GameObject:

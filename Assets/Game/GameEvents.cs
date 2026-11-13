@@ -14,5 +14,6 @@ public class GameEvents
     public event Action<CameraPosition> CameraHeightChanged;
     public void InvokeCameraPositionChanged(CameraPosition camPos) => CameraHeightChanged?.Invoke(camPos);
 
-    public event Action<BuildingEntity>
+    public event Action<ITerritory, Color, byte> TerritoryChanged;
+    public void InvokeTerritoryChanged(ITerritory territory, Color color, byte civId) => TerritoryChanged?.Invoke(territory, color, civId);
 }

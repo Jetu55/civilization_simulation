@@ -26,12 +26,14 @@ public class BuildingManager : IDisposable
 
     public BuildingManagerQueries Queries { get; }
     private readonly BuildingManagerConstruction construction;
+    readonly GameEvents gameEvents;
 
     const int TERRITORY_EXPANDER_EXTRA_RANGE = 10;
 
     public BuildingManager(BuildingRegistry buildingRegistry, TerritoryVisualizer territoryVisualizer,
         byte civId, GridSystem gridSystem, Color civColor, LocalCivilizationEvents localEvents,
-        ITaskSubmitter taskSubmitter, BuildingContext buildingContext, BuildingVisualThemeSO buildingVisualThemeSO
+        ITaskSubmitter taskSubmitter, BuildingContext buildingContext, BuildingVisualThemeSO buildingVisualThemeSO,
+        GameEvents gameEvents
         )
     {
         civID = civId;
@@ -44,6 +46,8 @@ public class BuildingManager : IDisposable
 
         this.buildingContext = buildingContext;
         this.buildingVisualThemeSO = buildingVisualThemeSO;
+
+        this.gameEvents = gameEvents;
 
         this.localEvents.BuildingDestroyed += BuildingDestroyed;
         this.localEvents.BlueprintCreated += OnBlueprintCompleted;
@@ -201,10 +205,11 @@ public class BuildingManager : IDisposable
         buildings.Add(newBuilding);
 
         gridSystem.PlaceEntity(startPos.x, startPos.y, newBuilding);
-        territoryVisualizer.UpdateTerritory(civID, startPos, buildingData.TerritoryRadius, civColor, newBuilding.Width, newBuilding.Height);
+        //territoryVisualizer.UpdateTerritory(civID, startPos, buildingData.TerritoryRadius, civColor, newBuilding.Width, newBuilding.Height);
 
         UpdateBuildingLimits(buildingData, 0, 1, -1);
         localEvents.InvokeBuildingCreated(newBuilding);
+        if(newBuilding.IsTerritoryExpander) gameEvents.InvokeTerritoryChanged(newBuilding, civColor, civID);
     }
 
     public void Dispose()
@@ -216,6 +221,7 @@ public class BuildingManager : IDisposable
         foreach(BuildingEntity building in buildings)
         {
             gridSystem.RemovePlacedEntity(building);
+            if (building.IsTerritoryExpander) gameEvents.InvokeTerritoryChanged(building, civColor, civID);
         }
         buildings.Clear();
 
@@ -223,6 +229,7 @@ public class BuildingManager : IDisposable
         {
             gridSystem.RemovePlacedEntity(blueprint);
         }
+        activeConstructions.Clear();
     }
 
     private void BuildingDestroyed(BuildingEntity destroyedBuilding)
@@ -230,6 +237,7 @@ public class BuildingManager : IDisposable
         buildings.Remove(destroyedBuilding);
         gridSystem.RemovePlacedEntity(destroyedBuilding);
         UpdateBuildingLimits(destroyedBuilding.BuildingData, 0, -1, 0);
+        if (destroyedBuilding.IsTerritoryExpander) gameEvents.InvokeTerritoryChanged(destroyedBuilding, civColor, civID);
     }
 
     private void OnBlueprintCompleted(BlueprintEntity blueprintEntity)
@@ -244,7 +252,7 @@ public class BuildingManager : IDisposable
         {
             BuildingEntity buildingToRemove = buildings[buildings.Count-1];
             buildingToRemove.RemoveBuilding();
-            territoryVisualizer.UpdateTerritory(civID, buildingToRemove.Position, buildingToRemove.TerritoryRadius, civColor, buildingToRemove.Width, buildingToRemove.Height);
+            //territoryVisualizer.UpdateTerritory(civID, buildingToRemove.Position, buildingToRemove.TerritoryRadius, civColor, buildingToRemove.Width, buildingToRemove.Height);
         }
     }
 }

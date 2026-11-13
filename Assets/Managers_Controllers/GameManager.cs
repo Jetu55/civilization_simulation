@@ -10,6 +10,8 @@ public class GameManager : ValidatedMonoBehaviour, IDIInitializer
     //[Inject] CitizenVisualizer citizenVisualizer;
     [Inject] BuildingVisualizer buildingVisualizer;
     [Inject] GameUIController gameUIController;
+    [Inject] FullTerritoryVisualizer fullTerritoryVisualizer;
+    [Inject] BorderTerritoryVisualizer borderTerritoryVisualizer;
 
     [Header("References")]
     [SerializeField] GameSettings gameSettings;
@@ -53,17 +55,23 @@ public class GameManager : ValidatedMonoBehaviour, IDIInitializer
         BiomeResourceCatalog biomeResourceCatalog = new BiomeResourceCatalog(biomeList);
         
         worldController.Init(biomeList);
-        
+        GridSystem gridSystem = worldController.GridSystem;
+
+        borderTerritoryVisualizer.Init(gridSystem.Width, gridSystem.Height, gridSystem);
+        fullTerritoryVisualizer.Init(gridSystem.Width, gridSystem.Height, gridSystem);
+
+        new UITerritoryEventsHandler(uiEvents, borderTerritoryVisualizer, fullTerritoryVisualizer);
+
         gameUIController.Init(biomeResourceCatalog, citizenRaceList);
 
         PlayerToolManager playerToolManager = new PlayerToolManager(uiEvents, civilizationManager, selectionHighlight, biomeResourceCatalog, civilizationManager);
-        PlayerGridInteraction playerGridInteraction = new PlayerGridInteraction(worldController.GridSystem, gridEvents, logger, playerToolManager.DefaultTool, uiEvents);
-        new UIEventsHandler(uiEvents, playerToolManager, playerGridInteraction);
+        PlayerGridInteraction playerGridInteraction = new PlayerGridInteraction(gridSystem, gridEvents, logger, playerToolManager.DefaultTool, uiEvents);
+        new UIPlayerToolEventsHandler(uiEvents, playerToolManager, playerGridInteraction);
 
         playerController.Init(worldController, gameSettings.ControlsSettings, playerGridInteraction);
         dayNightCycle.Init(gameSettings.VisualSettings, gameEvents);
 
-        IPathFinding pathFinding = new GreedyPathFinding(worldController.GridSystem);
+        IPathFinding pathFinding = new GreedyPathFinding(gridSystem);
 
         buildingVisualizer.Init();
         civilizationManager.Init(worldController.GridSystem, registry, pathFinding, civParentHolder, citizenRaceList);

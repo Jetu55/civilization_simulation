@@ -12,7 +12,6 @@ public class PlaceResourceTool : IPlayerTool
     public void OnEnter() { }
     public void OnExit()
     {
-        currentResource = null;
     }
 
     public void OnHover(in GridInteractionContext context)
@@ -41,12 +40,5 @@ public class PlaceResourceTool : IPlayerTool
         BiomeDataSO currentBiome = context.GridSystem.GetBiomeData(context.GridPosition.x, context.GridPosition.y);
 
         return biomeResourceCatalog.IsResourceAllowedOnBiome(currentResource, currentBiome);
-
-        //foreach (var spawn in currentBiome.SpawnableResources)
-        //{
-        //    if (spawn.Resource == resourceToPlace) return true;
-        //}
-
-        //return false;
     }
 }

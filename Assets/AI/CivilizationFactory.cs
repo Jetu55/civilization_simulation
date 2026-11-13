@@ -18,6 +18,7 @@ public class CivilizationFactory
     readonly ILogger logger;
     readonly BountyBoardService bountyBoardService;
     readonly ICivilizationIdentifier civilizationIdentifier;
+    readonly GameEvents gameEvents;
 
     readonly TaskQueries taskQueries;
 
@@ -29,7 +30,7 @@ public class CivilizationFactory
         GlobalCivilizationEvents globalEvents, SpatialEntityRegistry entityRegistry,
         TerritoryVisualizer territoryVisualizer, GridSystem gridSystem, GridEvents gridEvents,
         IPathFinding pathFinding, ILogger logger, BountyBoardService bountyBoardService,
-        ICivilizationIdentifier civilizationIdentifier
+        ICivilizationIdentifier civilizationIdentifier, GameEvents gameEvents
         )
     {
         this.civDict = civDict ?? throw new ArgumentNullException(nameof(civDict));
@@ -43,6 +44,7 @@ public class CivilizationFactory
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         this.bountyBoardService = bountyBoardService ?? throw new ArgumentNullException(nameof(bountyBoardService));
         this.civilizationIdentifier = civilizationIdentifier ?? throw new ArgumentNullException(nameof(civilizationIdentifier));
+        this.gameEvents = gameEvents;
 
         this.taskQueries = new TaskQueries();
     }
@@ -92,7 +94,7 @@ public class CivilizationFactory
 
         BuildingContext _buildingContext = new BuildingContext(localEvents, resourceManager, civCombinedBonus);
         BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, localEvents);
-        BuildingManager buildingManager = new BuildingManager(buildingRegistry, territoryVisualizer, id, gridSystem, data.CivColor, localEvents, taskManager, _buildingContext, citizenRaceSO.BuildingVisuals);
+        BuildingManager buildingManager = new BuildingManager(buildingRegistry, territoryVisualizer, id, gridSystem, data.CivColor, localEvents, taskManager, _buildingContext, citizenRaceSO.BuildingVisuals, gameEvents);
 
         if(!placementMethod.Invoke(buildingManager, out Vector2Int startPos))
         {

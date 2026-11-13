@@ -19,6 +19,7 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
 
     GridSystem gridSystem;
     [Inject] GridEvents gridEvents;
+    [Inject] GameEvents gameEvents;
     SpatialEntityRegistry entityRegistry;
     IPathFinding pathFinding;
     [Inject] ILogger logger;
@@ -59,7 +60,8 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
             pathFinding,
             logger,
             bountyBoardService,
-            this
+            this,
+            gameEvents
             );
     }
 
