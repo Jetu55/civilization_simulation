@@ -9,7 +9,6 @@ public class CivilizationFactory
     IReadOnlyCollection<Civilization> CivList => civDict.Values;
     IReadOnlyCollection<byte> CivIds => civDict.Keys;
     readonly List<BuildingDataSO> defaultBuildingsList;
-    readonly TerritoryVisualizer territoryVisualizer;
     readonly GridSystem gridSystem;
     readonly GlobalCivilizationEvents globalEvents;
     readonly SpatialEntityRegistry entityRegistry;
@@ -28,7 +27,7 @@ public class CivilizationFactory
 
     public CivilizationFactory(Dictionary<byte, Civilization> civDict, List<BuildingDataSO> defaultBuildingsList,
         GlobalCivilizationEvents globalEvents, SpatialEntityRegistry entityRegistry,
-        TerritoryVisualizer territoryVisualizer, GridSystem gridSystem, GridEvents gridEvents,
+        GridSystem gridSystem, GridEvents gridEvents,
         IPathFinding pathFinding, ILogger logger, BountyBoardService bountyBoardService,
         ICivilizationIdentifier civilizationIdentifier, GameEvents gameEvents
         )
@@ -37,7 +36,6 @@ public class CivilizationFactory
         this.defaultBuildingsList = defaultBuildingsList ?? throw new ArgumentNullException(nameof(defaultBuildingsList));
         this.globalEvents = globalEvents ?? throw new ArgumentNullException(nameof(globalEvents));
         this.entityRegistry = entityRegistry ?? throw new ArgumentNullException(nameof(entityRegistry));
-        this.territoryVisualizer = territoryVisualizer == null ? throw new ArgumentNullException(nameof(territoryVisualizer)) : territoryVisualizer;
         this.gridSystem = gridSystem ?? throw new ArgumentNullException(nameof(gridSystem));
         this.gridEvents = gridEvents ?? throw new ArgumentNullException(nameof(gridEvents));
         this.pathFinding = pathFinding ?? throw new ArgumentNullException(nameof(pathFinding));
@@ -94,7 +92,7 @@ public class CivilizationFactory
 
         BuildingContext _buildingContext = new BuildingContext(localEvents, resourceManager, civCombinedBonus);
         BuildingRegistry buildingRegistry = new BuildingRegistry(defaultBuildingsList, localEvents);
-        BuildingManager buildingManager = new BuildingManager(buildingRegistry, territoryVisualizer, id, gridSystem, data.CivColor, localEvents, taskManager, _buildingContext, citizenRaceSO.BuildingVisuals, gameEvents);
+        BuildingManager buildingManager = new BuildingManager(buildingRegistry, id, gridSystem, data.CivColor, localEvents, taskManager, _buildingContext, citizenRaceSO.BuildingVisuals, gameEvents);
 
         if(!placementMethod.Invoke(buildingManager, out Vector2Int startPos))
         {

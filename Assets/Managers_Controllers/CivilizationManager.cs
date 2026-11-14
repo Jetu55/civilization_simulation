@@ -6,7 +6,6 @@ using Random = UnityEngine.Random;
 public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifier
 {
     [SerializeField] int initialPopulation;
-    [Inject] TerritoryVisualizer territoryVisualizer;
 
     [SerializeField] List<BuildingDataSO> defaultBuildingsList;
 
@@ -45,8 +44,6 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
         this.civParentHolder = civParentHolder != null ? civParentHolder : throw new ArgumentNullException(nameof(civParentHolder));
         this.citizenRaceList = citizenRaceList ?? throw new ArgumentNullException(nameof(citizenRaceList));
 
-        territoryVisualizer.Init(gridSystem);
-
         bountyBoardService = new BountyBoardService(this);
 
         factory = new CivilizationFactory(
@@ -54,7 +51,6 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
             defaultBuildingsList,
             globalEvents,
             entityRegistry,
-            territoryVisualizer,
             gridSystem,
             gridEvents,
             pathFinding,

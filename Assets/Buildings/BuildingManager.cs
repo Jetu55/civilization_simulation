@@ -12,7 +12,6 @@ public class BuildingManager : IDisposable
     private readonly LocalCivilizationEvents localEvents;
 
     private readonly List<BuildingEntity> buildings = new List<BuildingEntity>();
-    private readonly TerritoryVisualizer territoryVisualizer;
     private readonly Color civColor;
 
     private readonly BuildingContext buildingContext;
@@ -30,7 +29,7 @@ public class BuildingManager : IDisposable
 
     const int TERRITORY_EXPANDER_EXTRA_RANGE = 10;
 
-    public BuildingManager(BuildingRegistry buildingRegistry, TerritoryVisualizer territoryVisualizer,
+    public BuildingManager(BuildingRegistry buildingRegistry,
         byte civId, GridSystem gridSystem, Color civColor, LocalCivilizationEvents localEvents,
         ITaskSubmitter taskSubmitter, BuildingContext buildingContext, BuildingVisualThemeSO buildingVisualThemeSO,
         GameEvents gameEvents
@@ -39,7 +38,6 @@ public class BuildingManager : IDisposable
         civID = civId;
         this.gridSystem = gridSystem ?? throw new ArgumentNullException(nameof(gridSystem));
         this.buildingRegistry = buildingRegistry ?? throw new ArgumentNullException(nameof(buildingRegistry));
-        this.territoryVisualizer = territoryVisualizer ? territoryVisualizer : throw new ArgumentNullException(nameof(territoryVisualizer));
         this.civColor = civColor;
         this.localEvents = localEvents;
         this.taskSubmitter = taskSubmitter;
@@ -205,7 +203,6 @@ public class BuildingManager : IDisposable
         buildings.Add(newBuilding);
 
         gridSystem.PlaceEntity(startPos.x, startPos.y, newBuilding);
-        //territoryVisualizer.UpdateTerritory(civID, startPos, buildingData.TerritoryRadius, civColor, newBuilding.Width, newBuilding.Height);
 
         UpdateBuildingLimits(buildingData, 0, 1, -1);
         localEvents.InvokeBuildingCreated(newBuilding);
@@ -252,7 +249,6 @@ public class BuildingManager : IDisposable
         {
             BuildingEntity buildingToRemove = buildings[buildings.Count-1];
             buildingToRemove.RemoveBuilding();
-            //territoryVisualizer.UpdateTerritory(civID, buildingToRemove.Position, buildingToRemove.TerritoryRadius, civColor, buildingToRemove.Width, buildingToRemove.Height);
         }
     }
 }
