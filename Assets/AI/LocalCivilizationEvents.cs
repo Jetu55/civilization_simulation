@@ -35,8 +35,8 @@ public class LocalCivilizationEvents
     public void InvokeBlueprintDestroyed(BlueprintEntity blueprint) => BlueprintDestroyed?.Invoke(blueprint);
 
 
-    public GeneralEvents General = new GeneralEvents();
-    public class GeneralEvents
+    public BonusEvents Bonus = new BonusEvents();
+    public class BonusEvents
     {
         public event Action<CivilizationBonusData> BuildingBonusAdded;
         public void InvokeBuildingBonusAdded(CivilizationBonusData bonus) => BuildingBonusAdded?.Invoke(bonus);

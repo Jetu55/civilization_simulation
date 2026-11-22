@@ -349,7 +349,7 @@ public class GridSystem : IDisposable
 
         if (node.GridEntityID != -1 && entities.TryGetValue(node.GridEntityID, out IGridEntity entity))
         {
-            entityString = entity.ToString();
+            entityString = entity.Stringify();
         }
 
         return $"X: {x}, Z: {z}, Biome Name: {biomeList[node.BiomeIndex].BiomeName}, Entity: {entityString}, OwnerID: {node.OwnerID}, IsWalkable: {IsGridWalkable(x,z)}";

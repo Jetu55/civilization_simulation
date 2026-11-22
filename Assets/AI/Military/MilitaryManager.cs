@@ -128,24 +128,24 @@ public class MilitaryManager : IDisposable
     public void AddAttackingTask(ICitizenTask task)
     {
         OngoingAttackingTasks.Add(task);
-        task.OnTaskEnded += OnAttackingTaskEnded;
+        task.TaskEnded += OnAttackingTaskEnded;
     }
 
     public void AddDefendingTask(ICitizenTask task)
     {
         OngoingDefendingTasks.Add(task);
-        task.OnTaskEnded += OnDefendingTaskEnded;
+        task.TaskEnded += OnDefendingTaskEnded;
     }
 
     void OnAttackingTaskEnded(ICitizenTask task, TaskResult _)
     {
-        task.OnTaskEnded -= OnAttackingTaskEnded;
+        task.TaskEnded -= OnAttackingTaskEnded;
         OngoingAttackingTasks.Remove(task);
     }
 
     void OnDefendingTaskEnded(ICitizenTask task, TaskResult _)
     {
-        task.OnTaskEnded -= OnDefendingTaskEnded;
+        task.TaskEnded -= OnDefendingTaskEnded;
         OngoingDefendingTasks.Remove(task);
     }
 

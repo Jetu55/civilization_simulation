@@ -378,7 +378,7 @@ public class ResidentialBuildingModule : IBuildingModule
         this.CitizenSpawnRateBonus = citizenSpawnRateBonus;
 
         CivilizationBonusData civBonusData = new CivilizationBonusData(0, 0, 0, citizenSpawnRateBonus);
-        localEvents.General.InvokeBuildingBonusAdded(civBonusData);
+        localEvents.Bonus.InvokeBuildingBonusAdded(civBonusData);
     }
 
     public void Execute(CitizenEntity citizen)
@@ -398,7 +398,7 @@ public class ResidentialBuildingModule : IBuildingModule
     public void OnDestroy()
     {
         CivilizationBonusData civBonusData = new CivilizationBonusData(0, 0, 0, -CitizenSpawnRateBonus);
-        localEvents.General.InvokeBuildingBonusRemoved(civBonusData);
+        localEvents.Bonus.InvokeBuildingBonusRemoved(civBonusData);
     }
 
     //UI TEST

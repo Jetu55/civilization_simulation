@@ -137,7 +137,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IAttackable
         IsValid = false;
     }
 
-    public override string ToString()
+    public string Stringify()
     {
         string desc = $"Building: {BuildingData.BuildingName}, OwnerID: {OwnerID} Modules: ";
         foreach (IBuildingModule module in modules.Values)

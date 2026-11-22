@@ -8,7 +8,7 @@ public class TaskQueries
 {
     private bool TryGetEntity<T>(Vector3 pos, Func<int, IEnumerable<T>> list, Func<T,bool> condition, CitizenTaskContext context, out T entity) where T : class, IGridEntity
     {
-        using(PerformanceLogger.Sample("TaskQueries.TryGetEntity"))
+        using(PerformanceLogger.Sample("SpatialEntityRegistry.GetEntities"))
         {
             for (int i = 0; i <= context.MaxSearchIterations; i++)
             {

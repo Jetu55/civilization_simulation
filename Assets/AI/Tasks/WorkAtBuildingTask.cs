@@ -8,7 +8,7 @@ public class WorkAtBuildingTask : ICitizenTask
 {
     public int Priority { get; private set; }
     public bool IsCompleted { get; private set; }
-    public event Action<ICitizenTask, TaskResult> OnTaskEnded;
+    public event Action<ICitizenTask, TaskResult> TaskEnded;
     public string Name => "WorkAtBuildingTask";
 
     private BuildingType type;
@@ -100,7 +100,7 @@ public class WorkAtBuildingTask : ICitizenTask
     {
         IsCompleted = true;
         building = null;
-        OnTaskEnded?.Invoke(this, result);
+        TaskEnded?.Invoke(this, result);
     }
 
     public bool CanBeDoneByCitizen(CitizenEntity citizen)

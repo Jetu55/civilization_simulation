@@ -4,7 +4,7 @@ public class StoreResourcesTask : ICitizenTask
 {
     public int Priority => 99;
     public bool IsCompleted { get; private set; }
-    public event Action<ICitizenTask, TaskResult> OnTaskEnded;
+    public event Action<ICitizenTask, TaskResult> TaskEnded;
     public string Name => "StoreResourceTask";
 
     private BuildingEntity targetStorage;
@@ -69,7 +69,7 @@ public class StoreResourcesTask : ICitizenTask
     private void EndTask(TaskResult result)
     {
         IsCompleted = true;
-        OnTaskEnded?.Invoke(this, result);
+        TaskEnded?.Invoke(this, result);
     }
 
     public bool CanBeDoneByCitizen(CitizenEntity citizen)

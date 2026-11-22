@@ -12,7 +12,7 @@ public interface ITask
 public interface ICitizenTask : ITask
 {
     void UpdateTask(CitizenEntity executor, CitizenTaskContext context);
-    event Action<ICitizenTask, TaskResult> OnTaskEnded;
+    event Action<ICitizenTask, TaskResult> TaskEnded;
     ICitizenTask CloneTask();
     bool CanBeDoneByCitizen(CitizenEntity citizen);
 }

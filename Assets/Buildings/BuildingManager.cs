@@ -149,13 +149,13 @@ public class BuildingManager : IDisposable
 
     private void OnConstructionTaskEnded(ICitizenTask task, TaskResult result)
     {
-        task.OnTaskEnded -= OnConstructionTaskEnded;
+        task.TaskEnded -= OnConstructionTaskEnded;
 
         if (activeConstructions.TryGetValue(task, out BlueprintEntity blueprint))
         {
             if (result != TaskResult.Success)
             {
-                Debug.LogError("Ez nem error, csak jelzés, hogy volt olyan épület aminek Failed lett a ConstructionQueue-ja");
+                Debug.LogWarning("Ez nem hiba, csak jelzés, hogy volt olyan épület aminek Failed lett a ConstructionQueue-ja");
                 UpdateBuildingLimits(blueprint.BuildingData, 0, 0, -1);
                 gridSystem.RemovePlacedEntity(blueprint);
             }
@@ -173,12 +173,12 @@ public class BuildingManager : IDisposable
                 current.Pending + PendingChange,
                 current.Max + MaxChange
                 );
-        Debug.Log($"Building Limits: {buildingData.BuildingName} - Max: {buildingsLimits[buildingData].Max} - Current: {buildingsLimits[buildingData].Count} - Pending: {buildingsLimits[buildingData].Pending}");
+        //Debug.Log($"Building Limits: {buildingData.BuildingName} - Max: {buildingsLimits[buildingData].Max} - Current: {buildingsLimits[buildingData].Count} - Pending: {buildingsLimits[buildingData].Pending}");
     }
 
     private void FinalizeConstructionTask(ICitizenTask task, BlueprintEntity blueprint)
     {
-        task.OnTaskEnded += OnConstructionTaskEnded;
+        task.TaskEnded += OnConstructionTaskEnded;
         task.Start(taskSubmitter);
         activeConstructions[task] = blueprint;
         localEvents.InvokeBlueprintPlaced(blueprint);
@@ -193,7 +193,7 @@ public class BuildingManager : IDisposable
         else
         {
             buildingsLimits[buildingData] = new BuildingCounts(0, 0, amount);
-            Debug.Log($"Building Limits: {buildingData.BuildingName} - Max: {buildingsLimits[buildingData].Max} - Current: {buildingsLimits[buildingData].Count} - Pending: {buildingsLimits[buildingData].Pending}");
+            //Debug.Log($"Building Limits: {buildingData.BuildingName} - Max: {buildingsLimits[buildingData].Max} - Current: {buildingsLimits[buildingData].Count} - Pending: {buildingsLimits[buildingData].Pending}");
         }
     }
 

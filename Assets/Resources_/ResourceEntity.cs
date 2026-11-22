@@ -57,7 +57,7 @@ public class ResourceEntity : IGridEntity
         }
     }
 
-    override public string ToString()
+    public string Stringify()
     {
         return $"{ResourceData.ResourceName} - {CurrentAmount} left";
     }

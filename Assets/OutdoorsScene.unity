@@ -278,13 +278,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 157207112}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.38268343, y: 0, z: 0, w: 0.92387956}
+  m_LocalRotation: {x: 0.39496422, y: 0.24453406, z: -0.015729157, w: 0.88541454}
   m_LocalPosition: {x: -65.60765, y: 76.05525, z: -130.90651}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1120112781}
-  m_LocalEulerAnglesHint: {x: 45, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 45, y: 36.5, z: 13.52}
 --- !u!114 &157207116
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -323,7 +323,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 275857657}
-  - component: {fileID: 275857656}
   - component: {fileID: 275857655}
   - component: {fileID: 275857654}
   - component: {fileID: 275857653}
@@ -373,23 +372,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a653f9ed7d46c384f8fc60ee8fda4dd6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  material: {fileID: 2100000, guid: a4a3dde9daea5bd4ea8c2de98cb624d6, type: 2}
   blueprintMaterial: {fileID: 2100000, guid: 42f166b5b9d8abf46b9473b85615d26c, type: 2}
---- !u!114 &275857656
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 275857652}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a945a5f939ebddd44b8c9e9e34e9696f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  overlayMesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
-  overlayMaterial: {fileID: 2100000, guid: 4c8acf4a99a084146a2ba681444f97a5, type: 2}
-  heightOffset: 0.05
 --- !u!4 &275857657
 Transform:
   m_ObjectHideFlags: 0
@@ -419,7 +402,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FullTerritoryVisualizer
   opacity: 100
   heightOffset: 0.04
-  urpUnlitShader: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
+  territoryMaterialPrefab: {fileID: 2100000, guid: 4050e470f56a3b74ea01c778b4da45a4, type: 2}
 --- !u!114 &275857659
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -434,7 +417,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BorderTerritoryVisualizer
   opacity: 255
   heightOffset: 0.05
-  urpUnlitShader: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
+  territoryMaterialPrefab: {fileID: 2100000, guid: 4050e470f56a3b74ea01c778b4da45a4, type: 2}
 --- !u!1 &555214482
 GameObject:
   m_ObjectHideFlags: 0
@@ -1410,6 +1393,7 @@ MonoBehaviour:
   chunkPrefab: {fileID: 9052157074373458048, guid: e56d6f546bab0da48813131a588c0c64, type: 3}
   chunkHolder: {fileID: 1839879664}
   heightMap: {fileID: 2800000, guid: 8ee621bbbda212340a50fd9421445722, type: 3}
+  seed: 2168
   worldWidth: 1000
   worldHeight: 1000
   chunkSize: 100
@@ -1478,7 +1462,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eb4c99641e9b21343ac7c4ac77af70b5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  initialPopulation: 20
+  initialPopulation: 80
   defaultBuildingsList:
   - {fileID: 11400000, guid: 94dfab3131e62a74584722ba1ed627e0, type: 2}
   - {fileID: 11400000, guid: 6d392fc25c5f9834f8c239ce2242a1e5, type: 2}
@@ -1486,7 +1470,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ae9ed3a721892764dbf921f690240bad, type: 2}
   - {fileID: 11400000, guid: 256468f6f909b9f4a982a545bd5df434, type: 2}
   - {fileID: 11400000, guid: c68fdff4a19bec7499070a21cf277a3c, type: 2}
-  civilizationCount: 4
+  civilizationCount: 80
   startWithMaxResources: 1
 --- !u!114 &1498867083
 MonoBehaviour:
@@ -1505,7 +1489,6 @@ MonoBehaviour:
   - {fileID: 1498867076}
   - {fileID: 1498867077}
   - {fileID: 1498867082}
-  - {fileID: 275857656}
   - {fileID: 275857655}
   - {fileID: 275857654}
   - {fileID: 275857653}

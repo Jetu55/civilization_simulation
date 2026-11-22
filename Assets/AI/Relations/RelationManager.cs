@@ -11,7 +11,7 @@ public class RelationManager : IDisposable
     readonly ICivilizationIdentifier civilizationIdentifier;
     readonly byte ownId;
 
-    public RelationManager(IReadOnlyCollection<byte> civIds, CivilizationData civData,
+    public RelationManager(List<Civilization> civs, CivilizationData civData,
         GlobalCivilizationEvents globalEvents, LocalCivilizationEvents localEvents,
         ICivilizationIdentifier civilizationIdentifier
         )
@@ -23,7 +23,7 @@ public class RelationManager : IDisposable
         ownId = civData.ID;
         this.civilizationIdentifier = civilizationIdentifier ?? throw new ArgumentNullException(nameof(civilizationIdentifier));
 
-        foreach (byte civId in civIds) InitCivilizationRelations(civId);
+        foreach (Civilization civ in civs) InitCivilizationRelations(civ);
 
         globalEvents.CivilizationCreated += OnCivilizationCreated;
         globalEvents.CivilizationDisposed += OnCivilizationDisposed;
@@ -67,16 +67,15 @@ public class RelationManager : IDisposable
         return false;
     }
 
-    void InitCivilizationRelations(byte civId)
+    void InitCivilizationRelations(Civilization civ)
     {
-        if (civId == ownId) return;
-        Civilization civ = civilizationIdentifier.GetCivilization(civId);
-        Relations[civId] = new Relation(ownRace.GetDefaultRaceRelations(civ.Data.RaceSO), localEvents, civ.Data);
+        if (civ == null || civ.Data.ID == ownId) return;
+        Relations[civ.Data.ID] = new Relation(ownRace.GetDefaultRaceRelations(civ.Data.RaceSO), localEvents, civ.Data);
     }
 
     void OnCivilizationCreated(byte civId)
     {
-        InitCivilizationRelations(civId);
+        InitCivilizationRelations(civilizationIdentifier.GetCivilization(civId));
     }
 
     void OnCivilizationDisposed(byte civId)

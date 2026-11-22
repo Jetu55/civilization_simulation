@@ -10,6 +10,12 @@ public class CitizenVisualizer : MonoBehaviour
 
     const float CITIZEN_ROTATION_SPEED = 4f;
 
+    // 1. GC-fix: osztályszintre emelt Ray tömb
+    readonly Ray[] screenRays = new Ray[4];
+    readonly Dictionary<EntityId, DynamicRenderGroup> renderGroups = new Dictionary<EntityId, DynamicRenderGroup>();
+
+    CameraPosition camPos;
+
     void Awake()
     {
         gameEvents.CameraHeightChanged += OnCameraHeightChanged;
@@ -49,7 +55,6 @@ public class CitizenVisualizer : MonoBehaviour
                 batches.Add(new Matrix4x4[batchSize]);
             }
 
-            // GC-Mentes Draw Call!
             for (int i = 0; i < neededBatches; i++)
             {
                 int currentBatchSize = Mathf.Min(batchSize, totalInstances - i * batchSize);
@@ -57,23 +62,11 @@ public class CitizenVisualizer : MonoBehaviour
 
                 matrices.CopyTo(i * batchSize, currentArray, 0, currentBatchSize);
 
-                // Ha nem teli a tömb, a "szemetet" kilökjük a pálya alá a világűrbe, hogy a Unity ne haljon le!
-                if (currentBatchSize < batchSize)
-                {
-                    Matrix4x4 hiddenMatrix = Matrix4x4.TRS(new Vector3(0, -10000, 0), Quaternion.identity, Vector3.zero);
-                    for (int j = currentBatchSize; j < batchSize; j++)
-                    {
-                        currentArray[j] = hiddenMatrix;
-                    }
-                }
-
-                // Mindig pontosan batchSize (1023) elemet adunk át, mert a felesleg úgyse látszik
-                Graphics.DrawMeshInstanced(mesh, 0, material, currentArray, batchSize);
+                // Csak a tényleges darabszámot (currentBatchSize) rajzoljuk ki
+                Graphics.DrawMeshInstanced(mesh, 0, material, currentArray, currentBatchSize);
             }
         }
     }
-
-    readonly Dictionary<GameObject, DynamicRenderGroup> renderGroups = new Dictionary<GameObject, DynamicRenderGroup>();
 
     private void Update()
     {
@@ -89,13 +82,10 @@ public class CitizenVisualizer : MonoBehaviour
 
             Plane groundPlane = new Plane(Vector3.up, Vector3.zero);
 
-            Ray[] screenRays = new Ray[4]
-            {
-                cam.ViewportPointToRay(new Vector3(0, 0, 0)),
-                cam.ViewportPointToRay(new Vector3(1, 0, 0)),
-                cam.ViewportPointToRay(new Vector3(0, 1, 0)),
-                cam.ViewportPointToRay(new Vector3(1, 1, 0))
-            };
+            screenRays[0] = cam.ViewportPointToRay(new Vector3(0, 0, 0));
+            screenRays[1] = cam.ViewportPointToRay(new Vector3(1, 0, 0));
+            screenRays[2] = cam.ViewportPointToRay(new Vector3(0, 1, 0));
+            screenRays[3] = cam.ViewportPointToRay(new Vector3(1, 1, 0));
 
             float minX = float.MaxValue, maxX = float.MinValue;
             float minZ = float.MaxValue, maxZ = float.MinValue;
@@ -114,8 +104,12 @@ public class CitizenVisualizer : MonoBehaviour
 
             foreach (Civilization civ in civilizationManager.Civilizations)
             {
-                foreach (CitizenEntity citizen in civ.CitizenManager.Citizens)
+                IReadOnlyList<CitizenEntity> citizens = civ.CitizenManager.Citizens;
+                int citizenCount = citizens.Count;
+
+                for (int i = 0; i < citizenCount; i++)
                 {
+                    CitizenEntity citizen = citizens[i];
                     Vector3 citizenWorldPos = citizen.WorldPosition;
 
                     if (citizenWorldPos.x < minX || citizenWorldPos.x > maxX || citizenWorldPos.z < minZ || citizenWorldPos.z > maxZ) continue;
@@ -123,14 +117,16 @@ public class CitizenVisualizer : MonoBehaviour
                     GameObject prefab = citizen.VisualPrefab;
                     if (prefab == null) continue;
 
-                    if (!renderGroups.ContainsKey(prefab))
+                    EntityId prefabId = prefab.GetEntityId();
+                    if (!renderGroups.TryGetValue(prefabId, out DynamicRenderGroup group))
                     {
-                        renderGroups[prefab] = new DynamicRenderGroup(prefab);
+                        group = new DynamicRenderGroup(prefab);
+                        renderGroups.Add(prefabId, group);
                     }
 
                     Quaternion rotation = Quaternion.identity;
 
-                    if(camPos == CameraPosition.CLOSE)
+                    if (camPos == CameraPosition.CLOSE)
                     {
                         Vector3 moveDir = citizen.TargetWorldPosition - citizenWorldPos;
 
@@ -142,7 +138,7 @@ public class CitizenVisualizer : MonoBehaviour
                     }
 
                     Matrix4x4 matrix = Matrix4x4.TRS(citizenWorldPos, rotation, Vector3.one);
-                    renderGroups[prefab].AddMatrix(matrix);
+                    group.AddMatrix(matrix);
                 }
             }
         }
@@ -156,7 +152,6 @@ public class CitizenVisualizer : MonoBehaviour
         }
     }
 
-    CameraPosition camPos;
     void OnCameraHeightChanged(CameraPosition cameraPosition)
     {
         camPos = cameraPosition;

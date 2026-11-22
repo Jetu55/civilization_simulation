@@ -10,7 +10,6 @@ public class BuildingVisualizer : MonoBehaviour
     readonly Dictionary<BuildingEntity, GameObject> buildings = new Dictionary<BuildingEntity, GameObject>();
     readonly Dictionary<BuildingEntity, BuildingDeteriorationVisualizer> deteriorationVisualizers = new Dictionary<BuildingEntity, BuildingDeteriorationVisualizer>();
 
-    [SerializeField] Material material;
     [SerializeField] Material blueprintMaterial;
 
     void OnDestroy()
@@ -45,8 +44,6 @@ public class BuildingVisualizer : MonoBehaviour
             BuildingDeteriorationVisualizer visualizer = new BuildingDeteriorationVisualizer(building.HP, buildingGO.GetComponent<Renderer>());
             deteriorationVisualizers[building] = visualizer;
             buildings[building] = buildingGO;
-
-            //DrawSimpleTerritory(building, buildingGO);
         }
     }
 
@@ -70,28 +67,5 @@ public class BuildingVisualizer : MonoBehaviour
                 blueprints.Remove(blueprint);
             }
         }
-    }
-
-    //Debug territory drawer
-    private void DrawSimpleTerritory(BuildingEntity building, GameObject buildingGO)
-    {
-        int radius = building.BuildingData.TerritoryRadius;
-
-        Vector3 center = new Vector3(building.Position.x + building.Width / 2, 0.01f, building.Position.y + building.Height);
-        GameObject territoryGO = GameObject.CreatePrimitive(PrimitiveType.Cube);
-
-        int size = 0;
-        if (building.Height % 2 == 0 || building.Width % 2 == 0) size = radius * 2;
-        else size = 1 + radius * 2;
-
-        int finalWidth = building.Width % 2 == 0 ? size + building.Width : size + building.Width - 1;
-        int finalHeight = building.Height % 2 == 0 ? size + building.Height : size + building.Height - 1;
-
-        territoryGO.transform.SetParent(buildingGO.transform);
-        territoryGO.transform.position = center;
-        territoryGO.transform.localScale = new Vector3(finalWidth, 0.06f, finalHeight);
-
-        territoryGO.GetComponent<Renderer>().material = material;
-        Destroy(territoryGO.GetComponent<Collider>());
     }
 }

@@ -15,9 +15,9 @@ public class CivilizationBuildingBonusProvider : IDisposable, ICivilizationBonus
     {
         this.civEvents = civEvents ?? throw new ArgumentNullException(nameof(civEvents));
 
-        civEvents.General.BuildingBonusAdded +=
+        civEvents.Bonus.BuildingBonusAdded +=
             OnBuildingBonusAdded;
-        civEvents.General.BuildingBonusRemoved +=
+        civEvents.Bonus.BuildingBonusRemoved +=
             OnBuildingBonusRemoved;
     }
 
@@ -35,9 +35,9 @@ public class CivilizationBuildingBonusProvider : IDisposable, ICivilizationBonus
 
     public void Dispose()
     {
-        civEvents.General.BuildingBonusAdded -=
+        civEvents.Bonus.BuildingBonusAdded -=
             OnBuildingBonusAdded;
-        civEvents.General.BuildingBonusRemoved -=
+        civEvents.Bonus.BuildingBonusRemoved -=
             OnBuildingBonusRemoved;
         Disposed?.Invoke(this);
     }

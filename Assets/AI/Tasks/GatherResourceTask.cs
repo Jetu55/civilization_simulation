@@ -8,7 +8,7 @@ public class GatherResourceTask : ICitizenTask
 {
     public int Priority { get; private set; }
     public bool IsCompleted { get; private set; }
-    public event Action<ICitizenTask, TaskResult> OnTaskEnded;
+    public event Action<ICitizenTask, TaskResult> TaskEnded;
     public string Name => "GatherResourceTask";
 
     private ResourceGroup targetGroup;
@@ -86,7 +86,7 @@ public class GatherResourceTask : ICitizenTask
     private void EndTask(TaskResult result)
     {
         IsCompleted = true;
-        OnTaskEnded?.Invoke(this, result);
+        TaskEnded?.Invoke(this, result);
         targetResource = null;
     }
 

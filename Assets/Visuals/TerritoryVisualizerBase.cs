@@ -7,7 +7,7 @@ public abstract class TerritoryVisualizerBase : MonoBehaviour
     [Range(0, 255)]
     [SerializeField] protected byte opacity;
     [SerializeField] float heightOffset;
-    [SerializeField] Shader urpUnlitShader;
+    [SerializeField] Material territoryMaterialPrefab;
 
     [Inject] GameEvents gameEvents;
     Texture2D territoryMap;
@@ -74,17 +74,9 @@ public abstract class TerritoryVisualizerBase : MonoBehaviour
 
     void CreateMaterial()
     {
-        territoryMaterial = new Material(urpUnlitShader);
+        territoryMaterial = new Material(territoryMaterialPrefab);
         territoryMaterial.SetTexture("_BaseMap", territoryMap);
         territoryMaterial.SetColor("_BaseColor", Color.white);
-
-        territoryMaterial.SetFloat("_Surface", 1f);
-        territoryMaterial.SetFloat("_Blend", 0f);
-        territoryMaterial.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
-        territoryMaterial.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
-        territoryMaterial.SetInt("_ZWrite", 0);
-        territoryMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-        territoryMaterial.renderQueue = (int)RenderQueue.Transparent;
     }
 
     void CreatePanel()

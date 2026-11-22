@@ -5,9 +5,8 @@ using Random = UnityEngine.Random;
 
 public class CivilizationFactory
 {
-    readonly Dictionary<byte, Civilization> civDict;
-    IReadOnlyCollection<Civilization> CivList => civDict.Values;
-    IReadOnlyCollection<byte> CivIds => civDict.Keys;
+    readonly Civilization[] civIds;
+    readonly List<Civilization> civs;
     readonly List<BuildingDataSO> defaultBuildingsList;
     readonly GridSystem gridSystem;
     readonly GlobalCivilizationEvents globalEvents;
@@ -20,19 +19,21 @@ public class CivilizationFactory
     readonly GameEvents gameEvents;
 
     readonly TaskQueries taskQueries;
+    readonly BuildingDataSO mainBuildingSO;
 
     private const int MAX_RESOURCE_SEARCH_ITERATIONS = 2;
 
     delegate bool PlacementMethod(BuildingManager buildingManager, out Vector2Int pos);
 
-    public CivilizationFactory(Dictionary<byte, Civilization> civDict, List<BuildingDataSO> defaultBuildingsList,
+    public CivilizationFactory(Civilization[] civIds, List<Civilization> civs, List<BuildingDataSO> defaultBuildingsList,
         GlobalCivilizationEvents globalEvents, SpatialEntityRegistry entityRegistry,
         GridSystem gridSystem, GridEvents gridEvents,
         IPathFinding pathFinding, ILogger logger, BountyBoardService bountyBoardService,
         ICivilizationIdentifier civilizationIdentifier, GameEvents gameEvents
         )
     {
-        this.civDict = civDict ?? throw new ArgumentNullException(nameof(civDict));
+        this.civIds = civIds ?? throw new ArgumentNullException(nameof(civIds));
+        this.civs = civs ?? throw new ArgumentNullException(nameof(civs));
         this.defaultBuildingsList = defaultBuildingsList ?? throw new ArgumentNullException(nameof(defaultBuildingsList));
         this.globalEvents = globalEvents ?? throw new ArgumentNullException(nameof(globalEvents));
         this.entityRegistry = entityRegistry ?? throw new ArgumentNullException(nameof(entityRegistry));
@@ -45,11 +46,21 @@ public class CivilizationFactory
         this.gameEvents = gameEvents;
 
         this.taskQueries = new TaskQueries();
+
+        foreach(BuildingDataSO buildingData in defaultBuildingsList)
+        {
+            if(buildingData.HasBuildingType(BuildingType.MainBuilding))
+            {
+                mainBuildingSO = buildingData;
+            }
+        }
+
+        if(mainBuildingSO == null) throw new ArgumentNullException("[CivilizationFactory] These is no MainBuilding in default buildings");
     }
 
     public bool TryCreateCivilization(byte id, CitizenRaceSO citizenRaceSO, float initialPopulation, bool startWithMaxResources, out Civilization civ)
     {
-        if(!TryCreateCivilization(id, citizenRaceSO, initialPopulation, startWithMaxResources, RandomizedPosition, out civ))
+        if (!TryCreateCivilization(id, citizenRaceSO, initialPopulation, startWithMaxResources, RandomizedPosition, out civ))
         {
             civ = null;
             return false;
@@ -60,6 +71,11 @@ public class CivilizationFactory
 
     public bool TryCreateCivilization(byte id, CitizenRaceSO citizenRaceSO, float initialPopulation, bool startWithMaxResources, Vector2Int pos, out Civilization civ)
     {
+        if (!gridSystem.CanPlaceEntity(pos.x, pos.y, mainBuildingSO.Width, mainBuildingSO.Height, mainBuildingSO.LockRadius, id))
+        {
+            civ = null;
+            return false;
+        }
         if (!TryCreateCivilization(id, citizenRaceSO, initialPopulation, startWithMaxResources, (BuildingManager buildingManager, out Vector2Int position) => FixPosition(pos, buildingManager, out position), out civ))
         {
             civ = null;
@@ -127,7 +143,7 @@ public class CivilizationFactory
         ////TEST CIV SPAWN END
 
         CivilizationHistory civHistory = new CivilizationHistory();
-        RelationManager relationManager = new RelationManager(CivIds, data, globalEvents, localEvents, civilizationIdentifier);
+        RelationManager relationManager = new RelationManager(civs, data, globalEvents, localEvents, civilizationIdentifier);
         BountyManager bountyManager = new (bountyBoardService);
         BountyBidHandler bountyBidHandler = new (id, resourceManager, relationManager);
 
@@ -210,7 +226,8 @@ public class CivilizationFactory
             localEvents
             );
 
-        civDict[id] = civ;
+        civIds[id] = civ;
+        civs.Add(civ);
 
         globalEvents.InvokeCivilizationCreated(id);
         return true;

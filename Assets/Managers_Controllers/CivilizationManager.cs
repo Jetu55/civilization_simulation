@@ -27,8 +27,8 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
 
     BountyBoardService bountyBoardService;
 
-    readonly Dictionary<byte, Civilization> civilizationDict = new();
-    public IReadOnlyCollection<Civilization> Civilizations => civilizationDict.Values;
+    readonly Civilization[] civilizationIds = new Civilization[256];
+    public readonly List<Civilization> Civilizations = new List<Civilization>();
 
     CivilizationFactory factory;
 
@@ -47,7 +47,8 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
         bountyBoardService = new BountyBoardService(this);
 
         factory = new CivilizationFactory(
-            civilizationDict,
+            civilizationIds,
+            Civilizations,
             defaultBuildingsList,
             globalEvents,
             entityRegistry,
@@ -106,8 +107,7 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
 
     public Civilization GetCivilization(byte civId)
     {
-        if (civilizationDict.TryGetValue(civId, out Civilization civ)) return civ;
-        return null;
+        return civilizationIds[civId];
     }
 
     public bool TryPlaceCivilization(Vector2Int pos, CitizenRaceSO race, out Civilization civ)
@@ -156,8 +156,11 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
     void DisposeCiv(Civilization civ)
     {
         byte id = civ.Data.ID;
+
         globalEvents.InvokeCivilizationDisposed(id);
-        civilizationDict.Remove(id);
+
+        civilizationIds[id] = null;
+        Civilizations.Remove(civ);
         civ.Dispose();
         idProvider.RemoveID(id);
     }

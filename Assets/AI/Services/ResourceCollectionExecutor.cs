@@ -94,7 +94,7 @@ public class ResourceCollectionExecutor
 
     private void SubmitNewRequest(ICitizenTask task, ResourceGroup resGroup, float pendingAmount)
     {
-        task.OnTaskEnded += OnRequestEnded;
+        task.TaskEnded += OnRequestEnded;
         TaskData newTaskData = new TaskData { ResGroup = resGroup, Pending = pendingAmount };
         pendingResourceRequests[task] = newTaskData;
         rm.AddResourceToPending(resGroup, pendingAmount);
@@ -103,7 +103,7 @@ public class ResourceCollectionExecutor
 
     private void OnRequestEnded(ICitizenTask task, TaskResult result)
     {
-        task.OnTaskEnded -= OnRequestEnded;
+        task.TaskEnded -= OnRequestEnded;
         if (pendingResourceRequests.TryGetValue(task, out TaskData value))
         {
             //Akárhogy ér véget a task, a pendinget ki kell szedni
@@ -128,21 +128,24 @@ public class ResourceCollectionExecutor
 
     private bool TryGetResource(ResourceGroup targetGroup, Vector3 pos, out List<ResourceEntity> resources)
     {
-        for (int i = 0; i <= MAX_ITERATION_RADIUS; i++)
+        using (PerformanceLogger.Sample("SpatialEntityRegistry.GetEntities"))
         {
-            IEnumerable<ResourceEntity> enumer = entityRegistry.GetResources(pos, targetGroup, i);
-            if (enumer != null)
+            for (int i = 0; i <= MAX_ITERATION_RADIUS; i++)
             {
-                List<ResourceEntity> list = enumer.Where(r => gridSystem.GetNode(r.Position).OwnerID == CivID || gridSystem.GetNode(r.Position).OwnerID == 0).ToList();
-
-                if (list.Count > 0)
+                IEnumerable<ResourceEntity> enumer = entityRegistry.GetResources(pos, targetGroup, i);
+                if (enumer != null)
                 {
-                    resources = list;
-                    return true;
+                    List<ResourceEntity> list = enumer.Where(r => gridSystem.GetNode(r.Position).OwnerID == CivID || gridSystem.GetNode(r.Position).OwnerID == 0).ToList();
+
+                    if (list.Count > 0)
+                    {
+                        resources = list;
+                        return true;
+                    }
                 }
             }
-        }
-        resources = null;
-        return false;
+            resources = null;
+            return false;
+        }    
     }
 }

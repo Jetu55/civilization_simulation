@@ -60,12 +60,12 @@ public class BlueprintEntity : IGridEntity, ILockGrid
 
         if (currentWork >= requiredWork)
         {
-            Debug.Log($"Blueprint of {BuildingData.BuildingName} completed!");
+            //Debug.Log($"Blueprint of {BuildingData.BuildingName} completed!");
             InvokeBlueprintCompleted?.Invoke(this);
         }
     }
 
-    public override string ToString() => $"Blueprint of {BuildingData.BuildingName}: ({currentWork}/{requiredWork})";
+    public string Stringify() => $"Blueprint of {BuildingData.BuildingName}: ({currentWork}/{requiredWork})";
 
     //UI TEST
 

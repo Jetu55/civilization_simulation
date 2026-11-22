@@ -6,7 +6,7 @@ public class EatFoodTask : ICitizenTask
     public string Name => "EatFoodTask";
     public int Priority { get; private set; }
     public bool IsCompleted { get; private set; } = false;
-    public event Action<ICitizenTask, TaskResult> OnTaskEnded;
+    public event Action<ICitizenTask, TaskResult> TaskEnded;
 
     private BuildingEntity storage;
     private StorageModule storageModule;
@@ -79,6 +79,6 @@ public class EatFoodTask : ICitizenTask
     {
         IsCompleted = true;
         storage = null;
-        OnTaskEnded?.Invoke(this, result);
+        TaskEnded?.Invoke(this, result);
     }
 }
