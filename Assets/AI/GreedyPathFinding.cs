@@ -85,25 +85,4 @@ public class GreedyPathFinding : IPathFinding
 
         return bestPos;
     }
-
-    private void RefreshBestPos(Vector3Int pos, Vector3Int targetPos, ref int bestDistance, ref int bestX, ref int bestZ)
-    {
-        int distance = Math.Abs(targetPos.x - pos.x) + Math.Abs(targetPos.z - pos.z);
-        if (bestDistance > distance)
-        {
-            bestDistance = distance;
-            bestX = pos.x;
-            bestZ = pos.z;
-        }
-    }
-
-    private void RefreshBestPos2(Vector3Int pos, Vector3Int targetPos, ref int bestDistance, ref Vector3Int bestPos)
-    {
-        int distance = (targetPos.x - pos.x) * (targetPos.x - pos.x) + (targetPos.z - pos.z) * (targetPos.z - pos.z);
-        if (bestDistance > distance)
-        {
-            bestDistance = distance;
-            bestPos = pos;
-        }
-    }
 }

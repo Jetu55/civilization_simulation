@@ -57,12 +57,8 @@ public class CitizenStats
     readonly float MaxHungerStrengthMultiplicativeBonus;
     readonly float HungerRateStrengthAdditiveNegativeBonus;
 
-    private readonly CitizenAttributeBonusesSO citizenAttributeBonusesSO;
-
     public CitizenStats(CitizenBaseStats baseStats, CitizenAttributeBonusesSO citizenAttributeBonusesSO)
     {
-        this.citizenAttributeBonusesSO = citizenAttributeBonusesSO != null ? citizenAttributeBonusesSO : throw new ArgumentNullException(nameof(citizenAttributeBonusesSO));
-
         BaseDMG = citizenAttributeBonusesSO.BaseDmg;
         MovementSpeedAgilityAdditiveBonus = citizenAttributeBonusesSO.MovementSpeedAgilityAdditiveBonus;
         DmgStrengthBonusMultiplicativeBonus = citizenAttributeBonusesSO.DmgStrengthBonusMultiplicativeBonus;
@@ -75,9 +71,6 @@ public class CitizenStats
 
         HealthScript = new Health(baseStats.MaxHP);
 
-        //baseMaxHP = baseStats.MaxHP;
-        //MaxHP = baseStats.MaxHP;
-        //HP = MaxHP;
         dmg = BaseDMG;
         movementSpeed = baseStats.MoveSpeed;
         happinessPerSec = baseStats.HappinesPerMinute * MIN_TO_SEC;

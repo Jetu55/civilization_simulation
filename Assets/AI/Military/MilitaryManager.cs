@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Random = UnityEngine.Random;
-using UnityEngine;
 
 public class MilitaryManager : IDisposable
 {

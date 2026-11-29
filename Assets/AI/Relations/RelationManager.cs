@@ -52,7 +52,7 @@ public class RelationManager : IDisposable
             return true;
         }
 
-        status = RelationStatus.Enemy;
+        status = RelationStatus.Hostile;
         return false;
     }
 

@@ -21,9 +21,9 @@ MonoBehaviour:
     Value: 30
   minimumTimeBetween: 0
   accumulationDataPerSec:
-    StrengthAccumulation: 0
-    AgilityAccumulation: 0
-    IntelligenceAccumulation: 0
+    StrengthAccumulation: 0.4
+    AgilityAccumulation: 0.1
+    IntelligenceAccumulation: 0.3
   workModifier:
     StrengthMultiplier: 0.7
     AgilityMultiplier: 0.2

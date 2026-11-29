@@ -13,10 +13,11 @@ public class CivilizationStatManager : IDisposable
     private readonly CitizenRaceSO race;
 
     private bool averagesDirty = false;
+    private float previousFoodConsumption = 0f;
 
-    private int averageStrength = 0;
+    private float averageStrength = 0;
     private int totalStrength = 0;
-    public int AverageStrength
+    public float AverageStrength
     { 
         get
         {
@@ -35,14 +36,11 @@ public class CivilizationStatManager : IDisposable
         {
             if (totalStrength == value) return;
             totalStrength = value;
-
-            float amount = race.Stats.HungerRatePerMinute + totalStrength * race.AttributeBonusesSO.HungerRateStrengthAdditiveNegativeBonus;
-            localEvents.Resource.InvokeResourceConsumptionChanged(ResourceGroup.Food, amount);
         }
     }
 
-    private int averageAgility = 0;
-    public int AverageAgility
+    private float averageAgility = 0;
+    public float AverageAgility
     {
         get
         {
@@ -56,8 +54,8 @@ public class CivilizationStatManager : IDisposable
     }
     public int TotalAgility { get; private set; }
 
-    private int averageIntelligence = 0;
-    public int AverageIntelligence
+    private float averageIntelligence = 0;
+    public float AverageIntelligence
     {
         get
         {
@@ -142,9 +140,9 @@ public class CivilizationStatManager : IDisposable
             return;
         }
 
-        AverageStrength = TotalStrength / CitizenCount;
-        AverageAgility = TotalAgility / CitizenCount;
-        AverageIntelligence = TotalIntelligence / CitizenCount;
+        AverageStrength = (float)TotalStrength / CitizenCount;
+        AverageAgility = (float)TotalAgility / CitizenCount;
+        AverageIntelligence = (float)TotalIntelligence / CitizenCount;
 
         averagesDirty = false;
     }
@@ -155,6 +153,8 @@ public class CivilizationStatManager : IDisposable
         TotalStrength += citizen.GetStrength;
         TotalAgility += citizen.GetAgility;
         TotalIntelligence += citizen.GetIntelligence;
+
+        RecalculateFoodConsumption();
     }
 
     private void OnCitizenRemoved(CitizenEntity citizen)
@@ -163,6 +163,8 @@ public class CivilizationStatManager : IDisposable
         TotalStrength -= citizen.GetStrength;
         TotalAgility -= citizen.GetAgility;
         TotalIntelligence -= citizen.GetIntelligence;
+
+        RecalculateFoodConsumption();
     }
 
     private void OnCitizenAttributesChanged(CitizenEntity citizen, AttributeStats delta)
@@ -171,5 +173,19 @@ public class CivilizationStatManager : IDisposable
         TotalStrength += delta.Strength;
         TotalAgility += delta.Agility;
         TotalIntelligence += delta.Intelligence;
+
+        RecalculateFoodConsumption();
+    }
+
+    private void RecalculateFoodConsumption()
+    {
+        float targetConsumption = CitizenCount * race.Stats.HungerRatePerMinute
+                                + TotalStrength * race.AttributeBonusesSO.HungerRateStrengthAdditiveNegativeBonus;
+
+        float delta = targetConsumption - previousFoodConsumption;
+        if (Mathf.Approximately(delta, 0f)) return;
+
+        previousFoodConsumption = targetConsumption;
+        localEvents.Resource.InvokeResourceConsumptionChanged(ResourceGroup.Food, delta);
     }
 }

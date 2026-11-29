@@ -20,12 +20,12 @@ MonoBehaviour:
   neededWork: 100
   resourceYields:
   - Type: 3
-    Value: 75
+    Value: 80
   minimumTimeBetween: 0
   accumulationDataPerSec:
-    StrengthAccumulation: 0
-    AgilityAccumulation: 0
-    IntelligenceAccumulation: 0
+    StrengthAccumulation: 0.1
+    AgilityAccumulation: 0.5
+    IntelligenceAccumulation: 0.2
   workModifier:
     StrengthMultiplier: 0
     AgilityMultiplier: 0.9

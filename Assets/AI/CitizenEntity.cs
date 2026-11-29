@@ -6,9 +6,9 @@ using Random = UnityEngine.Random;
 public class CitizenEntity : IStoreMerged, ICombatant, IDisposable
 {
     const float MIN_TO_SEC = 1f / 60f;
-    const float STRENGTH_ACCUMULATION_TO_LEVEL_UP = 10f;
-    const float AGILITY_ACCUMULATION_TO_LEVEL_UP = 10f;
-    const float INTELLIGENCE_ACCUMULATION_TO_LEVEL_UP = 10f;
+    const float STRENGTH_ACCUMULATION_TO_LEVEL_UP = 5f;
+    const float AGILITY_ACCUMULATION_TO_LEVEL_UP = 5f;
+    const float INTELLIGENCE_ACCUMULATION_TO_LEVEL_UP = 5f;
     const float TARGET_POSITION_RANDOMIZATION = 0.35f;
 
     private readonly CitizenStats stats;

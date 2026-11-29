@@ -40,11 +40,11 @@ public class Relation : IDisposable
 
     void SetRelationStatus()
     {
-        if (RelationValue < ENEMY_REL) RelationStatus = RelationStatus.Enemy;
-        else if (RelationValue < OPPONENT_REL) RelationStatus = RelationStatus.Opponent;
+        if (RelationValue < ENEMY_REL) RelationStatus = RelationStatus.Hostile;
+        else if (RelationValue < OPPONENT_REL) RelationStatus = RelationStatus.Unfriendly;
         else if (RelationValue < NEUTRAL_REL) RelationStatus = RelationStatus.Neutral;
-        else if (RelationValue < GOOD_REL) RelationStatus = RelationStatus.Good;
-        else RelationStatus = RelationStatus.Friendship;
+        else if (RelationValue < GOOD_REL) RelationStatus = RelationStatus.Cooperative;
+        else RelationStatus = RelationStatus.Friendly;
     }
 
     void OnRelationChanged(float value)

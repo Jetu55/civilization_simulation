@@ -20,4 +20,4 @@ MonoBehaviour:
   resourceCapacityStrengthBonus: 0.5
   constructionSpeedIntelligenceBonus: 0.4
   maxHungerStrengthMultiplicativeBonus: 0.2
-  hungerRateStrengthAdditiveNegativeBonus: 0.35
+  hungerRateStrengthAdditiveNegativeBonus: 0.05

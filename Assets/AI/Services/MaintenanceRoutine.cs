@@ -1,7 +1,5 @@
-using System.Collections;
 using System.Collections.Generic;
 using System;
-using UnityEngine;
 
 public class MaintenanceRoutine : IRoutine
 {
@@ -14,7 +12,7 @@ public class MaintenanceRoutine : IRoutine
         this.rm = rm ?? throw new ArgumentNullException(nameof(rm));
     }
 
-    public float RunFrequency => 5f;
+    public float RunFrequency => 60f;
     public void RunRoutine()
     {
         IReadOnlyList<BuildingEntity> buildings = bmq.Buildings;

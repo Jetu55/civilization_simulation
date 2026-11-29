@@ -53,42 +53,34 @@ public class ResourceCollectionExecutor
             if (!TryGetResourcesInAroundTerritoryExpanders(resGroup, out List<ResourceEntity> resources)) return false;
             if (!bm.Queries.TryGetBuilding(BuildingType.Storage, out BuildingEntity building))
             {
-                Debug.LogError("Nem talált storaget a ResourceCollectionExecutor, ilyen elvileg nem lehet, mert mindenképp meg kéne találnia a MainBuildinget!");
+                Debug.LogWarning("Nem talált storaget a ResourceCollectionExecutor");
                 return false;
             }
 
             while ((int)storageLevel < (int)StorageLevel.LT50)
             {
-                int priority = 1;
-                switch(storageLevel)
+                int priority = storageLevel switch
                 {
-                    case StorageLevel.LT10:
-                        priority = Priorities.RCP_LT10;
-                        break;
-                    case StorageLevel.LT20:
-                        priority = Priorities.RCP_LT20;
-                        break;
-                    case StorageLevel.LT30:
-                        priority = Priorities.RCP_LT30;
-                        break;
-                    case StorageLevel.LT40:
-                        priority = Priorities.RCP_LT40;
-                        break;
-                }
+                    StorageLevel.LT10 => Priorities.RCP_LT10,
+                    StorageLevel.LT20 => Priorities.RCP_LT20,
+                    StorageLevel.LT30 => Priorities.RCP_LT30,
+                    StorageLevel.LT40 => Priorities.RCP_LT40,
+                    _ => 1
+                };
 
                 ResourceEntity resource = resources[Random.Range(0, resources.Count)];
                 GatherResourceTask gatherTask = new GatherResourceTask(resGroup, priority, resource);
                 StoreResourcesTask storeTask = new StoreResourcesTask(building);
                 SequentialSoloTask seqTask = new SequentialSoloTask(priority, new List<ICitizenTask> { gatherTask, storeTask }, false);
 
-                float pendingAmount = stats.GetAverageCarryCapacity(); //ide később majd a citizenek átlagából számított szám kell
+                float pendingAmount = stats.GetAverageCarryCapacity();
 
                 SubmitNewRequest(seqTask, resGroup, pendingAmount);
                 storageLevel = rm.GetStorageLevel(resGroup);
             }
             return true;
         }
-        Debug.LogError("Nincs ilyen bejegyzés a rm.GlobalResourceban, nem lehet ilyen!");
+        Debug.LogError("Nincs ilyen bejegyzés a rm.GlobalResourceban");
         return false;
     }
 

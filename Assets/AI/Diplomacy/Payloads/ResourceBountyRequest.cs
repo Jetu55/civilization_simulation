@@ -127,7 +127,7 @@ public class ResourceBountyRequest : BountyRequest
             //Civ does not exist anymore
             if (!creator.RelationManager.TryGetRelationStatus(bid.BidderCivId, out RelationStatus relation)) continue;
 
-            if (relation == RelationStatus.Enemy)
+            if (relation == RelationStatus.Hostile)
             {
                 HandleRejectedBid(bid, context);
                 continue;

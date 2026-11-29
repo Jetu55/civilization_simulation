@@ -31,5 +31,5 @@ public static class Priorities
     //public const int RCP_Max = 0;
 
     //ConstructionPriorities
-    public const int ConstrPrior = 20;
+    public const int ConstructionPriority = 20;
 }

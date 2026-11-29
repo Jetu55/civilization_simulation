@@ -1,16 +1,12 @@
 using System;
 
-public interface ITask
+public interface ICitizenTask
 {
     string Name { get; }
     int Priority { get; }
     bool IsCompleted { get; }
     void Start(ITaskSubmitter submitter);
     void Cancel();
-}
-
-public interface ICitizenTask : ITask
-{
     void UpdateTask(CitizenEntity executor, CitizenTaskContext context);
     event Action<ICitizenTask, TaskResult> TaskEnded;
     ICitizenTask CloneTask();
