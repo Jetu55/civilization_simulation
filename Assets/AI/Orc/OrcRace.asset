@@ -28,14 +28,14 @@ MonoBehaviour:
     maxHP: 120
     moveSpeed: 10
     happinesPerMinute: 0
-    strength: 0
+    strength: 2
     agility: 0
     intelligence: 0
     resourceCapacity: 6
     resourceGatherSpeedMultiplier: 0.8
     constructionSpeed: 4
     maxHunger: 35
-    hungerRatePerMinute: 7
+    hungerRatePerMinute: 3
     dmgPerMinForStarving: 20
   raceRelationPairs:
   - targetRace: {fileID: 11400000, guid: aaf1060b52dc8054db205eabe4dccb79, type: 2}

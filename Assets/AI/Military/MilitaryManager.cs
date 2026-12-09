@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Random = UnityEngine.Random;
-using UnityEngine;
 
 public class MilitaryManager : IDisposable
 {
@@ -82,29 +81,32 @@ public class MilitaryManager : IDisposable
 
     public Combatant GetTargetForDefender(CitizenEntity friendly, Func<CitizenEntity, IAttackable, int> distanceCalc, int detectionRange)
     {
-        Combatant candidate = null;
-        foreach(Civilization civ in CivilizationsInWar.Values)
+        //using (PerformanceLogger.Sample("MilitaryManager.GetTargetForDefender"))
         {
-            foreach(Combatant combatant in civ.MilitaryManager.AttackingCombatants.Values)
+            Combatant candidate = null;
+            foreach(Civilization civ in CivilizationsInWar.Values)
             {
-                if(distanceCalc(friendly, combatant.Entity) <= detectionRange)
+                foreach(Combatant combatant in civ.MilitaryManager.AttackingCombatants.Values)
                 {
-                    if (!CombatantsAlreadyEngagedByDefenders.Contains(combatant)) return combatant;
-                    else if (candidate == null || combatant.Type < candidate.Type) candidate = combatant;
+                    if(distanceCalc(friendly, combatant.Entity) <= detectionRange)
+                    {
+                        if (!CombatantsAlreadyEngagedByDefenders.Contains(combatant)) return combatant;
+                        else if (candidate == null || combatant.Type < candidate.Type) candidate = combatant;
+                    }
                 }
             }
-        }
-        if (candidate != null) return candidate;
+            if (candidate != null) return candidate;
 
-        int counter = 0;
-        int random = Random.Range(0, EnemyCombatantsThatAttackedAFriendly.Count);
-        foreach(Combatant combatant in EnemyCombatantsThatAttackedAFriendly)
-        {
-            if (counter == random) return combatant;
-            else counter++;
-        }
+            int counter = 0;
+            int random = Random.Range(0, EnemyCombatantsThatAttackedAFriendly.Count);
+            foreach(Combatant combatant in EnemyCombatantsThatAttackedAFriendly)
+            {
+                if (counter == random) return combatant;
+                else counter++;
+            }
 
-        return null;
+            return null;
+        }
     }
 
     public void RemoveCombatantFromDefenderEngagements(Combatant combatant) => CombatantsAlreadyEngagedByDefenders.Remove(combatant);
@@ -128,24 +130,24 @@ public class MilitaryManager : IDisposable
     public void AddAttackingTask(ICitizenTask task)
     {
         OngoingAttackingTasks.Add(task);
-        task.OnTaskEnded += OnAttackingTaskEnded;
+        task.TaskEnded += OnAttackingTaskEnded;
     }
 
     public void AddDefendingTask(ICitizenTask task)
     {
         OngoingDefendingTasks.Add(task);
-        task.OnTaskEnded += OnDefendingTaskEnded;
+        task.TaskEnded += OnDefendingTaskEnded;
     }
 
     void OnAttackingTaskEnded(ICitizenTask task, TaskResult _)
     {
-        task.OnTaskEnded -= OnAttackingTaskEnded;
+        task.TaskEnded -= OnAttackingTaskEnded;
         OngoingAttackingTasks.Remove(task);
     }
 
     void OnDefendingTaskEnded(ICitizenTask task, TaskResult _)
     {
-        task.OnTaskEnded -= OnDefendingTaskEnded;
+        task.TaskEnded -= OnDefendingTaskEnded;
         OngoingDefendingTasks.Remove(task);
     }
 

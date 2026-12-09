@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using UnityEngine;
 
 public class CivilizationCombinedBonus : IDisposable
 {
@@ -69,6 +67,6 @@ public class CivilizationCombinedBonus : IDisposable
         CivilizationBonus.OnValueChanged -= OnCivilizationDataChanged;
     }
 
-    void OnCitizenDataChanged(CitizenBonusData bonus) => localEvents.General.InvokeCitizenBonusChanged(bonus);
-    void OnCivilizationDataChanged(CivilizationBonusData bonus) => localEvents.General.InvokeCivilizationBonusChanged(bonus);
+    void OnCitizenDataChanged(CitizenBonusData bonus) => localEvents.Bonus.InvokeCitizenBonusChanged(bonus);
+    void OnCivilizationDataChanged(CivilizationBonusData bonus) => localEvents.Bonus.InvokeCivilizationBonusChanged(bonus);
 }

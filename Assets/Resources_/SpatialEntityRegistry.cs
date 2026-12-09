@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class SpatialEntityRegistry : IDisposable
@@ -45,7 +44,6 @@ public class SpatialEntityRegistry : IDisposable
         }
         else if (entity is BuildingEntity building)
         {
-            Debug.Log("Building ID: " + building.OwnerID);
             Vector2Int sector = GetSector(building.Position);
             if(!buildingRegistry.ContainsKey(sector))
             {

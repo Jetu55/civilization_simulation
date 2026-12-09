@@ -51,7 +51,7 @@ public class ConstructionOrchestrator
 
         resourceManager.RemoveResources(building.ResourceCosts);
         activeConstructions[task] = building;
-        task.OnTaskEnded += HandleOnTaskEnded;
+        task.TaskEnded += HandleOnTaskEnded;
         return true;
     }
 
@@ -79,13 +79,13 @@ public class ConstructionOrchestrator
 
         resourceManager.RemoveResources(building.ResourceCosts);
         activeConstructions[task] = building;
-        task.OnTaskEnded += HandleOnTaskEnded;
+        task.TaskEnded += HandleOnTaskEnded;
         return true;
     }
 
     private void HandleOnTaskEnded(ICitizenTask task, TaskResult result)
     {
-        task.OnTaskEnded -= HandleOnTaskEnded;
+        task.TaskEnded -= HandleOnTaskEnded;
 
         if (activeConstructions.TryGetValue(task, out BuildingDataSO building))
         {

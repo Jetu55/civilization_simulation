@@ -8,7 +8,7 @@ public abstract class CombatTaskBase : ICitizenTask
     public int Priority { get; protected set; }
     public bool IsCompleted { get; protected set; }
 
-    public event Action<ICitizenTask, TaskResult> OnTaskEnded;
+    public event Action<ICitizenTask, TaskResult> TaskEnded;
 
     protected Combatant thisCombatant;
     protected bool isInitialized = false;
@@ -55,7 +55,7 @@ public abstract class CombatTaskBase : ICitizenTask
             }
         }
 
-        OnTaskEnded?.Invoke(this, result);
+        TaskEnded?.Invoke(this, result);
     }
 
     protected abstract void OnCleanUpInitializedState();
@@ -110,7 +110,7 @@ public abstract class CombatTaskBase : ICitizenTask
         {
             if (!executor.HasActivePath)
             {
-                context.PathFinding.FillPath(executor.Path, executor.PathChanged, executor.WorldPosition, currentTarget.GetPosition, 1);
+                context.PathFinding.FillPath(executor.Path, executor.PathChanged, executor.WorldPosition, currentTarget.GetPosition, 10);
             }
 
             executor.MoveAlongPath(context.GridSystem);

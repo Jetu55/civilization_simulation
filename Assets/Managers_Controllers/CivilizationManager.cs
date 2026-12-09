@@ -6,7 +6,6 @@ using Random = UnityEngine.Random;
 public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifier
 {
     [SerializeField] int initialPopulation;
-    [Inject] TerritoryVisualizer territoryVisualizer;
 
     [SerializeField] List<BuildingDataSO> defaultBuildingsList;
 
@@ -19,6 +18,7 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
 
     GridSystem gridSystem;
     [Inject] GridEvents gridEvents;
+    [Inject] GameEvents gameEvents;
     SpatialEntityRegistry entityRegistry;
     IPathFinding pathFinding;
     [Inject] ILogger logger;
@@ -27,8 +27,8 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
 
     BountyBoardService bountyBoardService;
 
-    readonly Dictionary<byte, Civilization> civilizationDict = new();
-    public IReadOnlyCollection<Civilization> Civilizations => civilizationDict.Values;
+    readonly Civilization[] civilizationIds = new Civilization[256];
+    public readonly List<Civilization> Civilizations = new List<Civilization>();
 
     CivilizationFactory factory;
 
@@ -44,22 +44,21 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
         this.civParentHolder = civParentHolder != null ? civParentHolder : throw new ArgumentNullException(nameof(civParentHolder));
         this.citizenRaceList = citizenRaceList ?? throw new ArgumentNullException(nameof(citizenRaceList));
 
-        territoryVisualizer.Init(gridSystem);
-
         bountyBoardService = new BountyBoardService(this);
 
         factory = new CivilizationFactory(
-            civilizationDict,
+            civilizationIds,
+            Civilizations,
             defaultBuildingsList,
             globalEvents,
             entityRegistry,
-            territoryVisualizer,
             gridSystem,
             gridEvents,
             pathFinding,
             logger,
             bountyBoardService,
-            this
+            this,
+            gameEvents
             );
     }
 
@@ -69,15 +68,15 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
         idProvider.TryGetID(out byte _);
 
         ////TEST
-        //TESTCreateCivilization(0);
-        //TESTCreateCivilization(1);
+        TESTCreateCivilization(0);
+        TESTCreateCivilization(1);
 
         //return;
         ////TEST END
-        for (int i = 0; i < civilizationCount; i++)
-        {
-            CreateCivilization();
-        }
+        //for (int i = 0; i < civilizationCount; i++)
+        //{
+        //    CreateCivilization();
+        //}
     }
 
     private void OnDestroy()
@@ -93,9 +92,11 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
         foreach(Civilization civ in Civilizations)
         {
             if (!civ.IsValid) continue;
-            using (PerformanceLogger.Sample("CivilizationManager.Citizen.Update")) civ.CitizenManager.UpdateCitizens();
+            using (PerformanceLogger.Sample("CivilizationManager.Citizen.Update"))
+                civ.CitizenManager.UpdateCitizens();
 
-            using (PerformanceLogger.Sample("CivilizationManager.Civilization.Update")) civ.UpdateCivilization();
+            using (PerformanceLogger.Sample("CivilizationManager.Civilization.Update"))
+                civ.UpdateCivilization();
         }
         using (PerformanceLogger.Sample("CivilizationManager.BountyService.Run")) bountyBoardService.Run();
 
@@ -108,8 +109,7 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
 
     public Civilization GetCivilization(byte civId)
     {
-        if (civilizationDict.TryGetValue(civId, out Civilization civ)) return civ;
-        return null;
+        return civilizationIds[civId];
     }
 
     public bool TryPlaceCivilization(Vector2Int pos, CitizenRaceSO race, out Civilization civ)
@@ -158,8 +158,11 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
     void DisposeCiv(Civilization civ)
     {
         byte id = civ.Data.ID;
+
         globalEvents.InvokeCivilizationDisposed(id);
-        civilizationDict.Remove(id);
+
+        civilizationIds[id] = null;
+        Civilizations.Remove(civ);
         civ.Dispose();
         idProvider.RemoveID(id);
     }
@@ -172,7 +175,9 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
             return;
         }
 
-        if (!factory.TryCreateCivilization(ID, citizenRaceList[raceIndex], initialPopulation, startWithMaxResources, out Civilization civ))
+        Vector2Int pos = new Vector2Int(40 + 40 * raceIndex, 50 + 28 * raceIndex); 
+
+        if (!factory.TryCreateCivilization(ID, citizenRaceList[raceIndex], initialPopulation, startWithMaxResources, pos, out Civilization civ))
         {
             idProvider.RemoveID(ID);
         }

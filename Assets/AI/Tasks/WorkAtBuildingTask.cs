@@ -8,7 +8,7 @@ public class WorkAtBuildingTask : ICitizenTask
 {
     public int Priority { get; private set; }
     public bool IsCompleted { get; private set; }
-    public event Action<ICitizenTask, TaskResult> OnTaskEnded;
+    public event Action<ICitizenTask, TaskResult> TaskEnded;
     public string Name => "WorkAtBuildingTask";
 
     private BuildingType type;
@@ -50,43 +50,46 @@ public class WorkAtBuildingTask : ICitizenTask
 
     public void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
     {
-        if (IsCompleted) return;
-        if (!module.IsActive)
+        //using (PerformanceLogger.Sample("Task.WorkAtBuildingTask"))
         {
-            EndTask(TaskResult.Interrupted);
-            return;
-        }
-
-        if(building == null || !building.IsValid)
-        {
-            if(building != null && !building.IsValid)
+            if (IsCompleted) return;
+            if (!module.IsActive)
             {
                 EndTask(TaskResult.Interrupted);
                 return;
             }
 
-            isPathGenerated = false;
-        }
-
-        if(!isPathGenerated)
-        {
-            context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, building.InteractPosition);
-            isPathGenerated = true;
-        }
-
-        if(!citizen.HasReachedTarget)
-        {
-            citizen.MoveAlongPath(context.GridSystem);
-            return;
-        }
-        else
-        {
-            if (firstStart) InitFirstStart();
-            module.Execute(citizen);
-            if (Time.time > finishTime)
+            if(building == null || !building.IsValid)
             {
-                EndTask(TaskResult.Success);
+                if(building != null && !building.IsValid)
+                {
+                    EndTask(TaskResult.Interrupted);
+                    return;
+                }
+
+                isPathGenerated = false;
+            }
+
+            if(!isPathGenerated)
+            {
+                context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, building.InteractPosition);
+                isPathGenerated = true;
+            }
+
+            if(!citizen.HasReachedTarget)
+            {
+                citizen.MoveAlongPath(context.GridSystem);
                 return;
+            }
+            else
+            {
+                if (firstStart) InitFirstStart();
+                module.Execute(citizen);
+                if (Time.time > finishTime)
+                {
+                    EndTask(TaskResult.Success);
+                    return;
+                }
             }
         }
     }
@@ -100,7 +103,7 @@ public class WorkAtBuildingTask : ICitizenTask
     {
         IsCompleted = true;
         building = null;
-        OnTaskEnded?.Invoke(this, result);
+        TaskEnded?.Invoke(this, result);
     }
 
     public bool CanBeDoneByCitizen(CitizenEntity citizen)

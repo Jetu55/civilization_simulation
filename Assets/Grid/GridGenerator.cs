@@ -16,11 +16,11 @@ public static class GridGenerator
     const int DISTORTION_PASSES = 10;
     const int DISTORTION_CHANCE = 2;
 
-    public static void GenerateBiomes(List<BiomeDataSO> biomeList, GridSystem gridSystem, GridEvents gridEvents, float resourceChanceModifier)
+    public static void GenerateBiomes(List<BiomeDataSO> biomeList, GridSystem gridSystem, GridEvents gridEvents, float resourceChanceModifier, uint seed)
     {
         int width = gridSystem.Width;
         int height = gridSystem.Height;
-        int[] map = DistortedCircleMapGenerationMultiThread(biomeList, gridSystem);
+        int[] map = DistortedCircleMapGenerationMultiThread(biomeList, gridSystem, seed);
         IGridEntity[] entities = GenerateResources(biomeList, gridSystem, map, gridEvents, resourceChanceModifier);
 
         for (int z = 0; z < height; z++)
@@ -69,7 +69,7 @@ public static class GridGenerator
         return entities;
     }
 
-    private static int[] DistortedCircleMapGenerationMultiThread(List<BiomeDataSO> biomeList, GridSystem gridSystem)
+    private static int[] DistortedCircleMapGenerationMultiThread(List<BiomeDataSO> biomeList, GridSystem gridSystem, uint seed)
     {
         int width = gridSystem.Width;
         int height = gridSystem.Height;
@@ -82,7 +82,7 @@ public static class GridGenerator
         NativeArray<int> mapWrite = new NativeArray<int>(totalCells, Allocator.TempJob);
         NativeArray<int4> origos = new NativeArray<int4>(CIRCLE_COUNT, Allocator.TempJob);
 
-        Random random = new Random(2168);
+        Random random = new Random(seed);
 
         for (int i = 0; i < CIRCLE_COUNT; i++)
         {

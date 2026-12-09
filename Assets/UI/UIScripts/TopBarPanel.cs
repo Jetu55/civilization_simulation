@@ -1,8 +1,15 @@
 using UnityEngine;
 using UnityEngine.UIElements;
+using System;
 
 public class TopBarPanel : UIPanelBase
 {
+    readonly UIEvents uiEvents;
+    public TopBarPanel(UIEvents uiEvents)
+    {
+        this.uiEvents = uiEvents ?? throw new ArgumentNullException(nameof(uiEvents));
+    }
+
     protected override void OnBuildUI()
     {
         Root.Clear();
@@ -26,12 +33,17 @@ public class TopBarPanel : UIPanelBase
         Button x10 = new Button(() => SetTimeScale(10)) { text = "x10" };
         Root.Add(x10);
 
+        Button fullTerritory = new Button(() => uiEvents.Territory.InvokeFullTerritoryPressed()) { text = "Full Territory" };
+        Root.Add(fullTerritory);
+
+        Button borderTerritory = new Button(() => uiEvents.Territory.InvokeBorderTerritoryPressed()) { text = "Border Territory" };
+        Root.Add(borderTerritory);
+
         Show();
     }
 
     void SetTimeScale(float timeScale)
     {
-        Debug.LogWarning($"Most megy {timeScale}");
         Time.timeScale = timeScale;
     }
 }

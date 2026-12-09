@@ -5,7 +5,7 @@ public class ConflictRelationRoutine : IRoutine
 {
     readonly MilitaryManager mm;
     readonly RelationManager rm;
-    public float RunFrequency => 5;
+    public float RunFrequency => 60;
 
     public ConflictRelationRoutine(MilitaryManager mm, RelationManager rm)
     {

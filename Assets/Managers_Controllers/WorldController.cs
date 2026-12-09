@@ -11,6 +11,7 @@ public class WorldController : ValidatedMonoBehaviour
     [SerializeField] Texture2D heightMap;
 
     [Header("World Parameters")]
+    [SerializeField] [Min(1)] uint seed;
     [SerializeField] int worldWidth;
     [SerializeField] int worldHeight;
     [SerializeField] int chunkSize;
@@ -38,7 +39,7 @@ public class WorldController : ValidatedMonoBehaviour
 
     void Start()
     {
-        GridGenerator.GenerateBiomes(biomeList, GridSystem, gridEvents, resourceNumberMulitplier);
+        GridGenerator.GenerateBiomes(biomeList, GridSystem, gridEvents, resourceNumberMulitplier, seed);
         if (chunkPrefab == null) throw new ArgumentNullException(nameof(chunkPrefab));
 
         BuildChunks();

@@ -6,9 +6,9 @@ using Random = UnityEngine.Random;
 public class CitizenEntity : IStoreMerged, ICombatant, IDisposable
 {
     const float MIN_TO_SEC = 1f / 60f;
-    const float STRENGTH_ACCUMULATION_TO_LEVEL_UP = 10f;
-    const float AGILITY_ACCUMULATION_TO_LEVEL_UP = 10f;
-    const float INTELLIGENCE_ACCUMULATION_TO_LEVEL_UP = 10f;
+    const float STRENGTH_ACCUMULATION_TO_LEVEL_UP = 5f;
+    const float AGILITY_ACCUMULATION_TO_LEVEL_UP = 5f;
+    const float INTELLIGENCE_ACCUMULATION_TO_LEVEL_UP = 5f;
     const float TARGET_POSITION_RANDOMIZATION = 0.35f;
 
     private readonly CitizenStats stats;
@@ -87,6 +87,15 @@ public class CitizenEntity : IStoreMerged, ICombatant, IDisposable
         SetTask(eatFood);
     }
     //EatTask End
+
+    //StoreTask
+    AutoTimedAction storeAction;
+    void AssignStoreTask()
+    {
+        StoreResourcesTask storeTask = new StoreResourcesTask();
+        SetTask(storeTask);
+    }
+    //StoreTask End
     #endregion
 
     AutoTimedAction statUpdateAction;
@@ -94,60 +103,64 @@ public class CitizenEntity : IStoreMerged, ICombatant, IDisposable
     public void UpdateCitizen(CitizenTaskContext context)
     {
         if (isDead) return;
-
-        if (CurrentTask != null)
+        //using (PerformanceLogger.Sample("CitizenEntity.UpdateTask"))
         {
-            CurrentTask.UpdateTask(this, context);
-            if (CurrentTask.IsCompleted)
+            if (CurrentTask != null)
             {
-                //Debug.LogWarning($"Taskoltam ezt: {CurrentTask.Name}");
-                CurrentTask = null;
-                State = CitizenState.Idle;
+                CurrentTask.UpdateTask(this, context);
+                if (CurrentTask.IsCompleted)
+                {
+                    CurrentTask = null;
+                    State = CitizenState.Idle;
+                }
             }
         }
 
-        if (CurrentTask == null)
+        //using (PerformanceLogger.Sample("CitizenEntity.UpdateStats"))
         {
-            if (stats.Hunger < stats.MaximumHunger * 0.5)
+            if (CurrentTask == null)
             {
-                eatAction.Run();
+                if (stats.Hunger < stats.MaximumHunger * 0.5)
+                {
+                    eatAction.Run();
+                }
+                if (StoredResources.Count > 0) storeAction.Run();
             }
         }
 
         statUpdateAction.Run();
-
-        //using (PerformanceLogger.Sample("CitizenEntity.UpdateHunger")) { }
-
-        //using (PerformanceLogger.Sample("CitizenEntity.CalcHappiness")) { }
     }
 
     public void MoveAlongPath(GridSystem gridSystem)
     {
-        WorldPosition = Vector3.MoveTowards(
-            WorldPosition,
-            TargetWorldPosition,
-            stats.MovementSpeed * Time.deltaTime
-            );
-
-        if ((WorldPosition - TargetWorldPosition).sqrMagnitude < 0.01f)
+        //using (PerformanceLogger.Sample("CitizenEntity.MoveAlongPath"))
         {
-            WorldPosition = TargetWorldPosition;
+            WorldPosition = Vector3.MoveTowards(
+                WorldPosition,
+                TargetWorldPosition,
+                stats.MovementSpeed * Time.deltaTime
+                );
 
-            CurrentPathIndex++;
-
-            biomeHappinessPerSec = Race.GetBiomeHappiness(gridSystem.GetNode(GridPosition).BiomeIndex) * MIN_TO_SEC;
-
-            if (HasActivePath)
+            if ((WorldPosition - TargetWorldPosition).sqrMagnitude < 0.01f)
             {
-                Vector3 v = Path[CurrentPathIndex];
-                float x = Random.Range(-TARGET_POSITION_RANDOMIZATION, TARGET_POSITION_RANDOMIZATION);
-                float z = Random.Range(-TARGET_POSITION_RANDOMIZATION, TARGET_POSITION_RANDOMIZATION);
-                TargetWorldPosition = new Vector3(v.x + 0.5f + x, 0, v.z + 0.5f + z);
-            }
-            else
-            {
-                Path.Clear();
-                CurrentPathIndex = 0;
+                WorldPosition = TargetWorldPosition;
+
+                CurrentPathIndex++;
+
+                biomeHappinessPerSec = Race.GetBiomeHappiness(gridSystem.GetNode(GridPosition).BiomeIndex) * MIN_TO_SEC;
+
+                if (HasActivePath)
+                {
+                    Vector3 v = Path[CurrentPathIndex];
+                    float x = Random.Range(-TARGET_POSITION_RANDOMIZATION, TARGET_POSITION_RANDOMIZATION);
+                    float z = Random.Range(-TARGET_POSITION_RANDOMIZATION, TARGET_POSITION_RANDOMIZATION);
+                    TargetWorldPosition = new Vector3(v.x + 0.5f + x, 0, v.z + 0.5f + z);
+                }
+                else
+                {
+                    Path.Clear();
+                    CurrentPathIndex = 0;
+                }
             }
         }
     }
@@ -181,8 +194,9 @@ public class CitizenEntity : IStoreMerged, ICombatant, IDisposable
         stats = new CitizenStats(race.Stats, race.AttributeBonusesSO);
         civEvents.Citizen.InvokeCitizenAdded(this);
 
-        eatAction = new AutoTimedAction(AssignEatTask, 10);
-        statUpdateAction = new AutoTimedAction(UpdateCitizenStats, 0.33f);
+        eatAction = new AutoTimedAction(AssignEatTask, 30);
+        storeAction = new AutoTimedAction(AssignStoreTask, 10);
+        statUpdateAction = new AutoTimedAction(UpdateCitizenStats, 0.5f);
 
         lastStatUpdateTime = Time.time;
         stats.HealthScript.Died += OnCitizenDied;
@@ -207,15 +221,17 @@ public class CitizenEntity : IStoreMerged, ICombatant, IDisposable
     public float RemoveResource(ResourceGroup group, float amount)
     {
         float removedAmount = 0;
-        if (StoredResources.ContainsKey(group))
+        if (StoredResources.TryGetValue(group, out float storedAmount))
         {
-            removedAmount = Mathf.Max(0, StoredResources[group] - amount);
-            CurrentCapacity -= amount;
+            float actuallyRemoved = Mathf.Min(storedAmount, amount);
+            removedAmount = Mathf.Max(0, storedAmount - amount);
+            CurrentCapacity = Mathf.Max(0f, CurrentCapacity - actuallyRemoved);
 
             //Kis memória spórólás
             if (removedAmount <= 0)
             {
                 StoredResources.Remove(group);
+                if (StoredResources.Count == 0) CurrentCapacity = 0f;
             }
             else
             {

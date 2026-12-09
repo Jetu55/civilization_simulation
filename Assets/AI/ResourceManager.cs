@@ -15,7 +15,7 @@ public class ResourceManager : IDisposable, IResourceManager
 
         public float DefProduction; //the default amount earned per minute without bonuses
         public float Production => DefProduction * bonus.CivilizationBonus.Value.ResourceGenerationMultiplier; //how much is earned per minute with bonuses
-        public float DefProductionPending;
+        public float DefProductionPending; //anticipated production (based on current buildings under construction etc.)
         public float ProductionPending => DefProductionPending * bonus.CivilizationBonus.Value.ResourceGenerationMultiplier;
 
         public float DefConsumption; //the default amount consumed per minute without bonuses
@@ -66,6 +66,7 @@ public class ResourceManager : IDisposable, IResourceManager
         localCivEvents.Resource.ResourceProductionChanged -= OnResourceProductionChanged;
         localCivEvents.BlueprintPlaced -= OnBlueprintPlaced;
         localCivEvents.BlueprintDestroyed -= OnBlueprintDestroyed;
+        GlobalResources.Clear();
     }
 
     public ResourceGroupValuePairStruct GetMostResourcePair()
@@ -301,6 +302,8 @@ public class ResourceManager : IDisposable, IResourceManager
         Log();
     }
 
+    //Ezeket a blueprint kezeléseket meglehetne oldani majd interfésszel a moduljaikon
+    //és akkor a BuildingDataSO tudja összesíteni azt és akkor nem kell típuslekérdezés
     private void OnBlueprintPlaced(BlueprintEntity blueprint)
     {
         HandleBlueprintPending(blueprint, true);

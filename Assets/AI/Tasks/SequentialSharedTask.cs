@@ -30,14 +30,14 @@ public class SequentialSharedTask : SequentialTaskBase
         }
 
         currentSubTask = subTasks.Dequeue();
-        currentSubTask.OnTaskEnded += OnSubTaskEnded;
+        currentSubTask.TaskEnded += OnSubTaskEnded;
 
         currentSubTask.Start(taskSubmitter);
     }
 
     protected override void OnSubTaskEnded(ICitizenTask task, TaskResult result)
     {
-        task.OnTaskEnded -= OnSubTaskEnded;
+        task.TaskEnded -= OnSubTaskEnded;
         //Valami hiba van, akkor az egészet eldobjuk
         if (result == TaskResult.Failure)
         {
@@ -49,7 +49,7 @@ public class SequentialSharedTask : SequentialTaskBase
         else if (result == TaskResult.Interrupted)
         {
             ICitizenTask newTask = task.CloneTask();
-            newTask.OnTaskEnded += OnSubTaskEnded;
+            newTask.TaskEnded += OnSubTaskEnded;
             newTask.Start(taskSubmitter);
         }
         //Ha kész a subTask akkor indítjuk a következőt

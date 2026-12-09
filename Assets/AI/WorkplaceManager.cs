@@ -4,7 +4,7 @@ using System;
 public class WorkplaceManager : IDisposable
 {
     public Dictionary<(BuildingEntity, BuildingType), WorkplaceData> Workplaces = new Dictionary<(BuildingEntity, BuildingType), WorkplaceData>();
-    private LocalCivilizationEvents localEvents;
+    readonly LocalCivilizationEvents localEvents;
 
     public readonly struct WorkplaceData
     {

@@ -50,7 +50,7 @@ public class WorkplaceAssignerExecutor
 
     private void SubmitTask(ICitizenTask task, (BuildingEntity, BuildingType) pair)
     {
-        task.OnTaskEnded += OnTaskEnded;
+        task.TaskEnded += OnTaskEnded;
         TaskBuildingPair[task] = pair;
         wm.AddWorker(pair);
         task.Start(submitter);
@@ -58,7 +58,7 @@ public class WorkplaceAssignerExecutor
 
     private void OnTaskEnded(ICitizenTask task, TaskResult result)
     {
-        task.OnTaskEnded -= OnTaskEnded;
+        task.TaskEnded -= OnTaskEnded;
 
         if(!TaskBuildingPair.TryGetValue(task, out (BuildingEntity, BuildingType) pair))
         {

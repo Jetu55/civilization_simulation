@@ -33,7 +33,7 @@ public class SequentialSoloTask : SequentialTaskBase
         }
 
         currentSubTask = subTasks.Dequeue();
-        currentSubTask.OnTaskEnded += OnSubTaskEnded;
+        currentSubTask.TaskEnded += OnSubTaskEnded;
     }
 
     public override void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
@@ -43,7 +43,7 @@ public class SequentialSoloTask : SequentialTaskBase
 
     protected override void OnSubTaskEnded(ICitizenTask task, TaskResult result)
     {
-        task.OnTaskEnded -= OnSubTaskEnded;
+        task.TaskEnded -= OnSubTaskEnded;
 
         if(result == TaskResult.Failure)
         {

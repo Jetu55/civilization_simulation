@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Stone
   m_EditorClassIdentifier: 
   prefabVariations:
-  - {fileID: 2021921179105702824, guid: e7c5034d224eb2f418c57bb15b9a1e3e, type: 3}
+  - {fileID: 4595090583396624950, guid: e7c5034d224eb2f418c57bb15b9a1e3e, type: 3}
   icon: {fileID: 21300000, guid: 90fc50a0bbd427349b919690440d920c, type: 3}
   resourceName: Stone
   resourceGroup: 2

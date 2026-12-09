@@ -24,9 +24,14 @@ public class PlayerGridInteraction
 
     public void SetTool(IPlayerTool newTool)
     {
-        currentTool?.OnExit();
-        currentTool = newTool ?? defaultInspectTool;
-        currentTool.OnEnter();
+        currentTool ??= defaultInspectTool;
+
+        if(currentTool != newTool)
+        {
+            currentTool?.OnExit();
+            currentTool = newTool ?? defaultInspectTool;
+            currentTool.OnEnter();
+        }
         uiEvents.PlayerTool.InvokePlayerToolChanged(newTool);
     }
 

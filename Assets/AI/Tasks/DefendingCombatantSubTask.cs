@@ -14,7 +14,7 @@ public class DefendingCombatantSubTask : CombatTaskBase
 
     public DefendingCombatantSubTask(int piority) : base(piority)
     {
-        targetAcquisitionAction = new AutoTimedAction(AcquireNewTarget, 5f);
+        targetAcquisitionAction = new AutoTimedAction(AcquireNewTarget, 12f, 0.75f, 1.5f);
 
         endTaskAction = new DelayedTimedAction(() => {
             if ((thisCombatant.CurrentTarget == null || !thisCombatant.CurrentTarget.IsValid))
@@ -31,45 +31,48 @@ public class DefendingCombatantSubTask : CombatTaskBase
 
     public override void UpdateTask(CitizenEntity executor, CitizenTaskContext context)
     {
-        if (IsCompleted) return;
-        if (!isInitialized) FirstUpdate(executor, context);
-
-        IAttackable currentTarget = thisCombatant.CurrentTarget;
-
-        if(currentTarget == null || !currentTarget.IsValid)
+        //using (PerformanceLogger.Sample("Task.DefendingCombatantSubTask"))
         {
-            if(targetAcquisitionAction.Run() && thisCombatant.Target == null)
+            if (IsCompleted) return;
+            if (!isInitialized) FirstUpdate(executor, context);
+
+            IAttackable currentTarget = thisCombatant.CurrentTarget;
+
+            if(currentTarget == null || !currentTarget.IsValid)
             {
-                //Nem várja meg, hogy elérje az épületet
-                BuildingEntity building = context.BuildingQueries.GetRandomBuilding();
-                if(building != null)
+                if(targetAcquisitionAction.Run() && thisCombatant.Target == null)
                 {
-                    Vector3 interactPosition = building.InteractPosition;
-                    interactPosition.x += 1;
-                    context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, interactPosition);
-                    isPathGenerated = true;
+                    //Nem várja meg, hogy elérje az épületet
+                    BuildingEntity building = context.BuildingQueries.GetRandomBuilding();
+                    if(building != null)
+                    {
+                        Vector3 interactPosition = building.InteractPosition;
+                        interactPosition.x += 1;
+                        context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, interactPosition);
+                        isPathGenerated = true;
+                    }
                 }
+
+                if (isPathGenerated)
+                {
+                    if (!citizen.HasReachedTarget)
+                    {
+                        citizen.MoveAlongPath(context.GridSystem);
+                    }
+                    else
+                    {
+                        isPathGenerated = false;
+                    }
+                }
+
+                endTaskAction.Run();
+                return;
             }
 
-            if (isPathGenerated)
-            {
-                if (!citizen.HasReachedTarget)
-                {
-                    citizen.MoveAlongPath(context.GridSystem);
-                }
-                else
-                {
-                    isPathGenerated = false;
-                }
-            }
-
+            isPathGenerated = false;
+            HandleTargetAttackingAndMovement(executor, currentTarget, context, false);
             endTaskAction.Run();
-            return;
         }
-
-        isPathGenerated = false;
-        HandleTargetAttackingAndMovement(executor, currentTarget, context, false);
-        endTaskAction.Run();
     }
 
     void AcquireNewTarget()

@@ -11,7 +11,7 @@ public abstract class SequentialTaskBase : ICitizenTask
     protected ICitizenTask currentSubTask;
 
     public bool IsCompleted { get; protected set; }
-    public event Action<ICitizenTask, TaskResult> OnTaskEnded;
+    public event Action<ICitizenTask, TaskResult> TaskEnded;
 
     public SequentialTaskBase(int priority, IEnumerable<ICitizenTask> tasks)
     {
@@ -42,7 +42,7 @@ public abstract class SequentialTaskBase : ICitizenTask
     {
         if (currentSubTask != null)
         {
-            currentSubTask.OnTaskEnded -= OnSubTaskEnded;
+            currentSubTask.TaskEnded -= OnSubTaskEnded;
             currentSubTask.Cancel();
             EndTask(TaskResult.Success);
         }
@@ -52,6 +52,6 @@ public abstract class SequentialTaskBase : ICitizenTask
     protected virtual void EndTask(TaskResult result)
     {
         IsCompleted = true;
-        OnTaskEnded?.Invoke(this, result);
+        TaskEnded?.Invoke(this, result);
     }
 }

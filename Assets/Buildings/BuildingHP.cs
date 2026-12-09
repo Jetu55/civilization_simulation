@@ -1,7 +1,4 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
 
 public class BuildingHP : IDisposable
 {
@@ -13,7 +10,7 @@ public class BuildingHP : IDisposable
     public BuildingHP(float maxHP, BuildingContext context)
     {
         localEvents = context.LocalEvents;
-        localEvents.General.CivilizationBonusChanged += OnBuildingHPBonusChanged;
+        localEvents.Bonus.CivilizationBonusChanged += OnBuildingHPBonusChanged;
 
         Health = new Health(maxHP);
         ApplyMaxHealth(context.CombinedBonus.CivilizationBonus.Value);
@@ -38,7 +35,7 @@ public class BuildingHP : IDisposable
 
     public void Dispose()
     {
-        localEvents.General.CivilizationBonusChanged -= OnBuildingHPBonusChanged;
+        localEvents.Bonus.CivilizationBonusChanged -= OnBuildingHPBonusChanged;
         Health.Dispose();
     }
 }

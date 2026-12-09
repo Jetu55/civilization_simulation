@@ -6,7 +6,7 @@ public class EatFoodTask : ICitizenTask
     public string Name => "EatFoodTask";
     public int Priority { get; private set; }
     public bool IsCompleted { get; private set; } = false;
-    public event Action<ICitizenTask, TaskResult> OnTaskEnded;
+    public event Action<ICitizenTask, TaskResult> TaskEnded;
 
     private BuildingEntity storage;
     private StorageModule storageModule;
@@ -19,44 +19,55 @@ public class EatFoodTask : ICitizenTask
 
     public void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
     {
-        if (IsCompleted) return;
-
-        if (storage == null || !storage.IsValid)
+        //using (PerformanceLogger.Sample("Task.EatFoodTask"))
         {
-            if(storage != null && !storage.IsValid)
+            if (IsCompleted) return;
+
+            if (storage == null || !storage.IsValid)
             {
-                EndTask(TaskResult.Failure);
-                return;
+                if(storage != null && !storage.IsValid)
+                {
+                    EndTask(TaskResult.Failure);
+                    return;
+                }
+
+                if (!context.TaskQueries.TryGetBuilding(citizen.WorldPosition, BuildingType.Storage, context, out storage))
+                {
+                    EndTask(TaskResult.Failure);
+                    return;
+                }
+                if (!context.TaskQueries.TryGetModule(storage, BuildingType.Storage, out storageModule))
+                {
+                    EndTask(TaskResult.Failure);
+                    return;
+                }
+                isPathGenerated = false;
             }
 
-            if (!context.TaskQueries.TryGetBuilding(citizen.WorldPosition, BuildingType.Storage, context, out storage)) return;
-            if (!context.TaskQueries.TryGetModule(storage, BuildingType.Storage, out storageModule)) return;
-            isPathGenerated = false;
-        }
-
-        if (!isPathGenerated)
-        {
-            context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, storage.InteractPosition);
-            isPathGenerated = true;
-        }
-        if (!citizen.HasReachedTarget)
-        {
-            citizen.MoveAlongPath(context.GridSystem);
-            return;
-        }
-        else
-        {
-            float foodAcquired = storageModule.RemoveResource(ResourceGroup.Food, citizen.GetHungerAmount);
-            if(foodAcquired > 0)
+            if (!isPathGenerated)
             {
-                citizen.Eat(foodAcquired);
-                EndTask(TaskResult.Success);
+                context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, storage.InteractPosition);
+                isPathGenerated = true;
+            }
+            if (!citizen.HasReachedTarget)
+            {
+                citizen.MoveAlongPath(context.GridSystem);
                 return;
             }
             else
             {
-                EndTask(TaskResult.Interrupted);
-                return;
+                float foodAcquired = storageModule.RemoveResource(ResourceGroup.Food, citizen.GetHungerAmount);
+                if(foodAcquired > 0)
+                {
+                    citizen.Eat(foodAcquired);
+                    EndTask(TaskResult.Success);
+                    return;
+                }
+                else
+                {
+                    EndTask(TaskResult.Interrupted);
+                    return;
+                }
             }
         }
     }
@@ -79,6 +90,6 @@ public class EatFoodTask : ICitizenTask
     {
         IsCompleted = true;
         storage = null;
-        OnTaskEnded?.Invoke(this, result);
+        TaskEnded?.Invoke(this, result);
     }
 }

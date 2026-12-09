@@ -26,9 +26,12 @@ public class PlaceCitizenTool : IPlayerTool
 
     public void OnUse(in GridInteractionContext context)
     {
+        byte id = context.NodeData.OwnerID;
+
+        if (id <= 0) return;
         if (currentRace == null || !CanPlace(context)) return;
 
-        Civilization civ = civilizationIdentifier.GetCivilization(context.NodeData.OwnerID);
+        Civilization civ = civilizationIdentifier.GetCivilization(id);
 
         Vector3 pos = new Vector3(context.GridPosition.x + 0.5f, 0, context.GridPosition.y + 0.5f);
 

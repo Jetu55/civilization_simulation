@@ -41,7 +41,7 @@ public class GameUIController : ValidatedMonoBehaviour
         DetailedPanel.RegisterTab("Resources", new ResourceDetailedWidget());
         DetailedPanel.RegisterTab("Buildings", new BuildingDetailedWidget());
 
-        TopBarPanel = new TopBarPanel();
+        TopBarPanel = new TopBarPanel(uiEvents);
 
         uiRefreshTimer = new AutoTimedAction(RefreshActivePanels, 0.5f, 1f, 1f);
 

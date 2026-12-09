@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public interface IGridFootprint
@@ -9,11 +8,11 @@ public interface IGridFootprint
     public Vector2Int Position { get; } //bottom left coordinate
 }
 
-public interface IGridEntity : IExecutableEntity, IUIDisplay, IUIDisplayCollection, IGridFootprint
+public interface IGridEntity : IExecutableEntity, IGridFootprint
 {
     public Vector3 InteractPosition { get; }
     public bool IsValid { get; }
-    public string ToString();
+    public string Stringify();
     public void PlaceEntityToGridSystem(int x, int z, GridSystem gridSystem);
     public void RemoveEntityFromGridSystem(int x, int z, GridSystem gridSystem);
 }
@@ -33,16 +32,4 @@ public interface ILockGrid : IGridFootprint
 public interface IExecutableEntity
 {
     public void Execute(CitizenEntity citizen);
-}
-
-public interface IUIDisplayCollection
-{
-    string CollectionDisplayName { get; }
-    List<IUIDisplay> GetUICollection();
-}
-
-public interface IUIDisplay
-{
-    string DisplayName { get; }
-    Dictionary<string, string> GetUIStats();
 }

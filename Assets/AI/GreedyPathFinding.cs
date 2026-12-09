@@ -14,11 +14,14 @@ public class GreedyPathFinding : IPathFinding
 
     public void FillPath(List<Vector3> pathList, Action pathChanged, Vector3 currentPos, Vector3 targetPos, int iterations)
     {
-        pathList.Clear();
-        Vector3Int currPos = new Vector3Int(Mathf.FloorToInt(currentPos.x), 0, Mathf.FloorToInt(currentPos.z));
-        Vector3Int targPos = new Vector3Int(Mathf.FloorToInt(targetPos.x), 0, Mathf.FloorToInt(targetPos.z));
-        GetPartialPath(pathList, currPos, targPos, iterations);
-        pathChanged();
+        //using (PerformanceLogger.Sample("GreedyPathFinding.FillPath"))
+        {
+            pathList.Clear();
+            Vector3Int currPos = new Vector3Int(Mathf.FloorToInt(currentPos.x), 0, Mathf.FloorToInt(currentPos.z));
+            Vector3Int targPos = new Vector3Int(Mathf.FloorToInt(targetPos.x), 0, Mathf.FloorToInt(targetPos.z));
+            GetPartialPath(pathList, currPos, targPos, iterations);
+            pathChanged();
+        }
     }
 
     //private void GetFullPath(List<Vector3> pathList, Vector3Int currentPos, Vector3Int targetPos)
@@ -46,7 +49,9 @@ public class GreedyPathFinding : IPathFinding
                 previous.y = (int)prev.y;
                 previous.z = (int)prev.z;
             }
-            current = GetNextStep(current, targetPos, previous);
+            Vector3Int next = GetNextStep(current, targetPos, previous);
+            if (next == current) break;
+            current = next;
             pathList.Add(current);
             i++;
         }
@@ -84,26 +89,5 @@ public class GreedyPathFinding : IPathFinding
         }
 
         return bestPos;
-    }
-
-    private void RefreshBestPos(Vector3Int pos, Vector3Int targetPos, ref int bestDistance, ref int bestX, ref int bestZ)
-    {
-        int distance = Math.Abs(targetPos.x - pos.x) + Math.Abs(targetPos.z - pos.z);
-        if (bestDistance > distance)
-        {
-            bestDistance = distance;
-            bestX = pos.x;
-            bestZ = pos.z;
-        }
-    }
-
-    private void RefreshBestPos2(Vector3Int pos, Vector3Int targetPos, ref int bestDistance, ref Vector3Int bestPos)
-    {
-        int distance = (targetPos.x - pos.x) * (targetPos.x - pos.x) + (targetPos.z - pos.z) * (targetPos.z - pos.z);
-        if (bestDistance > distance)
-        {
-            bestDistance = distance;
-            bestPos = pos;
-        }
     }
 }

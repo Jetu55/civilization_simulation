@@ -5,7 +5,7 @@ public class ConstructTask : ICitizenTask
 {
     public int Priority { get; private set; }
     public bool IsCompleted { get; private set; }
-    public event Action<ICitizenTask, TaskResult> OnTaskEnded;
+    public event Action<ICitizenTask, TaskResult> TaskEnded;
     public string Name => "ConstructionTask";
 
     private BlueprintEntity targetBlueprint;
@@ -31,32 +31,35 @@ public class ConstructTask : ICitizenTask
 
     public void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
     {
-        if (IsCompleted) return;
+        //using (PerformanceLogger.Sample("Task.ConstructTask"))
+        {
+            if (IsCompleted) return;
 
-        if (targetBlueprint == null || !targetBlueprint.IsValid)
-        {
-            EndTask(TaskResult.Success);
-            return;
-        }
-
-        if (!isPathGenerated)
-        {
-            context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetBlueprint.InteractPosition);
-            isPathGenerated = true;
-        }
-
-        if (!citizen.HasReachedTarget)
-        {
-            citizen.MoveAlongPath(context.GridSystem);
-            return;
-        }
-        else
-        {
-            targetBlueprint.Execute(citizen);
-            if (targetBlueprint.IsCompleted)
+            if (targetBlueprint == null || !targetBlueprint.IsValid)
             {
                 EndTask(TaskResult.Success);
                 return;
+            }
+
+            if (!isPathGenerated)
+            {
+                context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetBlueprint.InteractPosition);
+                isPathGenerated = true;
+            }
+
+            if (!citizen.HasReachedTarget)
+            {
+                citizen.MoveAlongPath(context.GridSystem);
+                return;
+            }
+            else
+            {
+                targetBlueprint.Execute(citizen);
+                if (targetBlueprint.IsCompleted)
+                {
+                    EndTask(TaskResult.Success);
+                    return;
+                }
             }
         }
     }
@@ -75,6 +78,6 @@ public class ConstructTask : ICitizenTask
     private void EndTask(TaskResult result)
     {
         IsCompleted = true;
-        OnTaskEnded?.Invoke(this, result);
+        TaskEnded?.Invoke(this, result);
     }
 }

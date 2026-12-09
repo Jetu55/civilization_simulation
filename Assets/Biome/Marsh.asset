@@ -13,4 +13,9 @@ MonoBehaviour:
   m_Name: Marsh
   m_EditorClassIdentifier: 
   biomeName: Marsh
+  icon: {fileID: 0}
   color: {r: 0.35210273, g: 0.38679248, b: 0.1550819, a: 0}
+  spawnableResources:
+  - Resource: {fileID: 11400000, guid: e090f47a3e92692408a87dd8cae2785b, type: 2}
+    Weight: 1
+  resourceSpawnChance: 0.02

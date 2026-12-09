@@ -7,7 +7,7 @@ public class CitizenSpawnerRoutine : IRoutine
     readonly LocalCivilizationEvents localEvents;
     readonly Vector3 spawnPos;
     readonly byte civId;
-    public float RunFrequency => 10f;
+    public float RunFrequency => 60f;
 
     public CitizenSpawnerRoutine(CitizenRaceSO raceSO, CivilizationCombinedBonus civCombinedBonus, LocalCivilizationEvents localEvents,
         Vector3 spawnPos, byte civId)

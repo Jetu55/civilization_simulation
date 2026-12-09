@@ -1,12 +1,12 @@
 using System;
 
-public class UIEventsHandler : IDisposable
+public class UIPlayerToolEventsHandler : IDisposable
 {
     readonly UIEvents uiEvents;
     readonly PlayerToolManager playerToolManager;
     readonly PlayerGridInteraction playerGridInteraction;
 
-    public UIEventsHandler(UIEvents uiEvents, PlayerToolManager playerToolManager, PlayerGridInteraction playerGridInteraction)
+    public UIPlayerToolEventsHandler(UIEvents uiEvents, PlayerToolManager playerToolManager, PlayerGridInteraction playerGridInteraction)
     {
         this.uiEvents = uiEvents ?? throw new ArgumentNullException(nameof(uiEvents));
         this.playerToolManager = playerToolManager ?? throw new ArgumentNullException(nameof(playerToolManager));

@@ -59,7 +59,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IAttackable
         if (!gridSystem.TryAllocateEntity(this, out int ID)) return;
         gridSystem.AddEntity_(x, z, this, ID);
         gridSystem.AddLock(x, z, this, this);
-        gridSystem.AddTerritory(x, z, this, this);
+        if (IsTerritoryExpander) gridSystem.AddTerritory(x, z, this, this);
         gridSystem.InvokeEntityAdded(this);
     }
 
@@ -68,7 +68,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IAttackable
         if (!gridSystem.CheckEntityAvailability(x, z)) return;
         gridSystem.RemoveEntity_(x, z, this);
         gridSystem.RemoveLock(x, z, this, this);
-        gridSystem.RemoveTerritory(x, z, this, this);
+        if (IsTerritoryExpander) gridSystem.RemoveTerritory(x, z, this, this);
         gridSystem.InvokeEntityRemoved(this);
     }
 
@@ -137,7 +137,7 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IAttackable
         IsValid = false;
     }
 
-    public override string ToString()
+    public string Stringify()
     {
         string desc = $"Building: {BuildingData.BuildingName}, OwnerID: {OwnerID} Modules: ";
         foreach (IBuildingModule module in modules.Values)
@@ -145,43 +145,6 @@ public class BuildingEntity : IGridEntity, ITerritory, ILockGrid, IAttackable
             desc += $" {module.ToString()}";
         }
         return desc;
-    }
-
-    //UI TEST
-
-    public string CollectionDisplayName => "Building Entity Collection";
-
-    public List<IUIDisplay> GetUICollection()
-    {
-        List<IUIDisplay> list = new List<IUIDisplay>();
-        list.Add(this);
-
-        for (int i = 0; i < modules.Count; i++)
-        {
-            list.Add(modules.ElementAt(i).Value);
-        }
-
-        return list;
-    }
-
-    public string DisplayName => "Building Entity";
-
-    public Dictionary<string, string> GetUIStats()
-    {
-        Dictionary<string, string> stats = new Dictionary<string, string>();
-        stats.Add("Building Name: ", BuildingData.BuildingName);
-
-        stats.Add("OwnerID: ", OwnerID.ToString());
-        stats.Add("Position: ", Position.ToString());
-        stats.Add("Health: ", HP.Health.HP.ToString());
-
-        //foreach(var kvp in modules)
-        //{
-        //    stats.Add(kvp.Value.DisplayName, "");
-        //    stats.AddRange(kvp.Value.GetUIStats());
-        //}
-
-        return stats;
     }
 
     void OnDied(IHealth health) => RemoveBuilding();

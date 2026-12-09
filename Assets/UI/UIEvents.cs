@@ -44,4 +44,16 @@ public class UIEvents
         public event Action<CitizenRaceSO> CivilizationPlacementSelected;
         public void InvokeCivilizationPlacementSelected(CitizenRaceSO race) => CivilizationPlacementSelected?.Invoke(race);
     }
+
+
+    public TerritoryEvents Territory { get; } = new TerritoryEvents();
+    public class TerritoryEvents
+    {
+        public event Action BorderTerritoryPressed;
+        public void InvokeBorderTerritoryPressed() => BorderTerritoryPressed?.Invoke();
+
+
+        public event Action FullTerritoryPressed;
+        public void InvokeFullTerritoryPressed() => FullTerritoryPressed?.Invoke();
+    }
 }

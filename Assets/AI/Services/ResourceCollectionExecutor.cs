@@ -53,48 +53,40 @@ public class ResourceCollectionExecutor
             if (!TryGetResourcesInAroundTerritoryExpanders(resGroup, out List<ResourceEntity> resources)) return false;
             if (!bm.Queries.TryGetBuilding(BuildingType.Storage, out BuildingEntity building))
             {
-                Debug.LogError("Nem talált storaget a ResourceCollectionExecutor, ilyen elvileg nem lehet, mert mindenképp meg kéne találnia a MainBuildinget!");
+                Debug.LogWarning("Nem talált storaget a ResourceCollectionExecutor");
                 return false;
             }
 
             while ((int)storageLevel < (int)StorageLevel.LT50)
             {
-                int priority = 1;
-                switch(storageLevel)
+                int priority = storageLevel switch
                 {
-                    case StorageLevel.LT10:
-                        priority = Priorities.RCP_LT10;
-                        break;
-                    case StorageLevel.LT20:
-                        priority = Priorities.RCP_LT20;
-                        break;
-                    case StorageLevel.LT30:
-                        priority = Priorities.RCP_LT30;
-                        break;
-                    case StorageLevel.LT40:
-                        priority = Priorities.RCP_LT40;
-                        break;
-                }
+                    StorageLevel.LT10 => Priorities.RCP_LT10,
+                    StorageLevel.LT20 => Priorities.RCP_LT20,
+                    StorageLevel.LT30 => Priorities.RCP_LT30,
+                    StorageLevel.LT40 => Priorities.RCP_LT40,
+                    _ => 1
+                };
 
                 ResourceEntity resource = resources[Random.Range(0, resources.Count)];
                 GatherResourceTask gatherTask = new GatherResourceTask(resGroup, priority, resource);
                 StoreResourcesTask storeTask = new StoreResourcesTask(building);
                 SequentialSoloTask seqTask = new SequentialSoloTask(priority, new List<ICitizenTask> { gatherTask, storeTask }, false);
 
-                float pendingAmount = stats.GetAverageCarryCapacity(); //ide később majd a citizenek átlagából számított szám kell
+                float pendingAmount = stats.GetAverageCarryCapacity();
 
                 SubmitNewRequest(seqTask, resGroup, pendingAmount);
                 storageLevel = rm.GetStorageLevel(resGroup);
             }
             return true;
         }
-        Debug.LogError("Nincs ilyen bejegyzés a rm.GlobalResourceban, nem lehet ilyen!");
+        Debug.LogError("Nincs ilyen bejegyzés a rm.GlobalResourceban");
         return false;
     }
 
     private void SubmitNewRequest(ICitizenTask task, ResourceGroup resGroup, float pendingAmount)
     {
-        task.OnTaskEnded += OnRequestEnded;
+        task.TaskEnded += OnRequestEnded;
         TaskData newTaskData = new TaskData { ResGroup = resGroup, Pending = pendingAmount };
         pendingResourceRequests[task] = newTaskData;
         rm.AddResourceToPending(resGroup, pendingAmount);
@@ -103,7 +95,7 @@ public class ResourceCollectionExecutor
 
     private void OnRequestEnded(ICitizenTask task, TaskResult result)
     {
-        task.OnTaskEnded -= OnRequestEnded;
+        task.TaskEnded -= OnRequestEnded;
         if (pendingResourceRequests.TryGetValue(task, out TaskData value))
         {
             //Akárhogy ér véget a task, a pendinget ki kell szedni
@@ -128,21 +120,24 @@ public class ResourceCollectionExecutor
 
     private bool TryGetResource(ResourceGroup targetGroup, Vector3 pos, out List<ResourceEntity> resources)
     {
-        for (int i = 0; i <= MAX_ITERATION_RADIUS; i++)
+        using (PerformanceLogger.Sample("SpatialEntityRegistry.GetEntities"))
         {
-            IEnumerable<ResourceEntity> enumer = entityRegistry.GetResources(pos, targetGroup, i);
-            if (enumer != null)
+            for (int i = 0; i <= MAX_ITERATION_RADIUS; i++)
             {
-                List<ResourceEntity> list = enumer.Where(r => gridSystem.GetNode(r.Position).OwnerID == CivID || gridSystem.GetNode(r.Position).OwnerID == 0).ToList();
-
-                if (list.Count > 0)
+                IEnumerable<ResourceEntity> enumer = entityRegistry.GetResources(pos, targetGroup, i);
+                if (enumer != null)
                 {
-                    resources = list;
-                    return true;
+                    List<ResourceEntity> list = enumer.Where(r => gridSystem.GetNode(r.Position).OwnerID == CivID || gridSystem.GetNode(r.Position).OwnerID == 0).ToList();
+
+                    if (list.Count > 0)
+                    {
+                        resources = list;
+                        return true;
+                    }
                 }
             }
-        }
-        resources = null;
-        return false;
+            resources = null;
+            return false;
+        }    
     }
 }

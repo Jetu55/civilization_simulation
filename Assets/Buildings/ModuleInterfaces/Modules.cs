@@ -67,21 +67,6 @@ public class StorageModule : IStorageModule
             localCivEvents.Resource.InvokeResourceStorageChanged(group, -MaxStorage);
         }
     }
-
-    //UI TEST
-
-    public string DisplayName => "Storage Module";
-    public Dictionary<string, string> GetUIStats()
-    {
-        Dictionary<string, string> dict = new Dictionary<string, string>();
-        dict.Add("Storage Capacity: ", MaxStorage.ToString());
-        dict.Add("CurrentPriority: ", GetCurrentWorkplacePriority().ToString());
-        foreach(ResourceGroup group in System.Enum.GetValues(typeof(ResourceGroup)))
-        {
-            dict.Add(group.ToString() + ": ", resourceManager.GetCurrentResourceNumber(group).ToString()+"/"+resourceManager.GetCurrentMaxStorage(group).ToString());
-        }
-        return dict;
-    }
 }
 
 public class ResourceGeneratorModule : IResourceGeneratorModule
@@ -267,29 +252,6 @@ public class ResourceGeneratorModule : IResourceGeneratorModule
         }
         return $"ResourceGenerationModule -> ResourceYields: {resources},  NeededWork/CurrentWork: {NeededWork}/{CurrentWork}, MinimumTimeBetween: {minimumTimeBetween} ";
     }
-
-    //UI TEST
-
-    public string DisplayName => "Resource Generation Module";
-    public Dictionary<string, string> GetUIStats()
-    {
-        Dictionary<string, string> dict = new Dictionary<string, string>();
-        dict.Add("Needed Work: ", NeededWork.ToString());
-        dict.Add("Current Work: ", CurrentWork.ToString());
-
-        foreach(var resource in ResourceYields)
-        {
-            dict.Add(resource.Type.ToString() + " yield: ", resource.Value.ToString());
-        }
-
-        foreach (var resource in UsageCosts)
-        {
-            dict.Add(resource.Type.ToString() + " cost: ", resource.Value.ToString());
-        }
-
-        dict.Add("CurrentPriority: ", GetCurrentWorkplacePriority().ToString());
-        return dict;
-    }
 }
 
 public class MainBuildingModule : IBuildingModule
@@ -317,14 +279,6 @@ public class MainBuildingModule : IBuildingModule
 
     public void OnDestroy()
     {
-    }
-
-    //UI TEST
-
-    public string DisplayName => "Main Building Module";
-    public Dictionary<string, string> GetUIStats()
-    {
-        return null;
     }
 }
 
@@ -354,14 +308,6 @@ public class SettlementBuildingModule : IBuildingModule
     public void OnDestroy()
     {
     }
-
-    //UI TEST
-
-    public string DisplayName => "Settlement Building Module";
-    public Dictionary<string, string> GetUIStats()
-    {
-        return null;
-    }
 }
 
 public class ResidentialBuildingModule : IBuildingModule
@@ -378,7 +324,7 @@ public class ResidentialBuildingModule : IBuildingModule
         this.CitizenSpawnRateBonus = citizenSpawnRateBonus;
 
         CivilizationBonusData civBonusData = new CivilizationBonusData(0, 0, 0, citizenSpawnRateBonus);
-        localEvents.General.InvokeBuildingBonusAdded(civBonusData);
+        localEvents.Bonus.InvokeBuildingBonusAdded(civBonusData);
     }
 
     public void Execute(CitizenEntity citizen)
@@ -398,18 +344,6 @@ public class ResidentialBuildingModule : IBuildingModule
     public void OnDestroy()
     {
         CivilizationBonusData civBonusData = new CivilizationBonusData(0, 0, 0, -CitizenSpawnRateBonus);
-        localEvents.General.InvokeBuildingBonusRemoved(civBonusData);
-    }
-
-    //UI TEST
-
-    public string DisplayName => "Residential Building Module";
-    public Dictionary<string, string> GetUIStats()
-    {
-        Dictionary<string, string> dict = new Dictionary<string, string>();
-        dict.Add("Citizen Spawn Rate Bonus: ", $"+{(CitizenSpawnRateBonus*100)}%");
-
-        dict.Add("CurrentPriority: ", GetCurrentWorkplacePriority().ToString());
-        return dict;
+        localEvents.Bonus.InvokeBuildingBonusRemoved(civBonusData);
     }
 }
