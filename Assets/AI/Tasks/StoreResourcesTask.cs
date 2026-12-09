@@ -28,35 +28,38 @@ public class StoreResourcesTask : ICitizenTask
 
     public void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
     {
-        if(IsCompleted) return;
-
-        if(targetStorage == null || !targetStorage.IsValid)
+        //using (PerformanceLogger.Sample("Task.StoreResourcesTask"))
         {
-            if (!context.TaskQueries.TryGetBuilding(citizen.WorldPosition, BuildingType.Storage, context, out targetStorage))
+            if(IsCompleted) return;
+
+            if(targetStorage == null || !targetStorage.IsValid)
             {
-                EndTask(TaskResult.Failure);
+                if (!context.TaskQueries.TryGetBuilding(citizen.WorldPosition, BuildingType.Storage, context, out targetStorage))
+                {
+                    EndTask(TaskResult.Failure);
+                    return;
+                }
+                isPathGenerated = false;
+            }
+
+            if(!isPathGenerated)
+            {
+                context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetStorage.InteractPosition);
+                isPathGenerated= true;
+            }
+            
+            if(!citizen.HasReachedTarget)
+            {
+                citizen.MoveAlongPath(context.GridSystem);
                 return;
             }
-            isPathGenerated = false;
-        }
-
-        if(!isPathGenerated)
-        {
-            context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetStorage.InteractPosition);
-            isPathGenerated= true;
-        }
-        
-        if(!citizen.HasReachedTarget)
-        {
-            citizen.MoveAlongPath(context.GridSystem);
-            return;
-        }
-        else
-        {
-            targetStorage.Execute(citizen);
-            //Ezt lehet majd bővíteni, hogy interupted ha még nem üres az inventoryja
-            EndTask(TaskResult.Success);
-            return;
+            else
+            {
+                targetStorage.Execute(citizen);
+                //Ezt lehet majd bővíteni, hogy interupted ha még nem üres az inventoryja
+                EndTask(TaskResult.Success);
+                return;
+            }
         }
     }
 

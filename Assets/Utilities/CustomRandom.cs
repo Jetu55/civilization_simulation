@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class CustomRandom
@@ -13,7 +12,11 @@ public class CustomRandom
 
     public int GetRandom()
     {
-        int sum = valueList.Sum();
+        int sum = 0;
+        foreach(var item in valueList)
+        {
+            sum += item;
+        }
         int random = Random.Range(0, sum);
         int currentSum = 0;
         for (int i = 0; i < valueList.Count; i++)
@@ -21,7 +24,7 @@ public class CustomRandom
             currentSum += valueList[i];
             if (random < currentSum) return i;
         }
-        Debug.LogError("This is not possible");
+        Debug.LogError("[CustomRandom] This is not possible");
         return 0;
     }
 }

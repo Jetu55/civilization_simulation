@@ -66,27 +66,4 @@ public class BlueprintEntity : IGridEntity, ILockGrid
     }
 
     public string Stringify() => $"Blueprint of {BuildingData.BuildingName}: ({currentWork}/{requiredWork})";
-
-    //UI TEST
-
-    public string CollectionDisplayName => "Blueprint Entity Collection";
-
-    public List<IUIDisplay> GetUICollection()
-    {
-        List<IUIDisplay> list = new List<IUIDisplay>();
-        list.Add(this);
-        return list;
-    }
-
-    public string DisplayName => "Blueprint Entity";
-    public Dictionary<string, string> GetUIStats()
-    {
-        Dictionary<string, string> stats = new Dictionary<string, string>();
-        stats.Add("Building Name: ", BuildingData.BuildingName);
-        stats.Add("RequiredWork: ", requiredWork.ToString());
-        stats.Add("CurrentWork: ", currentWork.ToString());
-        stats.Add("Position: ", Position.ToString());
-
-        return stats;
-    }
 }

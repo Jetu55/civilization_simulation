@@ -1371,6 +1371,7 @@ GameObject:
   - component: {fileID: 1498867076}
   - component: {fileID: 1498867077}
   - component: {fileID: 1498867082}
+  - component: {fileID: 1498867084}
   m_Layer: 0
   m_Name: Controllers
   m_TagString: Untagged
@@ -1462,7 +1463,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eb4c99641e9b21343ac7c4ac77af70b5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  initialPopulation: 80
+  initialPopulation: 70
   defaultBuildingsList:
   - {fileID: 11400000, guid: 94dfab3131e62a74584722ba1ed627e0, type: 2}
   - {fileID: 11400000, guid: 6d392fc25c5f9834f8c239ce2242a1e5, type: 2}
@@ -1470,7 +1471,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ae9ed3a721892764dbf921f690240bad, type: 2}
   - {fileID: 11400000, guid: 256468f6f909b9f4a982a545bd5df434, type: 2}
   - {fileID: 11400000, guid: c68fdff4a19bec7499070a21cf277a3c, type: 2}
-  civilizationCount: 80
+  civilizationCount: 60
   startWithMaxResources: 1
 --- !u!114 &1498867083
 MonoBehaviour:
@@ -1497,6 +1498,25 @@ MonoBehaviour:
   - {fileID: 275857658}
   - {fileID: 275857659}
   initializerMb: {fileID: 1498867077}
+--- !u!114 &1498867084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1498867073}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3752d88cd34717745bac26d7e94a5375, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BenchmarkLogger
+  civilizationManager: {fileID: 1498867082}
+  useSimulationTimeForIntervals: 1
+  initialTimeScale: 10
+  stopAfterSeconds: 600
+  fileNamePrefix: civsim_benchmark
+  sampleIntervalSeconds: 1
+  saveIntervalSeconds: 30
 --- !u!1 &1589055097
 GameObject:
   m_ObjectHideFlags: 0

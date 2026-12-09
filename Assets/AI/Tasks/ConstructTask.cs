@@ -31,32 +31,35 @@ public class ConstructTask : ICitizenTask
 
     public void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
     {
-        if (IsCompleted) return;
+        //using (PerformanceLogger.Sample("Task.ConstructTask"))
+        {
+            if (IsCompleted) return;
 
-        if (targetBlueprint == null || !targetBlueprint.IsValid)
-        {
-            EndTask(TaskResult.Success);
-            return;
-        }
-
-        if (!isPathGenerated)
-        {
-            context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetBlueprint.InteractPosition);
-            isPathGenerated = true;
-        }
-
-        if (!citizen.HasReachedTarget)
-        {
-            citizen.MoveAlongPath(context.GridSystem);
-            return;
-        }
-        else
-        {
-            targetBlueprint.Execute(citizen);
-            if (targetBlueprint.IsCompleted)
+            if (targetBlueprint == null || !targetBlueprint.IsValid)
             {
                 EndTask(TaskResult.Success);
                 return;
+            }
+
+            if (!isPathGenerated)
+            {
+                context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetBlueprint.InteractPosition);
+                isPathGenerated = true;
+            }
+
+            if (!citizen.HasReachedTarget)
+            {
+                citizen.MoveAlongPath(context.GridSystem);
+                return;
+            }
+            else
+            {
+                targetBlueprint.Execute(citizen);
+                if (targetBlueprint.IsCompleted)
+                {
+                    EndTask(TaskResult.Success);
+                    return;
+                }
             }
         }
     }

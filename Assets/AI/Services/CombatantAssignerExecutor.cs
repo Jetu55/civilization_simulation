@@ -7,7 +7,7 @@ public class CombatantAssignerExecutor
     readonly MilitaryManager mm;
     readonly CivilizationStatManager csm;
     readonly ITaskSubmitter submitter;
-    const float MIN_DEFENDER_MULTIPLIER = 0.1f;
+    const float MIN_DEFENDER_MULTIPLIER = 0.03f;
 
     public CombatantAssignerExecutor(MilitaryManager mm, CivilizationStatManager csm, ITaskSubmitter submitter)
     {

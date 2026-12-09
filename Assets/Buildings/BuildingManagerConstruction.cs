@@ -34,6 +34,6 @@ public class BuildingManagerConstruction
 
     public bool CanPlaceBuildingOnGrid(BuildingDataSO buildingData, int x, int z, byte civId)
     {
-        return gridSystem.CanPlaceEntity(x, z, buildingData.Width, buildingData.Height, buildingData.LockRadius, civId);
+        return gridSystem.CanPlaceEntity(x, z, buildingData.Width, buildingData.Height, buildingData.LockRadius, civId, buildingData.IsTerritoryExpander);
     }
 }

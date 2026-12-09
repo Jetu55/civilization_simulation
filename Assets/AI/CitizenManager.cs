@@ -52,7 +52,6 @@ public class CitizenManager : IDisposable
     {
         foreach (CitizenEntity citizen in citizens)
         {
-            //using (PerformanceLogger.Sample("CitizenManager.UpdateCitizen"))
             citizen.UpdateCitizen(taskContext);
 
             //using (PerformanceLogger.Sample("CitizenManager.HandleIdleState"))
@@ -77,18 +76,9 @@ public class CitizenManager : IDisposable
 
     private void HandleIdleState(CitizenEntity citizen)
     {
-        //Ez sem kell már
-        if (citizen.CurrentCapacity > 0)
+        if (taskProvider.TryGetNextCitizenTask(citizen, out ICitizenTask nextTask))
         {
-            citizen.SetTask(new StoreResourcesTask());
-        }
-        else
-        {
-            ICitizenTask nextTask;
-            if(taskProvider.TryGetNextCitizenTask(citizen, out nextTask))
-            {
-                citizen.SetTask(nextTask);
-            }
+            citizen.SetTask(nextTask);
         }
     }
 

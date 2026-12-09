@@ -20,20 +20,23 @@ public class AttackingCombatantSubTask : CombatTaskBase
 
     public override void UpdateTask(CitizenEntity executor, CitizenTaskContext context)
     {
-        if (IsCompleted) return;
-        if (!isInitialized) FirstUpdate(executor, context);
-
-        IAttackable currentTarget = thisCombatant.CurrentTarget;
-
-        if(currentTarget == null || !currentTarget.IsValid)
+        //using (PerformanceLogger.Sample("Task.AttackingCombatantSubTask"))
         {
-            //Egyenlőre sikeres a taszk, ha a currentTarget null, az azt jelenti, hogy nincs már célpontja és senki nem harcol vele
-            //Később itt lehet, hogy új célpontot fog kérni egy militaryTargetAssignertől vagy valami ilyesmitől
-            EndTask(TaskResult.Success);
-            return;
-        }
+            if (IsCompleted) return;
+            if (!isInitialized) FirstUpdate(executor, context);
 
-        HandleTargetAttackingAndMovement(executor, currentTarget, context, true);
+            IAttackable currentTarget = thisCombatant.CurrentTarget;
+
+            if(currentTarget == null || !currentTarget.IsValid)
+            {
+                //Egyenlőre sikeres a taszk, ha a currentTarget null, az azt jelenti, hogy nincs már célpontja és senki nem harcol vele
+                //Később itt lehet, hogy új célpontot fog kérni egy militaryTargetAssignertől vagy valami ilyesmitől
+                EndTask(TaskResult.Success);
+                return;
+            }
+
+            HandleTargetAttackingAndMovement(executor, currentTarget, context, true);
+        }
     }
 
     protected override void FirstUpdate(CitizenEntity executor, CitizenTaskContext context)

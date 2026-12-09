@@ -14,11 +14,14 @@ public class GreedyPathFinding : IPathFinding
 
     public void FillPath(List<Vector3> pathList, Action pathChanged, Vector3 currentPos, Vector3 targetPos, int iterations)
     {
-        pathList.Clear();
-        Vector3Int currPos = new Vector3Int(Mathf.FloorToInt(currentPos.x), 0, Mathf.FloorToInt(currentPos.z));
-        Vector3Int targPos = new Vector3Int(Mathf.FloorToInt(targetPos.x), 0, Mathf.FloorToInt(targetPos.z));
-        GetPartialPath(pathList, currPos, targPos, iterations);
-        pathChanged();
+        //using (PerformanceLogger.Sample("GreedyPathFinding.FillPath"))
+        {
+            pathList.Clear();
+            Vector3Int currPos = new Vector3Int(Mathf.FloorToInt(currentPos.x), 0, Mathf.FloorToInt(currentPos.z));
+            Vector3Int targPos = new Vector3Int(Mathf.FloorToInt(targetPos.x), 0, Mathf.FloorToInt(targetPos.z));
+            GetPartialPath(pathList, currPos, targPos, iterations);
+            pathChanged();
+        }
     }
 
     //private void GetFullPath(List<Vector3> pathList, Vector3Int currentPos, Vector3Int targetPos)
@@ -46,7 +49,9 @@ public class GreedyPathFinding : IPathFinding
                 previous.y = (int)prev.y;
                 previous.z = (int)prev.z;
             }
-            current = GetNextStep(current, targetPos, previous);
+            Vector3Int next = GetNextStep(current, targetPos, previous);
+            if (next == current) break;
+            current = next;
             pathList.Add(current);
             i++;
         }

@@ -110,7 +110,7 @@ public abstract class CombatTaskBase : ICitizenTask
         {
             if (!executor.HasActivePath)
             {
-                context.PathFinding.FillPath(executor.Path, executor.PathChanged, executor.WorldPosition, currentTarget.GetPosition, 1);
+                context.PathFinding.FillPath(executor.Path, executor.PathChanged, executor.WorldPosition, currentTarget.GetPosition, 10);
             }
 
             executor.MoveAlongPath(context.GridSystem);

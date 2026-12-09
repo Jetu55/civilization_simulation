@@ -118,11 +118,13 @@ public class GridSystem : IDisposable
 
     public void AddTerritory(int x, int z, ITerritory territory, IGridEntity entity)
     {
+        if (!territory.IsTerritoryExpander) return;
         ApplyTerritory(territory, entity.Width, entity.Height, x, z, AddTerritory);
     }
 
     public void RemoveTerritory(int x, int z, ITerritory territory, IGridEntity entityToRemove)
     {
+        if (!territory.IsTerritoryExpander) return;
         ApplyTerritory(territory, entityToRemove.Width, entityToRemove.Height, x, z, RemoveTerritory);
     }
 
@@ -200,9 +202,9 @@ public class GridSystem : IDisposable
     private void ApplyTerritory(ITerritory territory, int entityWidth, int entityHeight, int posX, int posZ, Action<ITerritory, int> territoryAction)
     {
         int index = 0;
-        int maxTerritoryOffestX = entityHeight;
-        int maxTerritoryOffsetZ = entityWidth;
-        for (int i = -territory.TerritoryRadius; i < territory.TerritoryRadius + maxTerritoryOffestX; i++)
+        int maxTerritoryOffsetX = entityWidth;
+        int maxTerritoryOffsetZ = entityHeight;
+        for (int i = -territory.TerritoryRadius; i < territory.TerritoryRadius + maxTerritoryOffsetX; i++)
         {
             for (int j = -territory.TerritoryRadius; j < territory.TerritoryRadius + maxTerritoryOffsetZ; j++)
             {
@@ -242,7 +244,7 @@ public class GridSystem : IDisposable
         }
     }
 
-    public bool CanPlaceEntity(int pX, int pZ, int width, int height, int lockRadius, byte civID)
+    public bool CanPlaceEntity(int pX, int pZ, int width, int height, int lockRadius, byte civID, bool canPlaceOnNeutral = false)
     {
         int minX = pX;
         int minZ = pZ;
@@ -263,7 +265,14 @@ public class GridSystem : IDisposable
             {
                 GridNodeData node = GetNode(i, j);
                 if (node.Locks > 0) return false;
-                if (node.OwnerID != 0 && node.OwnerID != civID) return false;
+                if (canPlaceOnNeutral)
+                {
+                    if (node.OwnerID != 0 && node.OwnerID != civID) return false;
+                }
+                else
+                {
+                    if (node.OwnerID != civID) return false;
+                }
             }
         }
 

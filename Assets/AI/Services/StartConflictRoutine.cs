@@ -19,13 +19,19 @@ public class StartConflictRoutine : IRoutine
 
     public void RunRoutine()
     {
-        //Nem kezd önszántából háborút ha már háborúznak
+        //Nem kezd önszántából háborút és nem ront kapcsolatot ha már háborúznak
         if (mm.CivilizationsInWar.Count > 0) return;
-        Debug.LogWarning("HÁBORÓ HUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU");
+
+        //Ez most csak ideiglenes, ami véletlenszerűen rontja egy civilzációval a kapcsolatot
+        byte random1 = (byte)Random.Range(0, 2);
+        byte rID = (byte)(40 * random1 + (byte)Random.Range(0, 40));
+        Civilization civ = civilizationIdentifier.GetCivilization(rID);
+        if (civ != null) rm.Relations[rID].RelationProperty.Value -= 200;
+
         foreach(Relation relation in rm.Relations.Values)
         {
             byte enemyCivId = relation.TargetId;
-            if(relation.RelationValue <= 1000 && !mm.CivilizationsInWar.ContainsKey(enemyCivId))
+            if(relation.RelationValue <= -300 && !mm.CivilizationsInWar.ContainsKey(enemyCivId))
             {
                 civilizationIdentifier.GetCivilization(enemyCivId).MilitaryManager.AddCivilizationToWar(id);
                 mm.AddCivilizationToWar(enemyCivId);

@@ -33,7 +33,7 @@ public abstract class TerritoryVisualizerBase : MonoBehaviour
 
     void OnDestroy()
     {
-        gameEvents.TerritoryChanged -= OnTerritoryChanged;
+        gameEvents.TerritoryChanged -= OnTerritoryChangedBase;
 
         if (territoryMap != null) Destroy(territoryMap);
         if (territoryMaterial != null) Destroy(territoryMaterial);

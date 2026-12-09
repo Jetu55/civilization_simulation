@@ -10,8 +10,8 @@ public class CitizenVisualizer : MonoBehaviour
 
     const float CITIZEN_ROTATION_SPEED = 4f;
 
-    // 1. GC-fix: osztályszintre emelt Ray tömb
     readonly Ray[] screenRays = new Ray[4];
+    readonly Plane groundPlane = new Plane(Vector3.up, Vector3.zero);
     readonly Dictionary<EntityId, DynamicRenderGroup> renderGroups = new Dictionary<EntityId, DynamicRenderGroup>();
 
     CameraPosition camPos;
@@ -79,8 +79,6 @@ public class CitizenVisualizer : MonoBehaviour
             {
                 group.Clear();
             }
-
-            Plane groundPlane = new Plane(Vector3.up, Vector3.zero);
 
             screenRays[0] = cam.ViewportPointToRay(new Vector3(0, 0, 0));
             screenRays[1] = cam.ViewportPointToRay(new Vector3(1, 0, 0));

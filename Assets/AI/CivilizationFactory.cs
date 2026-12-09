@@ -71,7 +71,7 @@ public class CivilizationFactory
 
     public bool TryCreateCivilization(byte id, CitizenRaceSO citizenRaceSO, float initialPopulation, bool startWithMaxResources, Vector2Int pos, out Civilization civ)
     {
-        if (!gridSystem.CanPlaceEntity(pos.x, pos.y, mainBuildingSO.Width, mainBuildingSO.Height, mainBuildingSO.LockRadius, id))
+        if (!gridSystem.CanPlaceEntity(pos.x, pos.y, mainBuildingSO.Width, mainBuildingSO.Height, mainBuildingSO.LockRadius, id, mainBuildingSO.IsTerritoryExpander))
         {
             civ = null;
             return false;

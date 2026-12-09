@@ -68,15 +68,15 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
         idProvider.TryGetID(out byte _);
 
         ////TEST
-        //TESTCreateCivilization(0);
-        //TESTCreateCivilization(1);
+        TESTCreateCivilization(0);
+        TESTCreateCivilization(1);
 
         //return;
         ////TEST END
-        for (int i = 0; i < civilizationCount; i++)
-        {
-            CreateCivilization();
-        }
+        //for (int i = 0; i < civilizationCount; i++)
+        //{
+        //    CreateCivilization();
+        //}
     }
 
     private void OnDestroy()
@@ -92,9 +92,11 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
         foreach(Civilization civ in Civilizations)
         {
             if (!civ.IsValid) continue;
-            using (PerformanceLogger.Sample("CivilizationManager.Citizen.Update")) civ.CitizenManager.UpdateCitizens();
+            using (PerformanceLogger.Sample("CivilizationManager.Citizen.Update"))
+                civ.CitizenManager.UpdateCitizens();
 
-            using (PerformanceLogger.Sample("CivilizationManager.Civilization.Update")) civ.UpdateCivilization();
+            using (PerformanceLogger.Sample("CivilizationManager.Civilization.Update"))
+                civ.UpdateCivilization();
         }
         using (PerformanceLogger.Sample("CivilizationManager.BountyService.Run")) bountyBoardService.Run();
 
@@ -173,7 +175,9 @@ public class CivilizationManager : ValidatedMonoBehaviour, ICivilizationIdentifi
             return;
         }
 
-        if (!factory.TryCreateCivilization(ID, citizenRaceList[raceIndex], initialPopulation, startWithMaxResources, out Civilization civ))
+        Vector2Int pos = new Vector2Int(40 + 40 * raceIndex, 50 + 28 * raceIndex); 
+
+        if (!factory.TryCreateCivilization(ID, citizenRaceList[raceIndex], initialPopulation, startWithMaxResources, pos, out Civilization civ))
         {
             idProvider.RemoveID(ID);
         }

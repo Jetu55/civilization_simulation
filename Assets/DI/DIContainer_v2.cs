@@ -30,17 +30,6 @@ public class DIContainer_v2
         instances[type] = instance;
     }
 
-    //public void RegisterInstanceAs<T>(T instance)
-    //{
-    //    if (instance == null)
-    //    {
-    //        Debug.LogError("[DI] instance cannot be null!");
-    //        return;
-    //    }
-
-    //    instances[typeof(T)] = instance;
-    //}
-
     public void FinalizeContainer()
     {
         CollectPocos();

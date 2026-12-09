@@ -31,45 +31,48 @@ public class GatherResourceTask : ICitizenTask
 
     public void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
     {
-        if (IsCompleted) return;
-
-        //ha nincs target vagy már kivágták
-        if(targetResource == null || !targetResource.IsValid)
+        //using (PerformanceLogger.Sample("Task.GatherResourceTask"))
         {
-            //ha van target de kivágták
-            if(targetResource != null && !targetResource.IsValid)
+            if (IsCompleted) return;
+
+            //ha nincs target vagy már kivágták
+            if(targetResource == null || !targetResource.IsValid)
             {
-                EndTask(TaskResult.Success);
-                return;
+                //ha van target de kivágták
+                if(targetResource != null && !targetResource.IsValid)
+                {
+                    EndTask(TaskResult.Success);
+                    return;
+                }
+
+                //ha nincs target keresünk
+                if(!context.TaskQueries.TryGetResource(targetGroup, citizen.WorldPosition, context, out targetResource))
+                {
+                    EndTask(TaskResult.Failure);
+                    return;
+                }
+                isPathGenerated = false;
             }
 
-            //ha nincs target keresünk
-            if(!context.TaskQueries.TryGetResource(targetGroup, citizen.WorldPosition, context, out targetResource))
+            if (!isPathGenerated)
             {
-                EndTask(TaskResult.Failure);
+                context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetResource.InteractPosition);
+                isPathGenerated = true;
+            }
+
+            if (!citizen.HasReachedTarget)
+            {
+                citizen.MoveAlongPath(context.GridSystem);
                 return;
             }
-            isPathGenerated = false;
-        }
-
-        if (!isPathGenerated)
-        {
-            context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, targetResource.InteractPosition);
-            isPathGenerated = true;
-        }
-
-        if (!citizen.HasReachedTarget)
-        {
-            citizen.MoveAlongPath(context.GridSystem);
-            return;
-        }
-        else
-        {
-            targetResource.Execute(citizen);
-            if (citizen.RemainingCarryCapacity <= 0)
+            else
             {
-                TaskResult result = targetResource.IsValid ? TaskResult.Interrupted : TaskResult.Success;
-                EndTask(result);
+                targetResource.Execute(citizen);
+                if (citizen.RemainingCarryCapacity <= 0)
+                {
+                    TaskResult result = targetResource.IsValid ? TaskResult.Interrupted : TaskResult.Success;
+                    EndTask(result);
+                }
             }
         }
     }

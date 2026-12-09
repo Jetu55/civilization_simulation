@@ -50,43 +50,46 @@ public class WorkAtBuildingTask : ICitizenTask
 
     public void UpdateTask(CitizenEntity citizen, CitizenTaskContext context)
     {
-        if (IsCompleted) return;
-        if (!module.IsActive)
+        //using (PerformanceLogger.Sample("Task.WorkAtBuildingTask"))
         {
-            EndTask(TaskResult.Interrupted);
-            return;
-        }
-
-        if(building == null || !building.IsValid)
-        {
-            if(building != null && !building.IsValid)
+            if (IsCompleted) return;
+            if (!module.IsActive)
             {
                 EndTask(TaskResult.Interrupted);
                 return;
             }
 
-            isPathGenerated = false;
-        }
-
-        if(!isPathGenerated)
-        {
-            context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, building.InteractPosition);
-            isPathGenerated = true;
-        }
-
-        if(!citizen.HasReachedTarget)
-        {
-            citizen.MoveAlongPath(context.GridSystem);
-            return;
-        }
-        else
-        {
-            if (firstStart) InitFirstStart();
-            module.Execute(citizen);
-            if (Time.time > finishTime)
+            if(building == null || !building.IsValid)
             {
-                EndTask(TaskResult.Success);
+                if(building != null && !building.IsValid)
+                {
+                    EndTask(TaskResult.Interrupted);
+                    return;
+                }
+
+                isPathGenerated = false;
+            }
+
+            if(!isPathGenerated)
+            {
+                context.PathFinding.FillPath(citizen.Path, citizen.PathChanged, citizen.WorldPosition, building.InteractPosition);
+                isPathGenerated = true;
+            }
+
+            if(!citizen.HasReachedTarget)
+            {
+                citizen.MoveAlongPath(context.GridSystem);
                 return;
+            }
+            else
+            {
+                if (firstStart) InitFirstStart();
+                module.Execute(citizen);
+                if (Time.time > finishTime)
+                {
+                    EndTask(TaskResult.Success);
+                    return;
+                }
             }
         }
     }

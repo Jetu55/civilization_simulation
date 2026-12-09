@@ -44,7 +44,6 @@ public class TopBarPanel : UIPanelBase
 
     void SetTimeScale(float timeScale)
     {
-        Debug.LogWarning($"Most megy {timeScale}");
         Time.timeScale = timeScale;
     }
 }
